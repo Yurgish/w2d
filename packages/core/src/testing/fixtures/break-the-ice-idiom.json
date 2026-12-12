@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "input": "break the ice",
+  "detectedLanguage": "en",
+  "confidence": 0.99,
+  "correctedSpelling": null,
+  "entryType": "idiom",
+  "lemma": "break the ice",
+  "inputFormNote": null,
+  "reading": null,
+  "ipa": null,
+  "gender": null,
+  "article": null,
+  "forms": [],
+  "literalTranslation": "зламати лід",
+  "senses": [
+    {
+      "partOfSpeech": "phrase",
+      "translations": ["розрядити обстановку", "розтопити лід"],
+      "definition": "To make people feel more relaxed when they first meet.",
+      "definitionL1": "Допомогти людям почуватися невимушено під час знайомства.",
+      "examples": [
+        {
+          "text": "He told a joke to break the ice.",
+          "translation": "Він пожартував, щоб розрядити обстановку."
+        }
+      ],
+      "register": "informal",
+      "domain": null,
+      "synonyms": [],
+      "antonyms": [],
+      "matchesContext": false
+    }
+  ],
+  "clarification": null
+}

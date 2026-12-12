@@ -1,0 +1,41 @@
+{
+  "status": "ok",
+  "input": "Häuser",
+  "detectedLanguage": "de",
+  "confidence": 0.99,
+  "correctedSpelling": null,
+  "entryType": "word",
+  "lemma": "Haus",
+  "inputFormNote": "Häuser — множина від Haus",
+  "reading": null,
+  "ipa": "/haʊ̯s/",
+  "gender": "n",
+  "article": "das",
+  "forms": [
+    {
+      "name": "plural",
+      "value": "Häuser"
+    }
+  ],
+  "literalTranslation": null,
+  "senses": [
+    {
+      "partOfSpeech": "noun",
+      "translations": ["будинок", "дім"],
+      "definition": "Ein Gebäude, in dem Menschen wohnen.",
+      "definitionL1": "Будівля, у якій живуть люди.",
+      "examples": [
+        {
+          "text": "Das Haus ist sehr alt.",
+          "translation": "Будинок дуже старий."
+        }
+      ],
+      "register": "neutral",
+      "domain": null,
+      "synonyms": ["Gebäude"],
+      "antonyms": [],
+      "matchesContext": false
+    }
+  ],
+  "clarification": null
+}

@@ -1,0 +1,41 @@
+{
+  "status": "ok",
+  "input": "bank",
+  "detectedLanguage": "en",
+  "confidence": 0.99,
+  "correctedSpelling": null,
+  "entryType": "word",
+  "lemma": "bank",
+  "inputFormNote": null,
+  "reading": null,
+  "ipa": "/bæŋk/",
+  "gender": null,
+  "article": null,
+  "forms": [
+    {
+      "name": "plural",
+      "value": "banks"
+    }
+  ],
+  "literalTranslation": null,
+  "senses": [
+    {
+      "partOfSpeech": "noun",
+      "translations": ["берег"],
+      "definition": "The land along the side of a river.",
+      "definitionL1": "Суша вздовж річки.",
+      "examples": [
+        {
+          "text": "We sat on the river bank.",
+          "translation": "Ми сиділи на березі річки."
+        }
+      ],
+      "register": "neutral",
+      "domain": null,
+      "synonyms": ["shore"],
+      "antonyms": [],
+      "matchesContext": true
+    }
+  ],
+  "clarification": null
+}
