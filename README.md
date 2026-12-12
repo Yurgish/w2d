@@ -20,6 +20,10 @@ pnpm lint         # Biome: lint + format check
 pnpm lint:fix     # Biome: apply safe fixes and formatting
 ```
 
+## Commits
+
+Messages follow [Conventional Commits](https://www.conventionalcommits.org): `type(scope): subject`, for example `fix(core): keep leading dot`. Git hooks, installed by `pnpm install`, check the message and format staged files with Biome. CI runs the same checks plus type-check, tests, and build.
+
 ## Layout
 
 ```

@@ -1,3 +1,7 @@
 packages:
   - "apps/*"
   - "packages/*"
+
+# Lefthook installs git hooks from its postinstall script.
+onlyBuiltDependencies:
+  - lefthook
