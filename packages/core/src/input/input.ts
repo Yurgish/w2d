@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { err, ok, type Result } from "./result.ts";
+import { err, ok, type Result } from "../shared/result.ts";
 
 /** What every client passes to core, whatever the text came from. */
 export const LookupInput = z.object({

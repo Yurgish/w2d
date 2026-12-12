@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { Result } from "../result.ts";
+import type { Result } from "../shared/result.ts";
 
 export interface StructuredRequest {
   readonly system: string;
