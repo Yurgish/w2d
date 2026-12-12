@@ -26,8 +26,8 @@ describe("normalizeInput", () => {
     },
   );
 
-  it("composes characters to NFC", () => {
-    expect(normalizedText("Häuser")).toBe("Häuser");
+  it("turns a letter with a separate accent into one character (NFC)", () => {
+    expect(normalizedText("a\u0308")).toBe("\u00e4");
   });
 
   it.each(["", "   ", "«»", "?!"])("rejects %j as empty", (text) => {
