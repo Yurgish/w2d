@@ -34,5 +34,18 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": ["packages/core/**"],
+      "linter": {
+        "rules": {
+          "correctness": {
+            "noNodejsModules": "error",
+            "noUndeclaredDependencies": "error"
+          }
+        }
+      }
+    }
+  ]
 }
