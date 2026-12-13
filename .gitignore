@@ -28,6 +28,9 @@ coverage/
 npm-debug.log*
 pnpm-debug.log*
 
+# Saved answers of eval runs
+apps/evals/results/
+
 # Generated Anki packages
 *.apkg
 

@@ -1,0 +1,102 @@
+import { describe, expect, it } from "vitest";
+import type { LlmError, LlmProvider } from "../ports/llm-provider.port.ts";
+import type { Profile } from "../profile/profile.schema.ts";
+import { err, ok, type Result } from "../shared/result.ts";
+import { analyzeInput } from "./analyze-input.ts";
+import type { AnalyzePrompt, AnalyzeRequest } from "./analyze-input.types.ts";
+import bank from "./fixtures/bank-context.json" with { type: "json" };
+
+const profile: Profile = { nativeLang: "uk", learningLangs: ["en", "de"] };
+const invalid = { ...bank, senses: [] };
+
+/** Gives the answers in order and records what the prompt was built from. */
+function setup(...answers: Result<unknown, LlmError>[]) {
+  const calls: { request: AnalyzeRequest; problem: string | undefined }[] = [];
+  const prompt: AnalyzePrompt = {
+    build(request, problem) {
+      calls.push({ request, problem });
+      return { system: "system", prompt: "prompt" };
+    },
+  };
+  const llm: LlmProvider = {
+    async generateStructured() {
+      const answer = answers.shift();
+      if (answer === undefined) throw new Error("Unexpected extra call to the provider");
+      return answer;
+    },
+  };
+  return { calls, deps: { llm, prompt } };
+}
+
+describe("analyzeInput", () => {
+  it("returns a valid answer after one call", async () => {
+    const { calls, deps } = setup(ok(bank));
+
+    expect(await analyzeInput({ text: "bank" }, profile, deps)).toEqual(ok(bank));
+    expect(calls).toHaveLength(1);
+  });
+
+  it("builds the prompt from the cleaned input and the profile", async () => {
+    const { calls, deps } = setup(ok(bank));
+    await analyzeInput({ text: " «bank», ", context: "We sat on the river bank." }, profile, deps);
+
+    expect(calls[0]).toEqual({
+      request: {
+        text: "bank",
+        context: "We sat on the river bank.",
+        nativeLang: "uk",
+        learningLangs: ["en", "de"],
+      },
+      problem: undefined,
+    });
+  });
+
+  it("translates into targetLang when it is given", async () => {
+    const { calls, deps } = setup(ok(bank));
+    await analyzeInput({ text: "bank", targetLang: "pl" }, profile, deps);
+
+    expect(calls[0]?.request.nativeLang).toBe("pl");
+  });
+
+  it("does not call the provider for empty input", async () => {
+    const { calls, deps } = setup();
+
+    expect(await analyzeInput({ text: " ... " }, profile, deps)).toEqual(
+      err({ code: "empty_input" }),
+    );
+    expect(calls).toHaveLength(0);
+  });
+
+  it("retries an answer that breaks the schema and describes the problem", async () => {
+    const { calls, deps } = setup(ok(invalid), ok(bank));
+
+    expect(await analyzeInput({ text: "bank" }, profile, deps)).toEqual(ok(bank));
+    expect(calls[1]?.problem).toContain("senses");
+  });
+
+  it("retries an answer that is not JSON", async () => {
+    const { calls, deps } = setup(err({ code: "invalid_response", message: "Not JSON" }), ok(bank));
+
+    expect(await analyzeInput({ text: "bank" }, profile, deps)).toEqual(ok(bank));
+    expect(calls[1]?.problem).toBe("Not JSON");
+  });
+
+  it("gives up after the second bad answer", async () => {
+    const { calls, deps } = setup(ok(invalid), ok(invalid));
+    const result = await analyzeInput({ text: "bank" }, profile, deps);
+
+    expect(result).toMatchObject({ ok: false, error: { code: "invalid_analysis" } });
+    expect(calls).toHaveLength(2);
+  });
+
+  it.each(["unauthorized", "rate_limited", "unavailable"] as const)(
+    "returns %s without a retry",
+    async (code) => {
+      const failure = err({ code, message: "Failed" });
+      const { calls, deps } = setup(failure);
+
+      expect(await analyzeInput({ text: "bank" }, profile, deps)).toEqual(failure);
+      expect(calls).toHaveLength(1);
+    },
+  );
+});

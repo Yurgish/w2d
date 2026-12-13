@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { normalizeInput } from "./input.ts";
+import { normalizeInput } from "./normalize-input.ts";
 
 function normalizedText(text: string): string | undefined {
   const result = normalizeInput({ text });

@@ -10,6 +10,7 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
+    "evals": "turbo run build --output-logs=errors-only && pnpm --filter @w2d/evals start",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "format": "biome format --write ."

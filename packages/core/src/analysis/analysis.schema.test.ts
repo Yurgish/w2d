@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
-import { Analysis } from "./analysis.ts";
+import { Analysis } from "./analysis.schema.ts";
 import bank from "./fixtures/bank-context.json" with { type: "json" };
 import blorft from "./fixtures/blorft-not-found.json" with { type: "json" };
 import breakTheIce from "./fixtures/break-the-ice-idiom.json" with { type: "json" };

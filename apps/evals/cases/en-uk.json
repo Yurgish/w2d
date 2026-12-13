@@ -1,0 +1,135 @@
+{
+  "profile": { "nativeLang": "uk", "learningLangs": ["en"] },
+  "expectAlways": { "gender": null, "article": null },
+  "cases": [
+    {
+      "note": "One word",
+      "input": { "text": "ephemeral" },
+      "expect": {
+        "status": "ok",
+        "lemma": "ephemeral",
+        "entryType": "word",
+        "translation": ["ефемерн", "швидкоплинн", "скороминущ", "недовговічн"]
+      }
+    },
+    {
+      "note": "One word",
+      "input": { "text": "run" },
+      "expect": { "status": "ok", "lemma": "run", "entryType": "word", "translation": ["біг"] }
+    },
+    {
+      "note": "The context decides the sense",
+      "input": { "text": "bank", "context": "We sat on the river bank" },
+      "expect": { "status": "ok", "lemma": "bank", "translation": ["берег"] }
+    },
+    {
+      "note": "The context decides the sense",
+      "input": { "text": "ran", "context": "She ran the company for ten years." },
+      "expect": { "status": "ok", "lemma": "run", "translation": ["керува", "очолюва", "управля"] }
+    },
+    {
+      "note": "The context decides the sense",
+      "input": { "text": "light", "context": "This bag is very light." },
+      "expect": { "status": "ok", "lemma": "light", "translation": ["легк"] }
+    },
+    {
+      "note": "Case changes the meaning",
+      "input": { "text": "Polish", "context": "She speaks Polish at home." },
+      "expect": { "status": "ok", "lemma": "Polish", "translation": ["польськ"] }
+    },
+    {
+      "note": "Several words as one unit",
+      "input": { "text": "make a decision" },
+      "expect": {
+        "status": "ok",
+        "lemma": "make a decision",
+        "entryType": "collocation",
+        "translation": [
+          "прийняти рішення",
+          "приймати рішення",
+          "ухвалити рішення",
+          "ухвалювати рішення"
+        ]
+      }
+    },
+    {
+      "note": "Several words as one unit",
+      "input": { "text": "give up" },
+      "expect": {
+        "status": "ok",
+        "lemma": "give up",
+        "entryType": "phrasal_verb",
+        "translation": ["здава", "здати", "кида", "кину"]
+      }
+    },
+    {
+      "note": "Several words as one unit",
+      "input": { "text": "picked it up", "context": "She picked it up from the floor." },
+      "expect": {
+        "status": "ok",
+        "lemma": "pick up",
+        "entryType": "phrasal_verb",
+        "translation": ["підня", "підніма", "підібра", "підбира"]
+      }
+    },
+    {
+      "note": "Several words as one unit",
+      "input": { "text": "break the ice" },
+      "expect": {
+        "status": "ok",
+        "lemma": "break the ice",
+        "entryType": "idiom",
+        "translation": ["розтопити", "розряд", "зламати", "розбити", "подолати"]
+      }
+    },
+    {
+      "note": "Inflected forms",
+      "input": { "text": "went" },
+      "expect": {
+        "status": "ok",
+        "lemma": "go",
+        "translation": ["йти", "іти", "піти", "ходити", "їхати"]
+      }
+    },
+    {
+      "note": "Inflected forms",
+      "input": { "text": "children" },
+      "expect": { "status": "ok", "lemma": "child", "translation": ["дитин"] }
+    },
+    {
+      "note": "Input in the native language",
+      "input": { "text": "яблуко" },
+      "expect": { "status": "ok", "lemma": "apple", "translation": ["яблук"] }
+    },
+    {
+      "note": "Register",
+      "input": { "text": "gonna" },
+      "expect": { "status": "ok", "translation": ["збира", "буд"] }
+    },
+    {
+      "note": "Nothing to make a card from",
+      "input": { "text": "recieve" },
+      "expect": { "status": "needs_clarification", "correctedSpelling": "receive" }
+    },
+    {
+      "note": "Nothing to make a card from",
+      "input": { "text": "She turned down the offer and set off at dawn" },
+      "expect": { "status": "needs_clarification" }
+    },
+    {
+      "note": "A sentence with one obvious phrase",
+      "input": { "text": "I can't put up with this" },
+      "expect": {
+        "status": "ok",
+        "lemma": "put up with",
+        "entryType": "phrasal_verb",
+        "translation": ["терпі", "мирит", "змирит", "витрим"]
+      }
+    },
+    {
+      "note": "Nothing to make a card from",
+      "input": { "text": "blorft" },
+      "expect": { "status": "not_found" }
+    }
+  ]
+}

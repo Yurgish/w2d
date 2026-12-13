@@ -8,7 +8,6 @@
   "lemma": "Haus",
   "inputFormNote": "Häuser — множина від Haus",
   "reading": null,
-  "ipa": "/haʊ̯s/",
   "gender": "n",
   "article": "das",
   "forms": [
@@ -27,7 +26,8 @@
       "examples": [
         {
           "text": "Das Haus ist sehr alt.",
-          "translation": "Будинок дуже старий."
+          "translation": "Будинок дуже старий.",
+          "targetParts": ["Haus"]
         }
       ],
       "register": "neutral",

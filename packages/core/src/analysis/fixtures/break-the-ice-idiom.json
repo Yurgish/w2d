@@ -8,7 +8,6 @@
   "lemma": "break the ice",
   "inputFormNote": null,
   "reading": null,
-  "ipa": null,
   "gender": null,
   "article": null,
   "forms": [],
@@ -22,7 +21,8 @@
       "examples": [
         {
           "text": "He told a joke to break the ice.",
-          "translation": "Він пожартував, щоб розрядити обстановку."
+          "translation": "Він пожартував, щоб розрядити обстановку.",
+          "targetParts": ["break the ice"]
         }
       ],
       "register": "informal",

@@ -8,7 +8,6 @@
   "lemma": "bank",
   "inputFormNote": null,
   "reading": null,
-  "ipa": "/bæŋk/",
   "gender": null,
   "article": null,
   "forms": [
@@ -27,7 +26,8 @@
       "examples": [
         {
           "text": "We sat on the river bank.",
-          "translation": "Ми сиділи на березі річки."
+          "translation": "Ми сиділи на березі річки.",
+          "targetParts": ["bank"]
         }
       ],
       "register": "neutral",
