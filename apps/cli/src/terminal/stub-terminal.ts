@@ -21,6 +21,7 @@ export function stubTerminal(...answers: (string | boolean)[]) {
     }),
     select: vi.fn(async (message) => reply(message)),
     ask: vi.fn(async (message) => reply(message)),
+    askWithHistory: vi.fn(async (message) => reply(message)),
     withProgress: (_message, task) => task(),
   };
   return { terminal, questions, warnings };

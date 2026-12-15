@@ -29,5 +29,11 @@ export const Config = z.strictObject({
     .prefault({}),
   note: NoteOptions.strict().prefault({}),
   cards: CardOptions.strict().prefault({}),
+  history: z
+    .strictObject({
+      /** How many entered lines to keep between sessions; 0 keeps none. */
+      limit: z.int().min(0).default(500),
+    })
+    .prefault({}),
 });
 export type Config = z.infer<typeof Config>;

@@ -35,7 +35,7 @@ w2d add bank --context "We sat on the river bank"
 w2d add give up --provider ollama --model gemma3
 ```
 
-In a session, type `bank | We sat on the river bank` to give the word and its sentence. `--provider` and `--model` also work without a command and can stand before or after `add`. Without linking: `node apps/cli/src/index.ts`. Run `pnpm build` again after a change in `packages/`.
+In a session, type `bank | We sat on the river bank` to give the word and its sentence. Up and Down bring back earlier lines, also from previous sessions. `--provider` and `--model` also work without a command and can stand before or after `add`. Without linking: `node apps/cli/src/index.ts`. Run `pnpm build` again after a change in `packages/`.
 
 The first run asks for your languages and saves them to `%APPDATA%\w2d\config.json` on Windows, or `~/.config/w2d/config.json` (`$XDG_CONFIG_HOME`) elsewhere. Only `profile` is required:
 
@@ -45,12 +45,14 @@ The first run asks for your languages and saves them to `%APPDATA%\w2d\config.js
   "llm": { "provider": "gemini", "model": "gemini-3.5-flash-lite" },
   "anki": { "deck": "words2deck::en-uk", "url": "http://127.0.0.1:8765" },
   "note": { "addReverse": true },
-  "cards": { "definitionLang": "learning", "synonyms": true }
+  "cards": { "definitionLang": "learning", "synonyms": true },
+  "history": { "limit": 500 }
 }
 ```
 
 - `W2D_PROVIDER` and `W2D_MODEL` override the file, and flags override both. `W2D_ANKI_API_KEY` is the AnkiConnect key, if you set one.
 - `cards` is used only when the note type is created in Anki: changing it does not update an existing note type yet.
+- `history.limit` is how many lines typed in a session to keep. They are plain text in the `history` file next to `config.json`: delete it to clear them, or set 0 to keep them only until exit.
 - The exit code is 0 if the note was added, otherwise 1. A session without a command returns 0 when you leave it.
 
 ## Commits

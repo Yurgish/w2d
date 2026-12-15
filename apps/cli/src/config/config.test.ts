@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { stubTerminal } from "../terminal/stub-terminal.ts";
 import { Config } from "./config.schema.ts";
-import { configPath } from "./config-path.ts";
+import { configPath, historyPath } from "./config-path.ts";
 import { createConfig } from "./create-config.ts";
 import { deckName } from "./deck-name.ts";
 import { loadConfig } from "./load-config.ts";
@@ -37,6 +37,7 @@ describe("config file", () => {
     ["broken JSON", "{"],
     ["an unknown setting", JSON.stringify({ profile, cardz: {} })],
     ["an unknown nested setting", JSON.stringify({ profile, cards: { synonym: true } })],
+    ["a negative history limit", JSON.stringify({ profile, history: { limit: -1 } })],
     ["an unknown language", JSON.stringify({ profile: { ...profile, nativeLang: "english" } })],
     ["the same language twice", JSON.stringify({ profile: { ...profile, nativeLang: "en" } })],
   ])("reports %s", async (_name, text) => {
@@ -51,6 +52,7 @@ describe("config file", () => {
 describe("configPath", () => {
   it("uses the standard folder of the system", () => {
     expect(configPath({ APPDATA: folder }, "win32")).toBe(path);
+    expect(historyPath({ APPDATA: folder }, "win32")).toBe(join(folder, "w2d", "history"));
     expect(configPath({ XDG_CONFIG_HOME: folder }, "linux")).toBe(path);
   });
 });
