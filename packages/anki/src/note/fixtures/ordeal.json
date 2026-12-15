@@ -1,0 +1,36 @@
+{
+  "status": "ok",
+  "input": "ordeal",
+  "detectedLanguage": "en",
+  "confidence": 0.99,
+  "correctedSpelling": null,
+  "entryType": "word",
+  "lemma": "ordeal",
+  "inputFormNote": null,
+  "reading": null,
+  "gender": null,
+  "article": null,
+  "forms": [],
+  "literalTranslation": null,
+  "senses": [
+    {
+      "partOfSpeech": "noun",
+      "translations": ["тяжке випробування"],
+      "definition": "A very unpleasant, painful, or difficult experience.",
+      "definitionL1": "Дуже неприємний або болісний досвід.",
+      "examples": [
+        {
+          "text": "Surviving the storm was a terrible ordeal for them.",
+          "translation": "Пережити бурю було для них тяжким випробуванням.",
+          "targetParts": ["ordeal"]
+        }
+      ],
+      "register": "neutral",
+      "domain": null,
+      "synonyms": ["trial"],
+      "antonyms": [],
+      "matchesContext": false
+    }
+  ],
+  "clarification": null
+}

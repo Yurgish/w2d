@@ -51,7 +51,7 @@ Git hooks, installed by `pnpm install`, check the message and format staged file
 
 ```
 apps/       clients (CLI, desktop, browser extension, Anki add-on) and evals
-packages/   core and adapters
+packages/   core, prompts, Anki notes and cards (anki), and adapters
 ```
 
 In every package `src/index.ts` only exports (in an app it is the entry point), and the code lives in one folder per topic. The file name says what is inside:

@@ -43,7 +43,7 @@
   },
   "overrides": [
     {
-      "includes": ["packages/core/**"],
+      "includes": ["packages/core/**", "packages/anki/**"],
       "linter": {
         "rules": {
           "correctness": {
