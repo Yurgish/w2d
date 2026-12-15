@@ -20,6 +20,7 @@
   "senses": [
     {
       "partOfSpeech": "noun",
+      "fixedPreposition": null,
       "translations": ["будинок", "дім"],
       "definition": "Ein Gebäude, in dem Menschen wohnen.",
       "definitionL1": "Будівля, у якій живуть люди.",

@@ -2,9 +2,15 @@ import { z } from "zod";
 import type { LookupInput } from "../input/lookup-input.schema.ts";
 import { normalizeInput } from "../input/normalize-input.ts";
 import type { Profile } from "../profile/profile.schema.ts";
-import { err, ok, type Result } from "../shared/result.ts";
+import type { Result } from "../shared/result.ts";
+import { err, ok } from "../shared/result.ts";
 import { Analysis } from "./analysis.schema.ts";
-import type { AnalyzeDeps, AnalyzeError, AnalyzeRequest } from "./analyze-input.types.ts";
+import type {
+  AnalyzeDeps,
+  AnalyzedInput,
+  AnalyzeError,
+  AnalyzeRequest,
+} from "./analyze-input.types.ts";
 
 const MAX_ATTEMPTS = 2;
 
@@ -16,9 +22,11 @@ export async function analyzeInput(
   input: LookupInput,
   profile: Profile,
   { llm, prompt }: AnalyzeDeps,
-): Promise<Result<Analysis, AnalyzeError>> {
+): Promise<Result<AnalyzedInput, AnalyzeError>> {
   const normalized = normalizeInput(input);
-  if (!normalized.ok) return normalized;
+  if (!normalized.ok) {
+    return normalized;
+  }
 
   const { targetLang, ...lookup } = normalized.value;
   const request: AnalyzeRequest = {
@@ -34,11 +42,15 @@ export async function analyzeInput(
       schema: Analysis,
     });
     const result = answer.ok ? parseAnalysis(answer.value) : answer;
-    if (result.ok) return result;
+    if (result.ok) {
+      return ok({ analysis: result.value, input: normalized.value });
+    }
 
     const { code, message } = result.error;
     const retryable = code === "invalid_analysis" || code === "invalid_response";
-    if (!retryable || attempt === MAX_ATTEMPTS) return result;
+    if (!retryable || attempt === MAX_ATTEMPTS) {
+      return result;
+    }
     problem = message;
   }
 }

@@ -17,10 +17,16 @@ function codeOf(error: unknown, message: string): LlmError["code"] {
   }
   if (APICallError.isInstance(error)) {
     const { statusCode } = error;
-    if (statusCode === 401 || statusCode === 403) return "unauthorized";
+    if (statusCode === 401 || statusCode === 403) {
+      return "unauthorized";
+    }
     // Gemini answers 400 to a wrong key.
-    if (statusCode === 400 && /api key/i.test(message)) return "unauthorized";
-    if (statusCode === 429) return "rate_limited";
+    if (statusCode === 400 && /api key/i.test(message)) {
+      return "unauthorized";
+    }
+    if (statusCode === 429) {
+      return "rate_limited";
+    }
   }
   return "unavailable";
 }

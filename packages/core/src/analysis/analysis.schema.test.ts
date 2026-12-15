@@ -13,7 +13,9 @@ function issuePaths(value: unknown): string[] {
 }
 
 function objectSchemas(node: unknown): Record<string, unknown>[] {
-  if (typeof node !== "object" || node === null) return [];
+  if (typeof node !== "object" || node === null) {
+    return [];
+  }
   const nested = Object.values(node).flatMap(objectSchemas);
   return "type" in node && node.type === "object" ? [{ ...node }, ...nested] : nested;
 }

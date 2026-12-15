@@ -1,4 +1,5 @@
-import { type Analysis, err, type LookupInput, ok, type Profile, type Result } from "@w2d/core";
+import type { Analysis, LookupInput, Profile, Result } from "@w2d/core";
+import { err, ok, primaryLanguage } from "@w2d/core";
 import { escapeHtml } from "../format/escape-html.ts";
 import { formatExamples } from "../format/format-examples.ts";
 import { formatForms } from "../format/format-forms.ts";
@@ -9,7 +10,7 @@ import { formatWord } from "../format/format-word.ts";
 import { uniqueNonEmpty } from "../format/unique-non-empty.ts";
 import type { BuildNoteError, NoteDraft } from "./build-note.types.ts";
 import { buildTags } from "./build-tags.ts";
-import { lemmaLanguage, primaryLanguage } from "./lemma-language.ts";
+import { lemmaLanguage } from "./lemma-language.ts";
 import { NoteOptions } from "./note-options.schema.ts";
 
 const META_VERSION = 1;
@@ -21,7 +22,9 @@ export function buildNote(
   profile: Profile,
   options: NoteOptions = {},
 ): Result<NoteDraft, BuildNoteError> {
-  if (analysis.status !== "ok") return err({ code: "analysis_not_ok", status: analysis.status });
+  if (analysis.status !== "ok") {
+    return err({ code: "analysis_not_ok", status: analysis.status });
+  }
 
   const { addReverse } = NoteOptions.parse(options);
   const { entryType, senses } = analysis;
@@ -31,9 +34,12 @@ export function buildNote(
   const isSentence = entryType === "sentence" || entryType === "proverb";
   const hasNativeDefinition = senses.some((sense) => sense.definitionL1 !== null);
 
+  const word = formatWord(analysis, language);
+
   return ok({
+    word,
     fields: {
-      Word: escapeHtml(formatWord(analysis, language)),
+      Word: escapeHtml(word),
       Reading: escapeHtml(analysis.reading ?? ""),
       PartOfSpeech: formatPartOfSpeech(analysis),
       Forms: formatForms(analysis),

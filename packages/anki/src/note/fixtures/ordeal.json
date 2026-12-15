@@ -15,6 +15,7 @@
   "senses": [
     {
       "partOfSpeech": "noun",
+      "fixedPreposition": null,
       "translations": ["тяжке випробування"],
       "definition": "A very unpleasant, painful, or difficult experience.",
       "definitionL1": "Дуже неприємний або болісний досвід.",

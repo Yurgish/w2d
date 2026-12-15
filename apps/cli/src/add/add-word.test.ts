@@ -1,0 +1,154 @@
+import type { AnkiDeck, AnkiError } from "@w2d/anki";
+import type { Analysis, LlmProvider, LookupInput, Result } from "@w2d/core";
+import { err, ok } from "@w2d/core";
+import { describe, expect, it, vi } from "vitest";
+import { stubTerminal } from "../terminal/stub-terminal.ts";
+import { addWord } from "./add-word.ts";
+
+const ordeal: Analysis = {
+  status: "ok",
+  input: "ordeal",
+  detectedLanguage: "en",
+  confidence: 1,
+  correctedSpelling: null,
+  entryType: "word",
+  lemma: "ordeal",
+  inputFormNote: null,
+  reading: null,
+  gender: null,
+  article: null,
+  forms: [],
+  literalTranslation: null,
+  senses: [
+    {
+      partOfSpeech: "noun",
+      fixedPreposition: null,
+      translations: ["випробування"],
+      definition: "A very difficult experience.",
+      definitionL1: null,
+      examples: [],
+      register: "neutral",
+      domain: null,
+      synonyms: [],
+      antonyms: [],
+      matchesContext: false,
+    },
+  ],
+  clarification: null,
+};
+const typo: Analysis = {
+  ...ordeal,
+  status: "needs_clarification",
+  correctedSpelling: "ordeal",
+  senses: [],
+  clarification: { question: "Можливо, ordeal?", options: ["ordeal"] },
+};
+const sentence: Analysis = {
+  ...typo,
+  correctedSpelling: null,
+  clarification: { question: "Що вивчити?", options: ["turn down", "set off"] },
+};
+const duplicate: AnkiError = { code: "duplicate", message: "duplicate" };
+
+function setup(
+  analyses: Analysis[],
+  answers: (string | boolean)[] = [],
+  saves: Result<number, AnkiError>[] = [ok(1)],
+) {
+  const asked: LookupInput[] = [];
+  const generateStructured = vi.fn<LlmProvider["generateStructured"]>(async ({ prompt }) => {
+    asked.push(JSON.parse(prompt));
+    return ok(analyses.shift());
+  });
+  const addNote = vi.fn<AnkiDeck["addNote"]>(async () => saves.shift() ?? ok(1));
+  const openDeck = vi.fn<() => Promise<Result<AnkiDeck, AnkiError>>>(async () =>
+    ok({ name: "English", addNote, findSameWord: async () => ok([{ senses: [["мука"]] }]) }),
+  );
+  const { terminal, warnings } = stubTerminal(...answers);
+  const deps = {
+    profile: { nativeLang: "uk", learningLangs: ["en-GB"] },
+    noteOptions: {},
+    llm: { generateStructured },
+    terminal,
+    openDeck,
+  };
+  return { deps, asked, generateStructured, addNote, openDeck, warnings };
+}
+
+describe("addWord", () => {
+  it("adds a note", async () => {
+    const { deps, addNote } = setup([ordeal]);
+    expect(await addWord({ text: "ordeal" }, deps)).toEqual(
+      ok({ word: "ordeal", analysis: ordeal, deck: "English" }),
+    );
+    expect(addNote.mock.calls[0]?.[0].fields.Word).toBe("ordeal");
+  });
+
+  it("does not ask the AI when Anki is closed", async () => {
+    const { deps, openDeck, generateStructured } = setup([ordeal]);
+    openDeck.mockResolvedValue(err({ code: "unavailable", message: "No answer" }));
+    expect(await addWord({ text: "ordeal" }, deps)).toMatchObject({ error: { code: "anki" } });
+    expect(generateStructured).not.toHaveBeenCalled();
+  });
+
+  it("analyzes the corrected spelling again with the same context", async () => {
+    const { deps, asked } = setup([typo, ordeal], [true]);
+    const result = await addWord({ text: "ordeel", context: "What an ordeel" }, deps);
+    expect(result.ok).toBe(true);
+    expect(asked[1]).toMatchObject({ text: "ordeal", context: "What an ordeel" });
+  });
+
+  it("adds nothing when the correction is declined", async () => {
+    const { deps, addNote } = setup([typo], [false]);
+    expect(await addWord({ text: "ordeel" }, deps)).toMatchObject({ error: { code: "cancelled" } });
+    expect(addNote).not.toHaveBeenCalled();
+  });
+
+  it("uses the sentence as the context of the chosen phrase", async () => {
+    const { deps, asked, addNote } = setup([sentence, ordeal], ["set off"]);
+    await addWord({ text: "She turned it down and set off." }, deps);
+    expect(asked[1]).toMatchObject({
+      text: "set off",
+      context: "She turned it down and set off.",
+    });
+    expect(addNote.mock.calls[0]?.[0].fields.Context).toBe("She turned it down and set off.");
+  });
+
+  it("stops when the AI keeps asking", async () => {
+    const { deps } = setup([typo, typo, typo], [true, true, true]);
+    expect(await addWord({ text: "x" }, deps)).toMatchObject({ error: { code: "unclear" } });
+  });
+
+  it("accepts the native language and refuses a third one", async () => {
+    const native = setup([{ ...ordeal, detectedLanguage: "uk" }]);
+    expect((await addWord({ text: "випробування" }, native.deps)).ok).toBe(true);
+
+    const third = setup([{ ...ordeal, detectedLanguage: "de" }]);
+    const result = await addWord({ text: "Häuser" }, third.deps);
+    expect(result).toMatchObject({ error: { code: "wrong_language" } });
+    expect(third.addNote).not.toHaveBeenCalled();
+  });
+
+  it("does not add a word that does not exist", async () => {
+    const { deps, addNote } = setup([{ ...ordeal, status: "not_found", senses: [] }]);
+    expect(await addWord({ text: "blorft" }, deps)).toMatchObject({ error: { code: "not_found" } });
+    expect(addNote).not.toHaveBeenCalled();
+  });
+
+  it("adds a duplicate only with permission", async () => {
+    const allowed = setup([ordeal], [true], [err(duplicate), ok(2)]);
+    expect((await addWord({ text: "ordeal" }, allowed.deps)).ok).toBe(true);
+    expect(allowed.warnings[0]).toContain("мука");
+    expect(allowed.warnings[0]).toContain("випробування");
+    expect(allowed.addNote.mock.calls[1]?.[1]).toEqual({ allowDuplicate: true });
+
+    for (const [answers, code] of [
+      [[false], "cancelled"],
+      [[], "no_terminal"],
+    ] as const) {
+      const refused = setup([ordeal], [...answers], [err(duplicate)]);
+      expect(await addWord({ text: "ordeal" }, refused.deps)).toMatchObject({ error: { code } });
+      expect(refused.addNote).toHaveBeenCalledTimes(1);
+    }
+  });
+});

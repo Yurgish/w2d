@@ -20,9 +20,18 @@
     "rules": {
       "preset": "recommended",
       "style": {
+        "useBlockStatements": "error",
+        "useConsistentArrayType": {
+          "level": "error",
+          "options": { "syntax": "shorthand" }
+        },
         "useFilenamingConvention": {
           "level": "error",
           "options": { "filenameCases": ["kebab-case"] }
+        },
+        "useImportType": {
+          "level": "error",
+          "options": { "style": "separatedType" }
         }
       }
     }

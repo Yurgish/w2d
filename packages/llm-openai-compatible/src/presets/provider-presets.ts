@@ -1,6 +1,7 @@
+import type { ProviderId } from "./provider-id.schema.ts";
 import type { ProviderPreset } from "./provider-presets.types.ts";
 
-export const providerPresets = {
+export const providerPresets: Readonly<Record<ProviderId, ProviderPreset>> = {
   gemini: {
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",
     defaultModel: "gemini-3.5-flash-lite",
@@ -11,6 +12,4 @@ export const providerPresets = {
     defaultModel: "gemma3",
     needsKey: false,
   },
-} as const satisfies Record<string, ProviderPreset>;
-
-export type ProviderId = keyof typeof providerPresets;
+};

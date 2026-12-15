@@ -1,0 +1,21 @@
+import type { Result } from "@w2d/core";
+import type { CliError } from "../shared/cli-error.types.ts";
+
+export interface Choice {
+  readonly value: string;
+  readonly label: string;
+}
+
+/** A question fails when the user cancels it or there is nobody to ask. */
+export interface Terminal {
+  warn(message: string): void;
+  /** "No" is the same as cancelling. `suggested` is the answer for a plain Enter. */
+  confirm(message: string, suggested?: boolean): Promise<Result<undefined, CliError>>;
+  select(message: string, choices: readonly Choice[]): Promise<Result<string, CliError>>;
+  /** `validate` returns what is wrong with the value. */
+  ask(
+    message: string,
+    validate?: (value: string) => string | undefined,
+  ): Promise<Result<string, CliError>>;
+  withProgress<T>(message: string, task: () => Promise<T>): Promise<T>;
+}

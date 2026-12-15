@@ -1,10 +1,12 @@
-import { ok, type Result } from "@w2d/core";
+import type { Result } from "@w2d/core";
+import { ok } from "@w2d/core";
 import { z } from "zod";
 import { AnkiConnectOptions } from "../connection/anki-connect-options.schema.ts";
 import { callAnki } from "../connection/call-anki.ts";
 import type { AnkiConnection, AnkiError } from "../connection/call-anki.types.ts";
 import type { NoteType } from "../note-type/note-type.types.ts";
 import { ensureNoteType } from "./ensure-note-type.ts";
+import { findSameWord } from "./find-same-word.ts";
 import type { AnkiDeck, AnkiDeps } from "./open-deck.types.ts";
 
 /** Call it before asking the AI: no tokens are spent when Anki is closed. */
@@ -17,13 +19,19 @@ export async function openDeck(
   const connection: AnkiConnection = { ...server, ...deps };
 
   const ready = await ensureNoteType(connection, noteType);
-  if (!ready.ok) return ready;
+  if (!ready.ok) {
+    return ready;
+  }
 
   // Does nothing if the deck exists.
   const created = await callAnki(connection, "createDeck", { deck }, z.unknown());
-  if (!created.ok) return created;
+  if (!created.ok) {
+    return created;
+  }
 
   return ok({
+    name: deck,
+    findSameWord: (note) => findSameWord(connection, deck, noteType.name, note),
     addNote({ fields, tags }, { allowDuplicate = false } = {}) {
       const note = {
         deckName: deck,

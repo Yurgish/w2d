@@ -1,12 +1,14 @@
 import { describe, expect, it } from "vitest";
 import type { LlmError, LlmProvider } from "../ports/llm-provider.port.ts";
 import type { Profile } from "../profile/profile.schema.ts";
-import { err, ok, type Result } from "../shared/result.ts";
+import type { Result } from "../shared/result.ts";
+import { err, ok } from "../shared/result.ts";
 import { analyzeInput } from "./analyze-input.ts";
 import type { AnalyzePrompt, AnalyzeRequest } from "./analyze-input.types.ts";
 import bank from "./fixtures/bank-context.json" with { type: "json" };
 
 const profile: Profile = { nativeLang: "uk", learningLangs: ["en", "de"] };
+const analyzed = ok({ analysis: bank, input: { text: "bank" } });
 const invalid = { ...bank, senses: [] };
 
 function setup(...answers: Result<unknown, LlmError>[]) {
@@ -20,7 +22,9 @@ function setup(...answers: Result<unknown, LlmError>[]) {
   const llm: LlmProvider = {
     async generateStructured() {
       const answer = answers.shift();
-      if (answer === undefined) throw new Error("Unexpected extra call to the provider");
+      if (answer === undefined) {
+        throw new Error("Unexpected extra call to the provider");
+      }
       return answer;
     },
   };
@@ -31,13 +35,16 @@ describe("analyzeInput", () => {
   it("returns a valid answer after one call", async () => {
     const { calls, deps } = setup(ok(bank));
 
-    expect(await analyzeInput({ text: "bank" }, profile, deps)).toEqual(ok(bank));
+    expect(await analyzeInput({ text: "bank" }, profile, deps)).toEqual(analyzed);
     expect(calls).toHaveLength(1);
   });
 
   it("builds the prompt from the cleaned input and the profile", async () => {
     const { calls, deps } = setup(ok(bank));
-    await analyzeInput({ text: " «bank», ", context: "We sat on the river bank." }, profile, deps);
+    const input = { text: " «bank», ", context: "We sat on the river bank." };
+    expect(await analyzeInput(input, profile, deps)).toMatchObject({
+      value: { input: { text: "bank", context: "We sat on the river bank." } },
+    });
 
     expect(calls[0]).toEqual({
       request: {
@@ -69,14 +76,14 @@ describe("analyzeInput", () => {
   it("retries an answer that breaks the schema and describes the problem", async () => {
     const { calls, deps } = setup(ok(invalid), ok(bank));
 
-    expect(await analyzeInput({ text: "bank" }, profile, deps)).toEqual(ok(bank));
+    expect(await analyzeInput({ text: "bank" }, profile, deps)).toEqual(analyzed);
     expect(calls[1]?.problem).toContain("senses");
   });
 
   it("retries an answer that is not JSON", async () => {
     const { calls, deps } = setup(err({ code: "invalid_response", message: "Not JSON" }), ok(bank));
 
-    expect(await analyzeInput({ text: "bank" }, profile, deps)).toEqual(ok(bank));
+    expect(await analyzeInput({ text: "bank" }, profile, deps)).toEqual(analyzed);
     expect(calls[1]?.problem).toBe("Not JSON");
   });
 

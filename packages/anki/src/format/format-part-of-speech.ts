@@ -17,6 +17,8 @@ const LABELS: Record<PartOfSpeech, string> = {
 };
 
 export function formatPartOfSpeech({ entryType, senses }: Analysis): string {
-  if (entryType !== "word") return entryType.replaceAll("_", " ");
+  if (entryType !== "word") {
+    return entryType.replaceAll("_", " ");
+  }
   return uniqueNonEmpty(senses.map((sense) => LABELS[sense.partOfSpeech])).join(" / ");
 }

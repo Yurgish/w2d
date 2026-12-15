@@ -97,6 +97,66 @@
       "expect": { "status": "ok", "lemma": "child", "translation": ["дитин"] }
     },
     {
+      "note": "Fixed preposition",
+      "input": { "text": "set", "context": "I lost my set of keys" },
+      "expect": {
+        "status": "ok",
+        "lemma": "set",
+        "fixedPreposition": "of",
+        "translation": ["набір", "комплект", "в'язк", "зв'язк"]
+      }
+    },
+    {
+      "note": "Fixed preposition",
+      "input": { "text": "bunch", "context": "I bought a bunch of flowers" },
+      "expect": {
+        "status": "ok",
+        "lemma": "bunch",
+        "fixedPreposition": "of",
+        "translation": ["букет", "в'яз", "пучок"]
+      }
+    },
+    {
+      "note": "Fixed preposition",
+      "input": { "text": "depends", "context": "It depends on the weather" },
+      "expect": {
+        "status": "ok",
+        "lemma": "depend",
+        "fixedPreposition": "on",
+        "translation": ["залеж"]
+      }
+    },
+    {
+      "note": "Fixed preposition",
+      "input": { "text": "interested", "context": "She is interested in art" },
+      "expect": {
+        "status": "ok",
+        "lemma": "interested",
+        "fixedPreposition": "in",
+        "translation": ["зацікавлен", "цікав"]
+      }
+    },
+    {
+      "note": "A preposition that is not fixed",
+      "input": { "text": "run", "context": "She likes to run in the park every morning." },
+      "expect": {
+        "status": "ok",
+        "lemma": "run",
+        "fixedPreposition": null,
+        "translation": ["біг"]
+      }
+    },
+    {
+      "note": "A preposition that is not fixed",
+      "input": { "text": "run", "context": "The engine runs smoothly now." },
+      "expect": {
+        "status": "ok",
+        "lemma": "run",
+        "fixedPreposition": null,
+        "translation": ["працю", "функціон"]
+      }
+    },
+    {
       "note": "Input in the native language",
       "input": { "text": "яблуко" },
       "expect": { "status": "ok", "lemma": "apple", "translation": ["яблук"] }

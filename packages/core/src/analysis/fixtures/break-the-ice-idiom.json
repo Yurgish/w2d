@@ -15,6 +15,7 @@
   "senses": [
     {
       "partOfSpeech": "phrase",
+      "fixedPreposition": null,
       "translations": ["розрядити обстановку", "розтопити лід"],
       "definition": "To make people feel more relaxed when they first meet.",
       "definitionL1": "Допомогти людям почуватися невимушено під час знайомства.",

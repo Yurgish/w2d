@@ -1,4 +1,5 @@
-import { err, ok, type Result } from "@w2d/core";
+import type { Result } from "@w2d/core";
+import { err, ok } from "@w2d/core";
 import { z } from "zod";
 import { callAnki } from "../connection/call-anki.ts";
 import type { AnkiConnection, AnkiError } from "../connection/call-anki.types.ts";
@@ -10,7 +11,9 @@ export async function ensureNoteType(
   { name, fields, templates, css }: NoteType,
 ): Promise<Result<unknown, AnkiError>> {
   const names = await callAnki(connection, "modelNames", {}, z.array(z.string()));
-  if (!names.ok) return names;
+  if (!names.ok) {
+    return names;
+  }
 
   if (!names.value.includes(name)) {
     const params = {
@@ -33,10 +36,14 @@ export async function ensureNoteType(
     { modelName: name },
     z.array(z.string()),
   );
-  if (!existing.ok) return existing;
+  if (!existing.ok) {
+    return existing;
+  }
 
   const missing = fields.filter((field) => !existing.value.includes(field));
-  if (missing.length === 0) return ok(undefined);
+  if (missing.length === 0) {
+    return ok(undefined);
+  }
   return err({
     code: "note_type_mismatch",
     message: `Note type "${name}" has no fields: ${missing.join(", ")}`,

@@ -11,15 +11,19 @@
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "evals": "turbo run build --output-logs=errors-only && pnpm --filter @w2d/evals start",
-    "lint": "biome check .",
-    "lint:fix": "biome check --write .",
+    "lint": "biome check . && pnpm lint:types",
+    "lint:fix": "biome check --write . && pnpm lint:types",
+    "lint:types": "turbo run build --output-logs=errors-only && oxlint .",
     "format": "biome format --write ."
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@cloudflare/oxlint-config": "^0.3.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
     "lefthook": "^2.3.2",
+    "oxlint": "^1.98.0",
+    "tsrs": "7.1.0-rc.4",
     "turbo": "^2.11.14",
     "typescript": "^7.0.2"
   }

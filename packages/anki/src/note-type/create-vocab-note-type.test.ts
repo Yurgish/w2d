@@ -13,7 +13,9 @@ const everything: CardOptions = {
 function cards(options?: CardOptions) {
   const { templates, css } = createVocabNoteType(options);
   const [forward, reverse] = templates;
-  if (!forward || !reverse) throw new Error("Expected two templates");
+  if (!forward || !reverse) {
+    throw new Error("Expected two templates");
+  }
   return { forward, reverse, css };
 }
 
@@ -26,8 +28,12 @@ describe("createVocabNoteType", () => {
         const open: string[] = [];
         for (const [, kind, name = ""] of html.matchAll(/\{\{([#^/]?)(\w+)\}\}/gu)) {
           expect(known).toContain(name);
-          if (kind === "#" || kind === "^") open.push(name);
-          if (kind === "/") expect(open.pop()).toBe(name);
+          if (kind === "#" || kind === "^") {
+            open.push(name);
+          }
+          if (kind === "/") {
+            expect(open.pop()).toBe(name);
+          }
         }
         expect(open).toEqual([]);
         expect(html).not.toContain("W2dMeta");

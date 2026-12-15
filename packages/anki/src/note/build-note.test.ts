@@ -1,4 +1,5 @@
-import { Analysis, type LookupInput, type Profile, type Sense } from "@w2d/core";
+import type { LookupInput, Profile, Sense } from "@w2d/core";
+import { Analysis } from "@w2d/core";
 import { describe, expect, it } from "vitest";
 import { buildNote } from "./build-note.ts";
 import haeuser from "./fixtures/haeuser-inflected.json" with { type: "json" };
@@ -18,13 +19,16 @@ function build(
   options?: NoteOptions,
 ) {
   const result = buildNote(Analysis.parse({ ...ordeal, ...changes }), input, profile, options);
-  if (!result.ok) throw new Error(result.error.status);
+  if (!result.ok) {
+    throw new Error(result.error.status);
+  }
   return result.value;
 }
 
 describe("buildNote", () => {
   it("fills the fields of a simple word", () => {
     expect(build()).toEqual({
+      word: "ordeal",
       fields: {
         Word: "ordeal",
         Reading: "",

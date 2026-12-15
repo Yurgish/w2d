@@ -34,7 +34,8 @@ export const Analysis = z
       .array(z.object({ name: z.string(), value: z.string() }))
       .describe("Main forms, e.g. plural, past, participle"),
     literalTranslation: z.string().nullable().describe("For idioms"),
-    senses: z.array(Sense).max(8),
+    // The prompt asks for at most 3. Gemini rejects the whole schema when this limit is too high.
+    senses: z.array(Sense).max(4),
     clarification: z.object({ question: z.string(), options: z.array(z.string()) }).nullable(),
   })
   // Not expressible in JSON Schema, so these run only when the answer is parsed.

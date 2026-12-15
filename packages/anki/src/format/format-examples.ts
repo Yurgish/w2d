@@ -1,4 +1,5 @@
-import { type Sense, splitByTarget } from "@w2d/core";
+import type { Sense } from "@w2d/core";
+import { splitByTarget } from "@w2d/core";
 import { escapeHtml } from "./escape-html.ts";
 
 const MAX_EXAMPLES = 3;

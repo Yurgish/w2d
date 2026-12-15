@@ -1,12 +1,14 @@
 import { describe, expect, it, vi } from "vitest";
 import type { NoteDraft } from "../note/build-note.types.ts";
-import { NOTE_FIELDS, type NoteField } from "../note/note-fields.ts";
+import type { NoteField } from "../note/note-fields.ts";
+import { NOTE_FIELDS } from "../note/note-fields.ts";
 import { createVocabNoteType } from "../note-type/create-vocab-note-type.ts";
 import { openDeck } from "./open-deck.ts";
 
 const noteType = createVocabNoteType();
 const emptyFields = Object.fromEntries(NOTE_FIELDS.map((name) => [name, ""]));
 const note: NoteDraft = {
+  word: "ordeal",
   fields: { ...(emptyFields as Record<NoteField, string>), Word: "ordeal" },
   tags: ["w2d"],
 };
@@ -41,7 +43,9 @@ function setup(replies: Record<string, unknown> = {}) {
 
 async function open(fetch: typeof globalThis.fetch) {
   const deck = await openDeck({ deck: "English" }, noteType, { fetch });
-  if (!deck.ok) throw new Error(deck.error.message);
+  if (!deck.ok) {
+    throw new Error(deck.error.message);
+  }
   return deck.value;
 }
 
@@ -112,6 +116,39 @@ describe("openDeck", () => {
       error: { code: "unauthorized", message: "valid api key must be provided: ***" },
     });
     expect(calls[0]?.key).toBe("abc");
+  });
+});
+
+describe("findSameWord", () => {
+  const info = (word: string, translation: string) => ({
+    fields: { Word: { value: word, order: 0 }, Translation: { value: translation, order: 4 } },
+  });
+
+  it("returns the translations of notes with exactly the same word", async () => {
+    const { calls, fetch } = setup({
+      findNotes: [1, 2],
+      notesInfo: [
+        info("ordeal", "<ol><li>випробування, іспит</li><li>мука</li></ol>"),
+        info("Ordeal", "назва"),
+      ],
+    });
+    const deck = await open(fetch);
+
+    expect(await deck.findSameWord(note)).toEqual({
+      ok: true,
+      value: [{ senses: [["випробування", "іспит"], ["мука"]] }],
+    });
+    expect(calls.at(-2)?.params).toEqual({
+      query: String.raw`deck:"English" -deck:"English\:\:*" note:"words2deck Vocab v1" Word:"ordeal"`,
+    });
+  });
+
+  it("escapes characters that are special in the search", async () => {
+    const { calls, fetch } = setup({ findNotes: [], notesInfo: [] });
+    const deck = await open(fetch);
+    await deck.findSameWord({ ...note, fields: { ...note.fields, Word: 'a*b_"c"' } });
+
+    expect(calls.at(-2)?.params.query).toContain(String.raw`Word:"a\*b\_\"c\""`);
   });
 });
 

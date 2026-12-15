@@ -1,4 +1,5 @@
-import { err, ok, type Result } from "../shared/result.ts";
+import type { Result } from "../shared/result.ts";
+import { err, ok } from "../shared/result.ts";
 import { cleanSpaces, cleanTerm } from "./clean-text.ts";
 import type { LookupInput } from "./lookup-input.schema.ts";
 import type { InputError } from "./normalize-input.types.ts";
@@ -11,7 +12,9 @@ export function normalizeInput(input: LookupInput): Result<LookupInput, InputErr
   const { context: rawContext, highlight: rawHighlight, ...rest } = input;
 
   const text = cleanTerm(input.text);
-  if (text === "") return err({ code: "empty_input" });
+  if (text === "") {
+    return err({ code: "empty_input" });
+  }
 
   const context = rawContext === undefined ? "" : cleanSpaces(rawContext);
   const highlight = rawHighlight === undefined ? "" : cleanTerm(rawHighlight);

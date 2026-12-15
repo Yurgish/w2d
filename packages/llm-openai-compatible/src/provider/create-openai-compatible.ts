@@ -1,5 +1,6 @@
 import { createOpenAICompatible } from "@ai-sdk/openai-compatible";
-import { err, type LlmProvider, ok } from "@w2d/core";
+import type { LlmProvider } from "@w2d/core";
+import { err, ok } from "@w2d/core";
 import { generateText, jsonSchema, Output } from "ai";
 import type { OpenAiCompatibleDeps } from "./create-openai-compatible.types.ts";
 import { OpenAiCompatibleOptions } from "./openai-compatible-options.schema.ts";

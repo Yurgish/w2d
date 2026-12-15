@@ -32,6 +32,7 @@ function answer(targetParts: string[], changes: Partial<Analysis> = {}): Analysi
     senses: [
       {
         partOfSpeech: "verb",
+        fixedPreposition: null,
         translations: ["Підняти"],
         definition: "To lift something",
         definitionL1: null,

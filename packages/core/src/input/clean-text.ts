@@ -5,7 +5,7 @@ const EDGE_PUNCTUATION = /^[¿¡\s]+|[.,;:!?…\s]+$/gu;
 const WRAPPING_BRACKETS = /^\(([^()]*)\)$|^\[([^[\]]*)\]$/u;
 
 export function cleanSpaces(value: string): string {
-  return value.normalize("NFC").replace(/\s+/gu, " ").trim();
+  return value.normalize("NFC").replaceAll(/\s+/gu, " ").trim();
 }
 
 export function cleanTerm(value: string): string {
@@ -15,8 +15,8 @@ export function cleanTerm(value: string): string {
   do {
     previous = current;
     current = current
-      .replace(EDGE_PUNCTUATION, "")
-      .replace(EDGE_QUOTES, "")
+      .replaceAll(EDGE_PUNCTUATION, "")
+      .replaceAll(EDGE_QUOTES, "")
       .replace(WRAPPING_BRACKETS, "$1$2");
   } while (current !== previous);
   return current;

@@ -8,6 +8,6 @@ export async function loadEvalSet(path: string): Promise<EvalSet> {
     return EvalSet.parse(JSON.parse(text));
   } catch (error) {
     const problem = error instanceof z.ZodError ? z.prettifyError(error) : String(error);
-    throw new Error(`${path} is not a valid set of cases:\n${problem}`);
+    throw new Error(`${path} is not a valid set of cases:\n${problem}`, { cause: error });
   }
 }

@@ -1,4 +1,5 @@
-import { err, ok, type Result } from "@w2d/core";
+import type { Result } from "@w2d/core";
+import { err, ok } from "@w2d/core";
 import { z } from "zod";
 import type { AnkiConnection, AnkiError } from "./call-anki.types.ts";
 
@@ -35,7 +36,9 @@ export async function callAnki<T>(
   if (!reply.success) {
     return err({ code: "unavailable", message: `The server at ${url} is not AnkiConnect` });
   }
-  if (reply.data.error !== null) return err(toAnkiError(reply.data.error, apiKey));
+  if (reply.data.error !== null) {
+    return err(toAnkiError(reply.data.error, apiKey));
+  }
 
   const result = resultSchema.safeParse(reply.data.result);
   return result.success
@@ -46,7 +49,11 @@ export async function callAnki<T>(
 /** AnkiConnect gives only a text, so the code has to be guessed from it. */
 function toAnkiError(text: string, apiKey: string | undefined): AnkiError {
   const message = apiKey ? text.replaceAll(apiKey, "***") : text;
-  if (/api key/iu.test(text)) return { code: "unauthorized", message };
-  if (/duplicate/iu.test(text)) return { code: "duplicate", message };
+  if (/api key/iu.test(text)) {
+    return { code: "unauthorized", message };
+  }
+  if (/duplicate/iu.test(text)) {
+    return { code: "duplicate", message };
+  }
   return { code: "rejected", message };
 }

@@ -5,6 +5,7 @@ import { formatExamples } from "./format-examples.ts";
 function sense(...examples: [text: string, ...targetParts: string[]][]): Sense {
   return {
     partOfSpeech: "verb",
+    fixedPreposition: null,
     translations: ["переклад"],
     definition: "Definition",
     definitionL1: null,

@@ -2,6 +2,8 @@ import type { Analysis } from "@w2d/core";
 import type { NoteField } from "./note-fields.ts";
 
 export interface NoteDraft {
+  /** The `Word` field as plain text, for messages. */
+  readonly word: string;
   /** HTML. An empty string means there is nothing to show. */
   readonly fields: Readonly<Record<NoteField, string>>;
   readonly tags: readonly string[];

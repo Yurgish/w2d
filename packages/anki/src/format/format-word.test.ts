@@ -1,4 +1,5 @@
-import { Analysis, type PartOfSpeech } from "@w2d/core";
+import type { PartOfSpeech } from "@w2d/core";
+import { Analysis } from "@w2d/core";
 import { describe, expect, it } from "vitest";
 import ordealJson from "../note/fixtures/ordeal.json" with { type: "json" };
 import { formatWord } from "./format-word.ts";
@@ -35,5 +36,18 @@ describe("formatWord", () => {
     ['a lemma that already has "to"', word({ lemma: "to go" }, ["verb"]), "en", "to go"],
   ])('does not add "to" to %s', (_name, analysis, language, expected) => {
     expect(formatWord(analysis, language)).toBe(expected);
+  });
+
+  it.each([
+    ["set", "noun", "of", "set of"],
+    ["depend", "verb", "on", "to depend on"],
+    ["set of", "noun", "of", "set of"],
+  ] as const)("adds the fixed preposition to %j", (lemma, partOfSpeech, preposition, expected) => {
+    const { senses, ...rest } = word({ lemma }, [partOfSpeech]);
+    const withPreposition = senses.map((sense) => ({ ...sense, fixedPreposition: preposition }));
+    expect(formatWord({ ...rest, senses: withPreposition }, "en")).toBe(expected);
+    expect(formatWord({ ...rest, lemma: "x", senses: [...withPreposition, ...senses] }, "de")).toBe(
+      "x",
+    );
   });
 });

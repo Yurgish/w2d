@@ -31,6 +31,10 @@ export type Register = z.infer<typeof Register>;
 
 export const Sense = z.object({
   partOfSpeech: PartOfSpeech,
+  fixedPreposition: z
+    .string()
+    .nullable()
+    .describe('Preposition that this sense always takes, e.g. "on" for "depend", otherwise null'),
   translations: z.array(z.string()).min(1).describe("In the native language, most accurate first"),
   definition: z.string().describe("Short explanation in the language being learned"),
   definitionL1: z.string().nullable().describe("Same explanation in the native language"),

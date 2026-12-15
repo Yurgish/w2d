@@ -7,7 +7,7 @@ const FOLDER = fileURLToPath(new URL("../../results/", import.meta.url));
 
 export async function saveResults(info: RunInfo, results: readonly CaseResult[]): Promise<string> {
   const time = new Date().toISOString().slice(0, 19);
-  const name = `${time}_${info.model}_${info.prompt}`.replace(/[^\w.-]/g, "-");
+  const name = `${time}_${info.model}_${info.prompt}`.replaceAll(/[^\w.-]/g, "-");
   const path = `${FOLDER}${name}.json`;
   await mkdir(FOLDER, { recursive: true });
   await writeFile(path, JSON.stringify({ ...info, results }, null, 2));

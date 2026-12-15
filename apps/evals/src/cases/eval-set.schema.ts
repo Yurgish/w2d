@@ -10,6 +10,8 @@ export const Expectation = z.strictObject({
   entryType: Analysis.shape.entryType.optional(),
   gender: Analysis.shape.gender.optional(),
   article: Analysis.shape.article.optional(),
+  /** Of the only sense, so use it with a context. */
+  fixedPreposition: z.string().nullable().optional(),
   /** Parts of acceptable translations: at least one must occur, so endings do not matter. */
   translation: z.array(z.string().min(1)).min(1).optional(),
 });

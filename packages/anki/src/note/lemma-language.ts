@@ -1,4 +1,5 @@
 import type { Analysis, Profile } from "@w2d/core";
+import { primaryLanguage } from "@w2d/core";
 
 /**
  * `detectedLanguage` describes the input. For a word in the native language the
@@ -11,8 +12,4 @@ export function lemmaLanguage(
 ): string {
   const isNative = primaryLanguage(detectedLanguage) === primaryLanguage(nativeLang);
   return (isNative ? learningLangs[0] : undefined) ?? detectedLanguage;
-}
-
-export function primaryLanguage(code: string): string {
-  return code.replace(/[-_].*$/u, "").toLowerCase();
 }

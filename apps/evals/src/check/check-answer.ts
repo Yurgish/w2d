@@ -1,4 +1,5 @@
-import { type Analysis, type LookupInput, splitByTarget } from "@w2d/core";
+import type { Analysis, LookupInput } from "@w2d/core";
+import { splitByTarget } from "@w2d/core";
 import type { Expectation } from "../cases/eval-set.schema.ts";
 import { nativeLetter } from "./native-letter.ts";
 
@@ -17,12 +18,15 @@ export function checkAnswer(
 
   compare("status", analysis.status, expect.status);
   compare("correctedSpelling", analysis.correctedSpelling, expect.correctedSpelling);
-  if (analysis.status !== "ok" || expect.status !== "ok") return problems;
+  if (analysis.status !== "ok" || expect.status !== "ok") {
+    return problems;
+  }
 
   compare("lemma", analysis.lemma, expect.lemma);
   compare("entryType", analysis.entryType, expect.entryType);
   compare("gender", analysis.gender, expect.gender);
   compare("article", analysis.article, expect.article);
+  compare("fixedPreposition", analysis.senses[0]?.fixedPreposition, expect.fixedPreposition);
 
   const letter = nativeLetter(nativeLang);
   const native = {

@@ -12,6 +12,6 @@ export function buildTags({ senses }: Analysis, language: string): string[] {
 
 /** Anki separates tags by spaces, so a tag cannot contain them. */
 function domainTag(domain: string): string {
-  const name = domain.trim().toLowerCase().replace(/\s+/gu, "_");
+  const name = domain.trim().toLowerCase().replaceAll(/\s+/gu, "_");
   return name === "" ? "" : `domain::${name}`;
 }

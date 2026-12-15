@@ -1,7 +1,8 @@
 export { AnkiConnectOptions } from "./connection/anki-connect-options.schema.ts";
 export type { AnkiError } from "./connection/call-anki.types.ts";
+export { isNewMeaning } from "./deck/is-new-meaning.ts";
 export { openDeck } from "./deck/open-deck.ts";
-export type { AddNoteOptions, AnkiDeck, AnkiDeps } from "./deck/open-deck.types.ts";
+export type { AddNoteOptions, AnkiDeck, AnkiDeps, ExistingNote } from "./deck/open-deck.types.ts";
 export { buildNote } from "./note/build-note.ts";
 export type { BuildNoteError, NoteDraft } from "./note/build-note.types.ts";
 export { NOTE_FIELDS, type NoteField } from "./note/note-fields.ts";
