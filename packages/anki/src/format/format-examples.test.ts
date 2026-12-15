@@ -17,7 +17,6 @@ function sense(...examples: [text: string, ...targetParts: string[]][]): Sense {
   };
 }
 
-/** Examples without the markup around them. */
 function texts(...senses: Sense[]): string[] {
   return [...formatExamples(senses).matchAll(/<div class="example">(.*?)<div/gu)].map(
     ([, text]) => text ?? "",

@@ -7,8 +7,7 @@ import { toJsonSchema } from "./to-json-schema.ts";
 import { toLlmError } from "./to-llm-error.ts";
 
 /**
- * Works with any server that has an OpenAI-style `/chat/completions` endpoint
- * and supports `response_format: json_schema`: Gemini, Ollama, LM Studio, OpenAI.
+ * The server must support `response_format: json_schema`.
  * The AI SDK itself repeats rate-limited and failed requests with a growing pause.
  */
 export function createOpenAiCompatible(

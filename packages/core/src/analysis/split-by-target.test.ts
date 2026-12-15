@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { splitByTarget } from "./split-by-target.ts";
 
-/** Shows target pieces in brackets: "She [picked] it [up]". */
 function mark(text: string, parts: string[]): string | undefined {
   return splitByTarget(text, parts)
     ?.map((segment) => (segment.isTarget ? `[${segment.text}]` : segment.text))

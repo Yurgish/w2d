@@ -13,7 +13,6 @@ const ENGLISH_MODALS = new Set([
   "would",
 ]);
 
-/** Adds what a learner should remember together with the word: "das Haus", "to revere". */
 export function formatWord(
   { lemma, article, entryType, senses }: Analysis,
   language: string,

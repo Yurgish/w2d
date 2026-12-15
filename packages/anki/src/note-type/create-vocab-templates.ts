@@ -16,7 +16,6 @@ const EXAMPLE = ifFilled(
   '<div class="block" dir="auto"><b>Example:</b> {{Examples}}</div>',
 );
 
-/** HTML of both cards, only with the blocks the user has turned on. */
 export function createVocabTemplates(card: z.output<typeof CardOptions>): CardTemplate[] {
   const details = lines(
     definition(card.definitionLang),
@@ -70,7 +69,6 @@ function ifFilled(field: NoteField, html: string): string {
   return `{{#${field}}}${html}{{/${field}}}`;
 }
 
-/** Skips the parts that are turned off. */
 function lines(...parts: (string | false)[]): string {
   return parts.filter(Boolean).join("\n");
 }

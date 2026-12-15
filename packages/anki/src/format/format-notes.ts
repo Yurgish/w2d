@@ -1,8 +1,7 @@
 import type { Analysis } from "@w2d/core";
 import { escapeHtml } from "./escape-html.ts";
-import { unique } from "./unique.ts";
+import { uniqueNonEmpty } from "./unique-non-empty.ts";
 
-/** Register, domain, literal translation, and what form of the word was entered. */
 export function formatNotes({ senses, literalTranslation, inputFormNote }: Analysis): string {
   const lines = [
     ...senses.map(({ register }) => (register === "neutral" ? "" : register)),
@@ -10,5 +9,5 @@ export function formatNotes({ senses, literalTranslation, inputFormNote }: Analy
     literalTranslation ? `lit. ${literalTranslation}` : "",
     inputFormNote ?? "",
   ];
-  return unique(lines).map(escapeHtml).join("<br>");
+  return uniqueNonEmpty(lines).map(escapeHtml).join("<br>");
 }

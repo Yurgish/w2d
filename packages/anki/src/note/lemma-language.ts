@@ -13,7 +13,6 @@ export function lemmaLanguage(
   return (isNative ? learningLangs[0] : undefined) ?? detectedLanguage;
 }
 
-/** "en-GB" → "en" */
 export function primaryLanguage(code: string): string {
   return code.replace(/[-_].*$/u, "").toLowerCase();
 }

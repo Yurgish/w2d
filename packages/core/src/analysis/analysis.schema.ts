@@ -1,8 +1,7 @@
 import { z } from "zod";
 import { Sense } from "./sense.schema.ts";
 
-// This schema is sent to AI providers as JSON Schema. Strict structured outputs
-// require every field to be present and forbid free-form keys, so use
+// Strict structured outputs require every field and forbid free-form keys, so use
 // `.nullable()` instead of `.optional()`/`.default()`, and arrays instead of records.
 
 export const EntryType = z.enum([

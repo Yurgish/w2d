@@ -15,7 +15,6 @@ const answer = (content: string, finish_reason = "stop"): Reply => ({
   body: { choices: [{ index: 0, message: { role: "assistant", content }, finish_reason }] },
 });
 
-/** A server that always gives the same reply. */
 function setup({ status = 200, body }: Reply, apiKey?: string) {
   const fetch = vi.fn<typeof globalThis.fetch>(async () => Response.json(body, { status }));
   const provider = createOpenAiCompatible(

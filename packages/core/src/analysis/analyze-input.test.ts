@@ -9,7 +9,6 @@ import bank from "./fixtures/bank-context.json" with { type: "json" };
 const profile: Profile = { nativeLang: "uk", learningLangs: ["en", "de"] };
 const invalid = { ...bank, senses: [] };
 
-/** Gives the answers in order and records what the prompt was built from. */
 function setup(...answers: Result<unknown, LlmError>[]) {
   const calls: { request: AnalyzeRequest; problem: string | undefined }[] = [];
   const prompt: AnalyzePrompt = {

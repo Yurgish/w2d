@@ -7,10 +7,7 @@ import type { NoteType } from "../note-type/note-type.types.ts";
 import { ensureNoteType } from "./ensure-note-type.ts";
 import type { AnkiDeck, AnkiDeps } from "./open-deck.types.ts";
 
-/**
- * Connects to a running Anki and creates the note type and the deck if they are
- * missing. Call it before asking the AI: no tokens are spent when Anki is closed.
- */
+/** Call it before asking the AI: no tokens are spent when Anki is closed. */
 export async function openDeck(
   options: AnkiConnectOptions,
   noteType: NoteType,

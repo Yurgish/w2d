@@ -5,10 +5,7 @@ const MAX_EXAMPLES = 3;
 
 type Example = Sense["examples"][number];
 
-/**
- * The first example of every sense goes before the second ones, so each meaning
- * is shown if possible. Translations are always stored; the card styles hide them.
- */
+/** The first example of every sense goes before the second ones, so each meaning is shown. */
 export function formatExamples(senses: readonly Sense[]): string {
   const longest = Math.max(0, ...senses.map((sense) => sense.examples.length));
   return Array.from({ length: longest }, (_, index) =>

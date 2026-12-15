@@ -6,7 +6,7 @@ import { formatList } from "../format/format-list.ts";
 import { formatNotes } from "../format/format-notes.ts";
 import { formatPartOfSpeech } from "../format/format-part-of-speech.ts";
 import { formatWord } from "../format/format-word.ts";
-import { unique } from "../format/unique.ts";
+import { uniqueNonEmpty } from "../format/unique-non-empty.ts";
 import type { BuildNoteError, NoteDraft } from "./build-note.types.ts";
 import { buildTags } from "./build-tags.ts";
 import { lemmaLanguage, primaryLanguage } from "./lemma-language.ts";
@@ -14,10 +14,7 @@ import { NoteOptions } from "./note-options.schema.ts";
 
 const META_VERSION = 1;
 
-/**
- * Turns an analysis into the fields of a note. Stores everything the AI
- * returned: what is shown on the card is up to the card templates.
- */
+/** Stores everything the AI returned: the card templates decide what is shown. */
 export function buildNote(
   analysis: Analysis,
   input: LookupInput,
@@ -48,8 +45,8 @@ export function buildNote(
         : "",
       Examples: formatExamples(senses),
       ExampleMasked: "",
-      Synonyms: escapeHtml(unique(senses.flatMap((sense) => sense.synonyms)).join(", ")),
-      Antonyms: escapeHtml(unique(senses.flatMap((sense) => sense.antonyms)).join(", ")),
+      Synonyms: escapeHtml(uniqueNonEmpty(senses.flatMap((sense) => sense.synonyms)).join(", ")),
+      Antonyms: escapeHtml(uniqueNonEmpty(senses.flatMap((sense) => sense.antonyms)).join(", ")),
       // With a highlight, the text itself is the sentence.
       Context: escapeHtml(input.context ?? (input.highlight ? input.text : "")),
       Notes: formatNotes(analysis),

@@ -2,7 +2,6 @@ import { type Analysis, type LookupInput, splitByTarget } from "@w2d/core";
 import type { Expectation } from "../cases/eval-set.schema.ts";
 import { nativeLetter } from "./native-letter.ts";
 
-/** Returns what is wrong with the answer; an empty list means the case passed. */
 export function checkAnswer(
   input: LookupInput,
   expect: Expectation,

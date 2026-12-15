@@ -6,7 +6,6 @@ export interface CardTemplate {
   readonly back: string;
 }
 
-/** Describes how Anki stores notes and turns them into cards. */
 export interface NoteType {
   readonly name: string;
   readonly fields: readonly NoteField[];

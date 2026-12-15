@@ -7,7 +7,6 @@ const API_VERSION = 6;
 
 const Reply = z.object({ result: z.unknown(), error: z.string().nullable() });
 
-/** Runs one AnkiConnect action and checks the shape of its result. */
 export async function callAnki<T>(
   { url, timeoutMs, apiKey, fetch = globalThis.fetch }: AnkiConnection,
   action: string,

@@ -1,6 +1,6 @@
 import type { Analysis } from "@w2d/core";
 import { escapeHtml } from "./escape-html.ts";
-import { unique } from "./unique.ts";
+import { uniqueNonEmpty } from "./unique-non-empty.ts";
 
 const GENDER_LABELS: Record<NonNullable<Analysis["gender"]>, string> = {
   m: "masculine",
@@ -15,5 +15,5 @@ export function formatForms({ gender, forms }: Analysis): string {
     gender === null ? "" : GENDER_LABELS[gender],
     ...forms.map(({ name, value }) => `${name}: ${value}`),
   ];
-  return escapeHtml(unique(parts).join(" · "));
+  return escapeHtml(uniqueNonEmpty(parts).join(" · "));
 }

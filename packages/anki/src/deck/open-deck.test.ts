@@ -18,7 +18,6 @@ interface Call {
   readonly key?: string;
 }
 
-/** Anki where our note type already exists. An `Error` becomes an error reply. */
 function setup(replies: Record<string, unknown> = {}) {
   const results: Record<string, unknown> = {
     modelNames: ["Basic", noteType.name],

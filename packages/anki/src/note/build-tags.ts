@@ -1,9 +1,8 @@
 import type { Analysis } from "@w2d/core";
-import { unique } from "../format/unique.ts";
+import { uniqueNonEmpty } from "../format/unique-non-empty.ts";
 
-/** `language` is a primary code, e.g. "en". */
 export function buildTags({ senses }: Analysis, language: string): string[] {
-  return unique([
+  return uniqueNonEmpty([
     "w2d",
     `lang::${language}`,
     ...senses.map((sense) => `pos::${sense.partOfSpeech}`),

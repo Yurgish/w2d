@@ -9,9 +9,8 @@ import type { AnalyzeDeps, AnalyzeError, AnalyzeRequest } from "./analyze-input.
 const MAX_ATTEMPTS = 2;
 
 /**
- * Asks the AI to analyze one word or phrase. A malformed answer is retried once
- * with the problem described; other provider errors are returned right away,
- * because only the caller knows whether to wait, stop, or go on.
+ * Only malformed answers are retried: for other provider errors,
+ * the caller knows better whether to wait, stop, or go on.
  */
 export async function analyzeInput(
   input: LookupInput,

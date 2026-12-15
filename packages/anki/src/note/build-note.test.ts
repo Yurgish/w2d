@@ -8,7 +8,6 @@ import type { NoteOptions } from "./note-options.schema.ts";
 const profile: Profile = { nativeLang: "uk", learningLangs: ["en", "de"] };
 const ordeal = Analysis.parse(ordealJson);
 
-/** The only sense of "ordeal" with some values replaced. */
 function sense(changes: Partial<Sense> = {}): Sense {
   return { ...(ordeal.senses[0] as Sense), ...changes };
 }

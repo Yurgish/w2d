@@ -1,5 +1,5 @@
 import type { Analysis, PartOfSpeech } from "@w2d/core";
-import { unique } from "./unique.ts";
+import { uniqueNonEmpty } from "./unique-non-empty.ts";
 
 const LABELS: Record<PartOfSpeech, string> = {
   noun: "n",
@@ -16,8 +16,7 @@ const LABELS: Record<PartOfSpeech, string> = {
   other: "",
 };
 
-/** "n / v" for a word, "phrasal verb" or "idiom" for longer entries. */
 export function formatPartOfSpeech({ entryType, senses }: Analysis): string {
   if (entryType !== "word") return entryType.replaceAll("_", " ");
-  return unique(senses.map((sense) => LABELS[sense.partOfSpeech])).join(" / ");
+  return uniqueNonEmpty(senses.map((sense) => LABELS[sense.partOfSpeech])).join(" / ");
 }

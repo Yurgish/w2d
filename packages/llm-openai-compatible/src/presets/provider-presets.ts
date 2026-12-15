@@ -1,6 +1,5 @@
 import type { ProviderPreset } from "./provider-presets.types.ts";
 
-/** Servers the user can choose by name, without knowing their address. */
 export const providerPresets = {
   gemini: {
     baseUrl: "https://generativelanguage.googleapis.com/v1beta/openai",

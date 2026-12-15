@@ -12,7 +12,6 @@ function issuePaths(value: unknown): string[] {
   return result.success ? [] : result.error.issues.map((issue) => issue.path.join("."));
 }
 
-/** Every object schema nested anywhere in a JSON Schema. */
 function objectSchemas(node: unknown): Record<string, unknown>[] {
   if (typeof node !== "object" || node === null) return [];
   const nested = Object.values(node).flatMap(objectSchemas);

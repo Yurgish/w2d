@@ -1,10 +1,6 @@
 import type { TextSegment } from "./split-by-target.types.ts";
 
-/**
- * Splits an example into target and other pieces, so a client can highlight or
- * hide the target. Joined together, the pieces give the same text. Returns
- * `null` if some part is missing: the AI may have copied it inexactly.
- */
+/** Returns `null` if some part is missing: the AI may have copied it inexactly. */
 export function splitByTarget(text: string, parts: readonly string[]): TextSegment[] | null {
   if (parts.length === 0) return null;
 
