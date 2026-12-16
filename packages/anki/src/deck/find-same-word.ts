@@ -8,12 +8,12 @@ import { splitTranslations } from "../format/split-translations.ts";
 import type { NoteDraft } from "../note/build-note.types.ts";
 import type { ExistingNote } from "./open-deck.types.ts";
 
+const Field = z.object({ value: z.string() });
 const Notes = z.array(
   z.object({
-    fields: z.object({
-      Word: z.object({ value: z.string() }),
-      Translation: z.object({ value: z.string() }),
-    }),
+    noteId: z.number(),
+    tags: z.array(z.string()),
+    fields: z.object({ Word: Field, Translation: Field }).catchall(Field),
   }),
 );
 
@@ -49,6 +49,11 @@ export async function findSameWord(
       // The search ignores case, but "Polish" and "polish" are different words.
       .filter((note) => note.fields.Word.value === fields.Word)
       .map((note) => ({
+        id: note.noteId,
+        fields: Object.fromEntries(
+          Object.entries(note.fields).map(([name, { value }]) => [name, value]),
+        ),
+        tags: note.tags,
         senses: htmlToLines(note.fields.Translation.value).map(splitTranslations),
       })),
   );

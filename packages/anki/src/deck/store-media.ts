@@ -12,12 +12,19 @@ import type { NoteMedia } from "../note/note-media.types.ts";
 export async function storeMedia(
   connection: AnkiConnection,
   note: object,
-  { fileName, data }: NoteMedia,
+  media: NoteMedia,
 ): Promise<Result<unknown, AnkiError>> {
   const canAdd = await callAnki(connection, "canAddNotes", { notes: [note] }, z.array(z.boolean()));
   if (!canAdd.ok || !canAdd.value[0]) {
     return canAdd.ok ? ok(undefined) : canAdd;
   }
+  return storeFile(connection, media);
+}
+
+export function storeFile(
+  connection: AnkiConnection,
+  { fileName, data }: NoteMedia,
+): Promise<Result<unknown, AnkiError>> {
   return callAnki(
     connection,
     "storeMediaFile",

@@ -7,9 +7,12 @@ import { formatSection } from "./format-section.ts";
 type AiCall = Attempt["ai"][number];
 
 export function formatAttempt(attempt: Attempt): string {
-  const { at, text, context, settings, ai, questions, duplicates, result } = attempt;
+  const { at, text, context, settings, ai, questions, duplicates, replaced, result } = attempt;
   const time = new Date(at).toLocaleString("sv-SE", { dateStyle: "short", timeStyle: "short" });
-  const outcome = result.status === "added" ? `added to ${result.deck}` : "not added";
+  const outcome =
+    result.status === "added"
+      ? `${replaced.length > 0 ? "replaced in" : "added to"} ${result.deck}`
+      : "not added";
   const requests = `${ai.length} ${ai.length === 1 ? "request" : "requests"}`;
 
   return [

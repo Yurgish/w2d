@@ -10,6 +10,11 @@ export function buildTags({ senses }: Analysis, language: string): string[] {
   ]);
 }
 
+/** Tags that `buildTags` writes; all others belong to the user. */
+export function isOwnTag(tag: string): boolean {
+  return tag === "w2d" || /^(?:lang|pos|domain)::/u.test(tag);
+}
+
 /** Anki separates tags by spaces, so a tag cannot contain them. */
 function domainTag(domain: string): string {
   const name = domain.trim().toLowerCase().replaceAll(/\s+/gu, "_");

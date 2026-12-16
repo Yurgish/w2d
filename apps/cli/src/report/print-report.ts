@@ -14,11 +14,11 @@ export function printResult(result: Result<AddedWord, CliError>, logged: boolean
     printFailure(result.error.message);
     return;
   }
-  const { word, analysis, pronunciation, deck } = result.value;
+  const { word, analysis, pronunciation, deck, replaced } = result.value;
   const transcription = pronunciation?.transcription;
   const problems = pronunciation ? formatPronunciation(pronunciation) : [];
   const lines = [
-    `Added to ${deck}`,
+    `${replaced ? "Replaced in" : "Added to"} ${deck}`,
     formatSummary(word, analysis, transcription?.ok ? transcription.value.value : undefined),
     ...problems,
     ...(logged && problems.length > 0 ? [formatWhyHint(analysis.lemma)] : []),

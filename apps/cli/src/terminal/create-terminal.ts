@@ -33,8 +33,15 @@ export function createTerminal(
       }
       return answer.value ? ok(undefined) : err({ code: "cancelled", message: CANCELLED });
     },
-    select: (message, choices) =>
-      prompt<string>(message, () => select({ message, options: [...choices], maxItems: 10 })),
+    select: (message, choices, suggested) =>
+      prompt<string>(message, () =>
+        select({
+          message,
+          options: [...choices],
+          maxItems: 10,
+          ...(suggested !== undefined && { initialValue: suggested }),
+        }),
+      ),
     ask: (message, validate) =>
       prompt<string>(message, () =>
         text({ message, defaultValue: "", validate: (value) => validate?.(value ?? "") }),

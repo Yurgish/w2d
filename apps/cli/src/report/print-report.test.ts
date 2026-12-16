@@ -11,7 +11,10 @@ const missing: Result<never, MissingReason> = err("not_found");
 function print(lemma: string, isMissing: boolean, logged: boolean): string {
   const analysis = { entryType: "word", lemma, senses: [] } as unknown as Analysis;
   const pronunciation = isMissing ? { transcription: missing, audio: missing } : undefined;
-  printResult(ok({ word: lemma, analysis, pronunciation, deck: "English" }), logged);
+  printResult(
+    ok({ word: lemma, analysis, pronunciation, deck: "English", replaced: false }),
+    logged,
+  );
   return vi.mocked(log.success).mock.lastCall?.[0] ?? "";
 }
 

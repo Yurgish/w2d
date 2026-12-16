@@ -11,7 +11,12 @@ export interface Terminal {
   warn(message: string): void;
   /** "No" is the same as cancelling. `suggested` is the answer for a plain Enter. */
   confirm(message: string, suggested?: boolean): Promise<Result<undefined, CliError>>;
-  select(message: string, choices: readonly Choice[]): Promise<Result<string, CliError>>;
+  /** `suggested` is the value for a plain Enter; without it, the first one. */
+  select(
+    message: string,
+    choices: readonly Choice[],
+    suggested?: string,
+  ): Promise<Result<string, CliError>>;
   /** `validate` returns what is wrong with the value. */
   ask(
     message: string,

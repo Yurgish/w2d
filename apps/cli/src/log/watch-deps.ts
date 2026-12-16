@@ -1,9 +1,8 @@
 import type { AnkiDeck } from "@w2d/anki";
-import type { LlmProvider, Result, WordSource } from "@w2d/core";
+import type { LlmProvider, WordSource } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { z } from "zod";
 import type { AddWordDeps } from "../add/add-word.types.ts";
-import type { CliError } from "../shared/cli-error.types.ts";
 import type { Terminal } from "../terminal/terminal.types.ts";
 import type { AttemptEvents } from "./log.types.ts";
 
@@ -65,19 +64,26 @@ function watchSource(source: WordSource, { lookups, downloads }: AttemptEvents):
 }
 
 function watchTerminal(terminal: Terminal, { questions }: AttemptEvents): Terminal {
-  const record = <T extends string | undefined>(question: string, answer: Result<T, CliError>) => {
-    questions.push({ question, answer: answer.ok ? (answer.value ?? "yes") : answer.error.code });
-    return answer;
-  };
   return {
     ...terminal,
-    confirm: async (message, suggested) =>
-      record(message, await terminal.confirm(message, suggested)),
-    select: async (message, choices) => record(message, await terminal.select(message, choices)),
+    async confirm(message, suggested) {
+      const answer = await terminal.confirm(message, suggested);
+      questions.push({ question: message, answer: answer.ok ? "yes" : answer.error.code });
+      return answer;
+    },
+    async select(message, choices, suggested) {
+      const answer = await terminal.select(message, choices, suggested);
+      const label = choices.find(({ value }) => answer.ok && value === answer.value)?.label;
+      questions.push({
+        question: message,
+        answer: answer.ok ? (label ?? answer.value) : answer.error.code,
+      });
+      return answer;
+    },
   };
 }
 
-function watchDeck(deck: AnkiDeck, { duplicates }: AttemptEvents): AnkiDeck {
+function watchDeck(deck: AnkiDeck, { duplicates, replaced }: AttemptEvents): AnkiDeck {
   return {
     ...deck,
     async findSameWord(note) {
@@ -86,6 +92,12 @@ function watchDeck(deck: AnkiDeck, { duplicates }: AttemptEvents): AnkiDeck {
         duplicates.push(...existing.value.map(({ senses }) => senses));
       }
       return existing;
+    },
+    replaceNote(existing, note) {
+      const { id, fields, tags } = existing;
+      // Before the answer: without it, nobody knows whether Anki has changed the note.
+      replaced.push({ id, fields, tags });
+      return deck.replaceNote(existing, note);
     },
   };
 }

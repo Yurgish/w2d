@@ -48,6 +48,7 @@ const sentence: Analysis = {
   correctedSpelling: null,
   clarification: { question: "Що вивчити?", options: ["turn down", "set off"] },
 };
+const old = { id: 7, fields: { Word: "ordeal" }, tags: [], senses: [["мука"]] };
 const duplicate: AnkiError = { code: "duplicate", message: "duplicate" };
 
 function setup(
@@ -61,8 +62,9 @@ function setup(
     return ok(analyses.shift());
   });
   const addNote = vi.fn<AnkiDeck["addNote"]>(async () => saves.shift() ?? ok(1));
+  const replaceNote = vi.fn<AnkiDeck["replaceNote"]>(async () => ok(null));
   const openDeck = vi.fn<() => Promise<Result<AnkiDeck, AnkiError>>>(async () =>
-    ok({ name: "English", addNote, findSameWord: async () => ok([{ senses: [["мука"]] }]) }),
+    ok({ name: "English", addNote, replaceNote, findSameWord: async () => ok([old]) }),
   );
   const findWord = vi.fn<WordSource["findWord"]>(async () => ok(null));
   const source: WordSource = { name: "stub", findWord, loadRecording: vi.fn() };
@@ -75,7 +77,7 @@ function setup(
     terminal,
     openDeck,
   };
-  return { deps, asked, generateStructured, findWord, addNote, openDeck, warnings };
+  return { deps, asked, generateStructured, findWord, addNote, replaceNote, openDeck, warnings };
 }
 
 describe("addWord", () => {
@@ -87,6 +89,7 @@ describe("addWord", () => {
         analysis: ordeal,
         pronunciation: { transcription: err("not_found"), audio: err("not_found") },
         deck: "English",
+        replaced: false,
       }),
     );
     expect(addNote.mock.calls[0]?.[0].fields.Word).toBe("ordeal");
@@ -166,19 +169,40 @@ describe("addWord", () => {
   });
 
   it("adds a duplicate only with permission", async () => {
-    const allowed = setup([ordeal], [true], [err(duplicate), ok(2)]);
+    const allowed = setup([ordeal], ["add"], [err(duplicate), ok(2)]);
     expect((await addWord({ text: "ordeal" }, allowed.deps)).ok).toBe(true);
     expect(allowed.warnings[0]).toContain("мука");
     expect(allowed.warnings[0]).toContain("випробування");
     expect(allowed.addNote.mock.calls[1]?.[1]).toEqual({ allowDuplicate: true });
 
     for (const [answers, code] of [
-      [[false], "cancelled"],
+      [["skip"], "cancelled"],
       [[], "no_terminal"],
     ] as const) {
       const refused = setup([ordeal], [...answers], [err(duplicate)]);
       expect(await addWord({ text: "ordeal" }, refused.deps)).toMatchObject({ error: { code } });
       expect(refused.addNote).toHaveBeenCalledTimes(1);
+      expect(refused.replaceNote).not.toHaveBeenCalled();
+    }
+  });
+
+  it("replaces the chosen note instead of adding one", async () => {
+    const { deps, addNote, replaceNote } = setup([ordeal], ["7"], [err(duplicate)]);
+    expect(await addWord({ text: "ordeal" }, deps)).toMatchObject({ value: { replaced: true } });
+    expect(replaceNote.mock.calls[0]?.[0]).toEqual(old);
+    expect(replaceNote.mock.calls[0]?.[1].fields.Translation).toBe("випробування");
+    expect(addNote).toHaveBeenCalledTimes(1);
+  });
+
+  it("suggests a separate note only for a new meaning", async () => {
+    for (const [translation, suggested] of [
+      ["випробування", "add"],
+      ["мука", "skip"],
+    ] as const) {
+      const senses = ordeal.senses.map((sense) => ({ ...sense, translations: [translation] }));
+      const { deps } = setup([{ ...ordeal, senses }], ["skip"], [err(duplicate)]);
+      await addWord({ text: "ordeal" }, deps);
+      expect(vi.mocked(deps.terminal.select).mock.calls[0]?.[2]).toBe(suggested);
     }
   });
 });

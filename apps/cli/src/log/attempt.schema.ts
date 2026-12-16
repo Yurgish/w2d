@@ -94,6 +94,14 @@ export const Attempt = z.object({
   downloads: list(Download),
   /** Translations of the notes that already have this word, by sense. */
   duplicates: list(list(list(z.string()))),
+  /** The old content of a note that was replaced: the only way to get it back. */
+  replaced: list(
+    z.object({
+      id: z.number(),
+      fields: z.record(z.string(), z.string()).readonly(),
+      tags: list(z.string()),
+    }),
+  ).default([]),
   result: Outcome,
 });
 export type Attempt = z.infer<typeof Attempt>;

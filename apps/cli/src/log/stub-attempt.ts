@@ -19,6 +19,7 @@ export function stubAttempt(changes: Partial<Attempt> = {}): Attempt {
     lookups: [],
     downloads: [],
     duplicates: [],
+    replaced: [],
     result: { status: "added", word: "bow", deck: "English", pronunciation: null },
     ...changes,
   };

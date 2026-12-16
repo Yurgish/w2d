@@ -123,6 +123,8 @@ describe("openDeck", () => {
 
 describe("findSameWord", () => {
   const info = (word: string, translation: string) => ({
+    noteId: 7,
+    tags: ["w2d"],
     fields: { Word: { value: word, order: 0 }, Translation: { value: translation, order: 4 } },
   });
 
@@ -138,7 +140,17 @@ describe("findSameWord", () => {
 
     expect(await deck.findSameWord(note)).toEqual({
       ok: true,
-      value: [{ senses: [["випробування", "іспит"], ["мука"]] }],
+      value: [
+        {
+          id: 7,
+          fields: {
+            Word: "ordeal",
+            Translation: "<ol><li>випробування, іспит</li><li>мука</li></ol>",
+          },
+          tags: ["w2d"],
+          senses: [["випробування", "іспит"], ["мука"]],
+        },
+      ],
     });
     expect(calls.at(-2)?.params).toEqual({
       query: String.raw`deck:"English" -deck:"English\:\:*" note:"words2deck Vocab v1" Word:"ordeal"`,
@@ -151,6 +163,39 @@ describe("findSameWord", () => {
     await deck.findSameWord({ ...note, fields: { ...note.fields, Word: 'a*b_"c"' } });
 
     expect(calls.at(-2)?.params.query).toContain(String.raw`Word:"a\*b\_\"c\""`);
+  });
+});
+
+describe("replaceNote", () => {
+  const existing = {
+    id: 7,
+    fields: {},
+    tags: ["w2d", "lang::en", "pos::verb", "exam"],
+    senses: [],
+  };
+
+  it("changes the old note and keeps the picture, the reversed card, and the user's tags", async () => {
+    const { calls, fetch, actions } = setup({ updateNote: null });
+    const deck = await open(fetch);
+    expect((await deck.replaceNote(existing, { ...note, tags: ["w2d", "pos::noun"] })).ok).toBe(
+      true,
+    );
+
+    const { Image: _image, AddReverse: _addReverse, ...fields } = note.fields;
+    expect(calls.at(-1)).toMatchObject({ action: "updateNote" });
+    expect(calls.at(-1)?.params).toEqual({
+      note: { id: 7, fields, tags: ["exam", "w2d", "pos::noun"] },
+    });
+    expect(actions()).not.toContain("addNote");
+  });
+
+  it("changes nothing when the audio cannot be stored", async () => {
+    const { fetch, actions } = setup({ storeMediaFile: new Error("disk is full") });
+    const deck = await open(fetch);
+    const media = { fileName: "w2d_en_ordeal_1.mp3", data: new Uint8Array([0]) };
+
+    expect(await deck.replaceNote(existing, { ...note, media })).toMatchObject({ ok: false });
+    expect(actions()).not.toContain("updateNote");
   });
 });
 

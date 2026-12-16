@@ -44,6 +44,7 @@ const weapon: Pronunciation = {
   transcriptions: [{ ipa: "/boʊ/", accent }],
   recordings: [{ id: "bow.ogg", accent }],
 };
+const old = { id: 7, fields: { Word: "bow" }, tags: ["exam"], senses: [["уклін"]] };
 const duplicate: AnkiError = { code: "duplicate", message: "duplicate" };
 
 function setup(answers: (string | boolean)[] = []) {
@@ -62,7 +63,12 @@ function setup(answers: (string | boolean)[] = []) {
   );
   const addNote = vi.fn<AnkiDeck["addNote"]>(async () => ok(1));
   const openDeck = vi.fn<() => Promise<Result<AnkiDeck, AnkiError>>>(async () =>
-    ok({ name: "English", addNote, findSameWord: async () => ok([{ senses: [["уклін"]] }]) }),
+    ok({
+      name: "English",
+      addNote,
+      replaceNote: async () => ok(null),
+      findSameWord: async () => ok([old]),
+    }),
   );
   const lines: string[] = [];
   const record = () =>
@@ -149,8 +155,8 @@ describe("recordAttempt", () => {
 
   it("writes the duplicate and the answer of the user", async () => {
     for (const [answers, answer, status] of [
-      [[true], "yes", "added"],
-      [[false], "cancelled", "failed"],
+      [["add"], "Add as a separate note", "added"],
+      [["skip"], "Do nothing", "failed"],
       [[], "no_terminal", "failed"],
     ] as const) {
       const { record, logged, addNote } = setup([...answers]);
@@ -158,10 +164,20 @@ describe("recordAttempt", () => {
       await record();
       expect(logged()).toMatchObject({
         duplicates: [[["уклін"]]],
-        questions: [{ question: "Add one more note?", answer }],
+        questions: [{ question: "What to do with the new one?", answer }],
         result: { status },
       });
     }
+  });
+
+  it("keeps the old content of a replaced note", async () => {
+    const { record, logged, addNote } = setup(["7"]);
+    addNote.mockResolvedValueOnce(err(duplicate));
+    await record();
+    expect(logged()).toMatchObject({
+      replaced: [{ id: 7, fields: { Word: "bow" }, tags: ["exam"] }],
+      result: { status: "added" },
+    });
   });
 
   it("writes an unexpected error and passes it on", async () => {

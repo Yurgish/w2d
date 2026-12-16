@@ -77,6 +77,12 @@ it("shows why the word was not added", () => {
   ]);
 });
 
+it("tells a replaced note from an added one", () => {
+  expect(format({ replaced: [{ id: 7, fields: {}, tags: [] }] })[0]).toContain(
+    "replaced in English",
+  );
+});
+
 it("says why nobody looked for the pronunciation", () => {
   expect(format({}).at(-1)).toBe("  Pronunciation: not looked up, this is a whole sentence");
   const settings = { ...stubAttempt().settings, sources: [] };

@@ -5,7 +5,7 @@ import type { Analysis } from "@w2d/core";
 export function describeDuplicate(
   word: string,
   { senses }: Analysis,
-  existing: readonly ExistingNote[],
+  existing: readonly Pick<ExistingNote, "senses">[],
 ): string {
   const example = senses[0]?.examples[0]?.text;
   return [
@@ -16,6 +16,6 @@ export function describeDuplicate(
   ].join("\n");
 }
 
-function formatSenses(senses: readonly (readonly string[])[]): string {
+export function formatSenses(senses: readonly (readonly string[])[]): string {
   return senses.map((translations) => translations.join(", ")).join("; ");
 }

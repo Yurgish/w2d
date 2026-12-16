@@ -27,6 +27,8 @@ export interface AddedWord {
   /** `undefined` if nobody looked for it. */
   readonly pronunciation: WordPronunciation | undefined;
   readonly deck: string;
+  /** The content went into a note that was already in the deck. */
+  readonly replaced: boolean;
 }
 
 export type AddInput = (input: LookupInput) => Promise<Result<AddedWord, CliError>>;

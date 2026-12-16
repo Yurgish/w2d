@@ -20,6 +20,7 @@ export async function recordAttempt(
     lookups: [],
     downloads: [],
     duplicates: [],
+    replaced: [],
   };
   const save = (result: Attempt["result"]) =>
     log.add({ v: 1, at, text: input.text, context: input.context, settings, ...events, result });
