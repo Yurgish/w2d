@@ -3,10 +3,14 @@ import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import type { Options } from "./read-options.types.ts";
 
-const DEFAULT_CASES = fileURLToPath(new URL("../../cases/en-uk.json", import.meta.url));
+const DEFAULT_CASES = {
+  answers: fileURLToPath(new URL("../../cases/en-uk.json", import.meta.url)),
+  pronunciation: fileURLToPath(new URL("../../cases/pronunciation/en.json", import.meta.url)),
+};
 
 export function readOptions(): Options {
-  const { values } = parseArgs({
+  const { values, positionals } = parseArgs({
+    allowPositionals: true,
     options: {
       provider: { type: "string", default: "gemini" },
       model: { type: "string" },
@@ -14,12 +18,17 @@ export function readOptions(): Options {
       only: { type: "string", default: "" },
     },
   });
+  const [suite = "answers", ...others] = positionals;
+  if ((suite !== "answers" && suite !== "pronunciation") || others.length > 0) {
+    throw new Error(`Unknown "${positionals.join(" ")}", use: pnpm evals [pronunciation]`);
+  }
   // pnpm runs the script from this package; INIT_CWD is where the user called it.
   const folder = process.env.INIT_CWD ?? process.cwd();
   return {
+    suite,
     provider: values.provider,
     model: values.model,
-    cases: values.cases === undefined ? DEFAULT_CASES : resolve(folder, values.cases),
+    cases: values.cases === undefined ? DEFAULT_CASES[suite] : resolve(folder, values.cases),
     only: values.only,
   };
 }

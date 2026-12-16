@@ -28,7 +28,10 @@ export type {
 export { lemmaLanguage } from "./profile/lemma-language.ts";
 export { Profile } from "./profile/profile.schema.ts";
 export { findPronunciation } from "./pronunciation/find-pronunciation.ts";
-export type { FindPronunciationDeps } from "./pronunciation/find-pronunciation.types.ts";
+export type {
+  FindPronunciationDeps,
+  WordToPronounce,
+} from "./pronunciation/find-pronunciation.types.ts";
 export { TranscriptionStyle } from "./pronunciation/transcription-style.schema.ts";
 export type {
   Chosen,

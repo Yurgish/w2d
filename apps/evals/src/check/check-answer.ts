@@ -1,5 +1,5 @@
 import type { Analysis, LookupInput } from "@w2d/core";
-import { splitByTarget } from "@w2d/core";
+import { primaryLanguage, splitByTarget } from "@w2d/core";
 import type { Expectation } from "../cases/eval-set.schema.ts";
 import { nativeLetter } from "./native-letter.ts";
 
@@ -18,6 +18,7 @@ export function checkAnswer(
 
   compare("status", analysis.status, expect.status);
   compare("correctedSpelling", analysis.correctedSpelling, expect.correctedSpelling);
+  compare("detectedLanguage", primaryLanguage(analysis.detectedLanguage), expect.detectedLanguage);
   if (analysis.status !== "ok" || expect.status !== "ok") {
     return problems;
   }
@@ -27,6 +28,16 @@ export function checkAnswer(
   compare("gender", analysis.gender, expect.gender);
   compare("article", analysis.article, expect.article);
   compare("fixedPreposition", analysis.senses[0]?.fixedPreposition, expect.fixedPreposition);
+
+  const parts = analysis.senses.map((sense) => sense.partOfSpeech);
+  const missing = expect.partsOfSpeech?.filter((part) => !parts.includes(part)) ?? [];
+  if (missing.length > 0) {
+    problems.push(`partsOfSpeech: no ${missing.join(", ")} in ${parts.join(", ")}`);
+  }
+  const register = analysis.senses[0]?.register;
+  if (expect.register && register && !expect.register.includes(register)) {
+    problems.push(`register: expected ${expect.register.join(" or ")}, got ${register}`);
+  }
 
   const letter = nativeLetter(nativeLang);
   const native = {

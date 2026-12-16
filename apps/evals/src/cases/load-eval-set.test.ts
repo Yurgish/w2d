@@ -1,16 +1,25 @@
 import { readdirSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
+import { PronunciationSet } from "../pronunciation/pronunciation-set.schema.ts";
 import { EvalSet } from "./eval-set.schema.ts";
 import { loadEvalSet } from "./load-eval-set.ts";
 
 const folder = fileURLToPath(new URL("../../cases/", import.meta.url));
 
-describe("loadEvalSet", () => {
-  it.each(readdirSync(folder))("reads %s", async (file) => {
-    const set = await loadEvalSet(folder + file);
+function jsonFiles(path: string): string[] {
+  return readdirSync(path)
+    .filter((name) => name.endsWith(".json"))
+    .map((name) => path + name);
+}
 
-    expect(set.cases.length).toBeGreaterThan(0);
+describe("loadEvalSet", () => {
+  it.each(jsonFiles(folder))("reads %s", async (path) => {
+    expect((await loadEvalSet(path, EvalSet)).cases.length).toBeGreaterThan(0);
+  });
+
+  it.each(jsonFiles(`${folder}pronunciation/`))("reads %s", async (path) => {
+    expect((await loadEvalSet(path, PronunciationSet)).cases.length).toBeGreaterThan(0);
   });
 });
 

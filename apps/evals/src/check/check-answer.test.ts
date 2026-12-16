@@ -70,6 +70,27 @@ describe("checkAnswer", () => {
     ]);
   });
 
+  it("checks the language, the parts of speech, and the register", () => {
+    const check = (changes: Partial<Expectation>, detectedLanguage: string) =>
+      checkAnswer(
+        input,
+        { ...expectation, ...changes },
+        "uk",
+        answer(["picked", "up"], { detectedLanguage }),
+      );
+
+    expect(
+      check({ detectedLanguage: "en", partsOfSpeech: ["verb"], register: ["neutral"] }, "en-US"),
+    ).toEqual([]);
+    expect(
+      check({ detectedLanguage: "en", partsOfSpeech: ["verb", "noun"], register: ["slang"] }, "de"),
+    ).toEqual([
+      'detectedLanguage: expected "en", got "de"',
+      "partsOfSpeech: no noun in verb",
+      "register: expected slang, got neutral",
+    ]);
+  });
+
   it("reports a note that is not in the native language", () => {
     const note = "past tense of pick up";
 

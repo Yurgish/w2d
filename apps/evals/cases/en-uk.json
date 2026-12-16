@@ -1,10 +1,18 @@
 {
-  "profile": { "nativeLang": "uk", "learningLangs": ["en"] },
-  "expectAlways": { "gender": null, "article": null },
+  "profile": {
+    "nativeLang": "uk",
+    "learningLangs": ["en"]
+  },
+  "expectAlways": {
+    "gender": null,
+    "article": null
+  },
   "cases": [
     {
       "note": "One word",
-      "input": { "text": "ephemeral" },
+      "input": {
+        "text": "ephemeral"
+      },
       "expect": {
         "status": "ok",
         "lemma": "ephemeral",
@@ -14,32 +22,69 @@
     },
     {
       "note": "One word",
-      "input": { "text": "run" },
-      "expect": { "status": "ok", "lemma": "run", "entryType": "word", "translation": ["біг"] }
+      "input": {
+        "text": "run"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "run",
+        "entryType": "word",
+        "translation": ["біг"]
+      }
     },
     {
       "note": "The context decides the sense",
-      "input": { "text": "bank", "context": "We sat on the river bank" },
-      "expect": { "status": "ok", "lemma": "bank", "translation": ["берег"] }
+      "input": {
+        "text": "bank",
+        "context": "We sat on the river bank"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "bank",
+        "translation": ["берег"]
+      }
     },
     {
       "note": "The context decides the sense",
-      "input": { "text": "ran", "context": "She ran the company for ten years." },
-      "expect": { "status": "ok", "lemma": "run", "translation": ["керува", "очолюва", "управля"] }
+      "input": {
+        "text": "ran",
+        "context": "She ran the company for ten years."
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "run",
+        "translation": ["керува", "очолюва", "управля"]
+      }
     },
     {
       "note": "The context decides the sense",
-      "input": { "text": "light", "context": "This bag is very light." },
-      "expect": { "status": "ok", "lemma": "light", "translation": ["легк"] }
+      "input": {
+        "text": "light",
+        "context": "This bag is very light."
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "light",
+        "translation": ["легк"]
+      }
     },
     {
       "note": "Case changes the meaning",
-      "input": { "text": "Polish", "context": "She speaks Polish at home." },
-      "expect": { "status": "ok", "lemma": "Polish", "translation": ["польськ"] }
+      "input": {
+        "text": "Polish",
+        "context": "She speaks Polish at home."
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "Polish",
+        "translation": ["польськ"]
+      }
     },
     {
       "note": "Several words as one unit",
-      "input": { "text": "make a decision" },
+      "input": {
+        "text": "make a decision"
+      },
       "expect": {
         "status": "ok",
         "lemma": "make a decision",
@@ -54,7 +99,9 @@
     },
     {
       "note": "Several words as one unit",
-      "input": { "text": "give up" },
+      "input": {
+        "text": "give up"
+      },
       "expect": {
         "status": "ok",
         "lemma": "give up",
@@ -64,7 +111,10 @@
     },
     {
       "note": "Several words as one unit",
-      "input": { "text": "picked it up", "context": "She picked it up from the floor." },
+      "input": {
+        "text": "picked it up",
+        "context": "She picked it up from the floor."
+      },
       "expect": {
         "status": "ok",
         "lemma": "pick up",
@@ -74,7 +124,9 @@
     },
     {
       "note": "Several words as one unit",
-      "input": { "text": "break the ice" },
+      "input": {
+        "text": "break the ice"
+      },
       "expect": {
         "status": "ok",
         "lemma": "break the ice",
@@ -84,7 +136,9 @@
     },
     {
       "note": "Inflected forms",
-      "input": { "text": "went" },
+      "input": {
+        "text": "went"
+      },
       "expect": {
         "status": "ok",
         "lemma": "go",
@@ -93,12 +147,21 @@
     },
     {
       "note": "Inflected forms",
-      "input": { "text": "children" },
-      "expect": { "status": "ok", "lemma": "child", "translation": ["дитин"] }
+      "input": {
+        "text": "children"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "child",
+        "translation": ["дитин"]
+      }
     },
     {
       "note": "Fixed preposition",
-      "input": { "text": "set", "context": "I lost my set of keys" },
+      "input": {
+        "text": "set",
+        "context": "I lost my set of keys"
+      },
       "expect": {
         "status": "ok",
         "lemma": "set",
@@ -108,7 +171,10 @@
     },
     {
       "note": "Fixed preposition",
-      "input": { "text": "bunch", "context": "I bought a bunch of flowers" },
+      "input": {
+        "text": "bunch",
+        "context": "I bought a bunch of flowers"
+      },
       "expect": {
         "status": "ok",
         "lemma": "bunch",
@@ -118,7 +184,10 @@
     },
     {
       "note": "Fixed preposition",
-      "input": { "text": "depends", "context": "It depends on the weather" },
+      "input": {
+        "text": "depends",
+        "context": "It depends on the weather"
+      },
       "expect": {
         "status": "ok",
         "lemma": "depend",
@@ -128,7 +197,10 @@
     },
     {
       "note": "Fixed preposition",
-      "input": { "text": "interested", "context": "She is interested in art" },
+      "input": {
+        "text": "interested",
+        "context": "She is interested in art"
+      },
       "expect": {
         "status": "ok",
         "lemma": "interested",
@@ -138,7 +210,10 @@
     },
     {
       "note": "A preposition that is not fixed",
-      "input": { "text": "run", "context": "She likes to run in the park every morning." },
+      "input": {
+        "text": "run",
+        "context": "She likes to run in the park every morning."
+      },
       "expect": {
         "status": "ok",
         "lemma": "run",
@@ -148,7 +223,10 @@
     },
     {
       "note": "A preposition that is not fixed",
-      "input": { "text": "run", "context": "The engine runs smoothly now." },
+      "input": {
+        "text": "run",
+        "context": "The engine runs smoothly now."
+      },
       "expect": {
         "status": "ok",
         "lemma": "run",
@@ -158,27 +236,50 @@
     },
     {
       "note": "Input in the native language",
-      "input": { "text": "яблуко" },
-      "expect": { "status": "ok", "lemma": "apple", "translation": ["яблук"] }
+      "input": {
+        "text": "яблуко"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "apple",
+        "translation": ["яблук"]
+      }
     },
     {
       "note": "Register",
-      "input": { "text": "gonna" },
-      "expect": { "status": "ok", "translation": ["збира", "буд"] }
+      "input": {
+        "text": "gonna"
+      },
+      "expect": {
+        "status": "ok",
+        "translation": ["збира", "буд"],
+        "register": ["informal", "slang"]
+      }
     },
     {
       "note": "Nothing to make a card from",
-      "input": { "text": "recieve" },
-      "expect": { "status": "needs_clarification", "correctedSpelling": "receive" }
+      "input": {
+        "text": "recieve"
+      },
+      "expect": {
+        "status": "needs_clarification",
+        "correctedSpelling": "receive"
+      }
     },
     {
       "note": "Nothing to make a card from",
-      "input": { "text": "She turned down the offer and set off at dawn" },
-      "expect": { "status": "needs_clarification" }
+      "input": {
+        "text": "She turned down the offer and set off at dawn"
+      },
+      "expect": {
+        "status": "needs_clarification"
+      }
     },
     {
       "note": "A sentence with one obvious phrase",
-      "input": { "text": "I can't put up with this" },
+      "input": {
+        "text": "I can't put up with this"
+      },
       "expect": {
         "status": "ok",
         "lemma": "put up with",
@@ -188,8 +289,169 @@
     },
     {
       "note": "Nothing to make a card from",
-      "input": { "text": "blorft" },
-      "expect": { "status": "not_found" }
+      "input": {
+        "text": "blorft"
+      },
+      "expect": {
+        "status": "not_found"
+      }
+    },
+    {
+      "note": "The part of speech decides the pronunciation",
+      "input": {
+        "text": "record"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "record",
+        "partsOfSpeech": ["noun", "verb"],
+        "translation": ["запис"]
+      }
+    },
+    {
+      "note": "The part of speech decides the pronunciation",
+      "input": {
+        "text": "record",
+        "context": "They record songs at home."
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "record",
+        "partsOfSpeech": ["verb"],
+        "translation": ["запис"]
+      }
+    },
+    {
+      "note": "The part of speech decides the pronunciation",
+      "input": {
+        "text": "light"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "light",
+        "partsOfSpeech": ["noun", "adjective"],
+        "translation": ["світл"]
+      }
+    },
+    {
+      "note": "The same spelling, another word",
+      "input": {
+        "text": "bow",
+        "context": "He shot an arrow from his bow."
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "bow",
+        "partsOfSpeech": ["noun"],
+        "translation": ["лук"]
+      }
+    },
+    {
+      "note": "The same spelling, another word",
+      "input": {
+        "text": "bow",
+        "context": "The actor took a deep bow after the show."
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "bow",
+        "partsOfSpeech": ["noun"],
+        "translation": ["уклін", "поклін"]
+      }
+    },
+    {
+      "note": "Language of the input",
+      "input": {
+        "text": "Häuser"
+      },
+      "expect": {
+        "status": "ok",
+        "detectedLanguage": "de",
+        "lemma": "Haus",
+        "gender": "n",
+        "article": "das"
+      }
+    },
+    {
+      "note": "Language of the input",
+      "input": {
+        "text": "kindergarten"
+      },
+      "expect": {
+        "status": "ok",
+        "detectedLanguage": "en",
+        "lemma": "kindergarten",
+        "translation": ["дитяч", "дитсад", "садок"]
+      }
+    },
+    {
+      "note": "Language of the input",
+      "input": {
+        "text": "gift"
+      },
+      "expect": {
+        "status": "ok",
+        "detectedLanguage": "en",
+        "lemma": "gift",
+        "translation": ["подарун", "дарун"]
+      }
+    },
+    {
+      "note": "Several words as one unit",
+      "input": {
+        "text": "heavy rain"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "heavy rain",
+        "entryType": "collocation",
+        "translation": ["злив", "сильний дощ", "рясний дощ"]
+      }
+    },
+    {
+      "note": "A proverb",
+      "input": {
+        "text": "the early bird catches the worm"
+      },
+      "expect": {
+        "status": "ok",
+        "entryType": "proverb",
+        "translation": ["рано", "ранн"]
+      }
+    },
+    {
+      "note": "Register",
+      "input": {
+        "text": "thou"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "thou",
+        "register": ["archaic"],
+        "translation": ["ти"]
+      }
+    },
+    {
+      "note": "Proper name",
+      "input": {
+        "text": "NATO"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "NATO",
+        "translation": ["нато", "північноатлантичн"]
+      }
+    },
+    {
+      "note": "Proper name",
+      "input": {
+        "text": "Kyiv"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "Kyiv",
+        "translation": ["київ"]
+      }
     }
   ]
 }

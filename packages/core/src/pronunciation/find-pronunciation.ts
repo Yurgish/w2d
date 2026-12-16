@@ -1,9 +1,8 @@
-import type { Analysis } from "../analysis/analysis.schema.ts";
 import type { WordSource } from "../ports/word-source.port.ts";
 import { err, ok } from "../shared/result.ts";
 import { choosePronunciation } from "./choose-pronunciation.ts";
 import type { PronunciationChoice, SourceAnswer } from "./choose-pronunciation.types.ts";
-import type { FindPronunciationDeps } from "./find-pronunciation.types.ts";
+import type { FindPronunciationDeps, WordToPronounce } from "./find-pronunciation.types.ts";
 import type { WordPronunciation } from "./word-pronunciation.types.ts";
 
 /**
@@ -12,7 +11,7 @@ import type { WordPronunciation } from "./word-pronunciation.types.ts";
  * `language` with a region, e.g. `en-GB`, also chooses the accent.
  */
 export async function findPronunciation(
-  { lemma, entryType, senses }: Analysis,
+  { lemma, entryType, senses }: WordToPronounce,
   language: string,
   { sources, style }: FindPronunciationDeps,
 ): Promise<WordPronunciation | undefined> {

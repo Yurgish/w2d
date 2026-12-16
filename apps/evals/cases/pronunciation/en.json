@@ -1,0 +1,182 @@
+{
+  "style": "simple",
+  "cases": [
+    {
+      "note": "Everything is in the wanted accent",
+      "lemma": "bank",
+      "language": "en",
+      "partsOfSpeech": ["noun"],
+      "expect": {
+        "transcription": ["/ˈbæŋk/", "/bæŋk/"],
+        "audio": ["En-us-bank.ogg"]
+      }
+    },
+    {
+      "note": "The only recording is British, and the text describes it",
+      "lemma": "ordeal",
+      "language": "en",
+      "partsOfSpeech": ["noun"],
+      "expect": {
+        "transcription": ["/ɔːˈdiːl/"],
+        "audio": ["LL-Q1860_(eng)-Vealhurl-ordeal.wav"]
+      }
+    },
+    {
+      "note": "The part of speech decides",
+      "lemma": "record",
+      "language": "en",
+      "partsOfSpeech": ["noun"],
+      "expect": {
+        "transcription": ["/ˈɹɛk.ɚd/"],
+        "audio": ["En-us-record-noun.ogg"]
+      }
+    },
+    {
+      "note": "The part of speech decides",
+      "lemma": "record",
+      "language": "en",
+      "partsOfSpeech": ["verb"],
+      "expect": {
+        "transcription": ["/ɹəˈkoɹd/"],
+        "audio": ["En-us-record-verb.ogg"]
+      }
+    },
+    {
+      "note": "The part of speech decides",
+      "lemma": "close",
+      "language": "en",
+      "partsOfSpeech": ["adjective"],
+      "expect": {
+        "transcription": ["/kloʊs/"],
+        "audio": ["En-us-close-adj.ogg"]
+      }
+    },
+    {
+      "note": "One card cannot have two pronunciations",
+      "lemma": "record",
+      "language": "en",
+      "partsOfSpeech": ["noun", "verb"],
+      "expect": {
+        "transcription": ["ambiguous"],
+        "audio": ["ambiguous"]
+      }
+    },
+    {
+      "note": "Only the meaning tells, so nothing is better than a wrong one",
+      "lemma": "bow",
+      "language": "en",
+      "partsOfSpeech": ["noun"],
+      "expect": {
+        "transcription": ["ambiguous"],
+        "audio": ["ambiguous"]
+      }
+    },
+    {
+      "note": "The accent comes from the profile",
+      "lemma": "schedule",
+      "language": "en-US",
+      "partsOfSpeech": ["noun"],
+      "expect": {
+        "transcription": ["/ˈskɛd͡ʒʊl/"],
+        "audio": ["En-us-schedule.ogg"]
+      }
+    },
+    {
+      "note": "The accent comes from the profile",
+      "lemma": "water",
+      "language": "en-GB",
+      "partsOfSpeech": ["noun"],
+      "expect": {
+        "transcription": ["/ˈwɔː.tə/"],
+        "audio": ["En-uk-water.ogg"]
+      }
+    },
+    {
+      "note": "A phrase with a recording only",
+      "lemma": "give up",
+      "language": "en",
+      "entryType": "phrasal_verb",
+      "partsOfSpeech": ["verb"],
+      "expect": {
+        "transcription": ["not_found"],
+        "audio": ["LL-Q1860_(eng)-Vealhurl-give_up.wav"]
+      }
+    },
+    {
+      "note": "No such word",
+      "lemma": "blorft",
+      "language": "en",
+      "partsOfSpeech": ["noun"],
+      "expect": {
+        "transcription": ["not_found"],
+        "audio": ["not_found"]
+      }
+    },
+    {
+      "note": "A common word",
+      "lemma": "mother",
+      "language": "en",
+      "partsOfSpeech": ["noun"],
+      "expect": {
+        "transcription": ["/ˈmʌðɚ/"],
+        "audio": ["En-us-mother.ogg"]
+      },
+      "knownProblem": "A rare second pronunciation makes the word ambiguous"
+    },
+    {
+      "note": "A common word",
+      "lemma": "number",
+      "language": "en",
+      "partsOfSpeech": ["noun"],
+      "expect": {
+        "transcription": ["/ˈnʌmbər/"],
+        "audio": ["En-us-number.ogg"]
+      },
+      "knownProblem": "A rare second pronunciation makes the word ambiguous"
+    },
+    {
+      "note": "A common word",
+      "lemma": "name",
+      "language": "en",
+      "partsOfSpeech": ["noun"],
+      "expect": {
+        "transcription": ["/neɪm/"],
+        "audio": ["En-us-name.ogg"]
+      },
+      "knownProblem": "A rare second pronunciation makes the word ambiguous"
+    },
+    {
+      "note": "A common word",
+      "lemma": "desert",
+      "language": "en",
+      "partsOfSpeech": ["noun"],
+      "expect": {
+        "transcription": ["/ˈdɛz.ɚt/"],
+        "audio": ["En-us-desert-noun.ogg"]
+      },
+      "knownProblem": "A rare second pronunciation makes the word ambiguous"
+    },
+    {
+      "note": "The lemma is the infinitive",
+      "lemma": "read",
+      "language": "en",
+      "partsOfSpeech": ["verb"],
+      "expect": {
+        "transcription": ["/ɹid/"],
+        "audio": ["En-us-read.ogg"]
+      },
+      "knownProblem": "The past form with the same spelling makes the word ambiguous"
+    },
+    {
+      "note": "The common transcription has no accent",
+      "lemma": "light",
+      "language": "en",
+      "partsOfSpeech": ["noun", "adjective"],
+      "expect": {
+        "transcription": ["/laɪt/"],
+        "audio": ["En-us-light.ogg"]
+      },
+      "knownProblem": "A detailed transcription with the accent wins over a simple one without it"
+    }
+  ]
+}
