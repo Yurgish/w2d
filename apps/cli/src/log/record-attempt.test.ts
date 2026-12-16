@@ -1,0 +1,173 @@
+import type { AnkiDeck, AnkiError } from "@w2d/anki";
+import type { Analysis, LlmProvider, Pronunciation, Result, WordSource } from "@w2d/core";
+import { err, ok } from "@w2d/core";
+import { describe, expect, it, vi } from "vitest";
+import { stubTerminal } from "../terminal/stub-terminal.ts";
+import { Attempt } from "./attempt.schema.ts";
+import { recordAttempt } from "./record-attempt.ts";
+import { stubAttempt } from "./stub-attempt.ts";
+
+const bow: Analysis = {
+  status: "ok",
+  input: "bow",
+  detectedLanguage: "en",
+  confidence: 1,
+  correctedSpelling: null,
+  entryType: "word",
+  lemma: "bow",
+  inputFormNote: null,
+  reading: null,
+  gender: null,
+  article: null,
+  forms: [],
+  literalTranslation: null,
+  senses: [
+    {
+      partOfSpeech: "noun",
+      fixedPreposition: null,
+      translations: ["лук"],
+      definition: "A weapon.",
+      definitionL1: null,
+      examples: [],
+      register: "neutral",
+      domain: null,
+      synonyms: [],
+      antonyms: [],
+      matchesContext: false,
+    },
+  ],
+  clarification: null,
+};
+const accent = { label: "US", regions: ["US"] };
+const weapon: Pronunciation = {
+  partsOfSpeech: ["noun"],
+  transcriptions: [{ ipa: "/boʊ/", accent }],
+  recordings: [{ id: "bow.ogg", accent }],
+};
+const duplicate: AnkiError = { code: "duplicate", message: "duplicate" };
+
+function setup(answers: (string | boolean)[] = []) {
+  const generateStructured = vi.fn<LlmProvider["generateStructured"]>(async () => ok(bow));
+  const findWord = vi.fn<WordSource["findWord"]>(async () =>
+    ok({ pronunciations: [weapon], isComplete: true }),
+  );
+  const loadRecording = vi.fn<WordSource["loadRecording"]>(async () =>
+    ok({
+      data: new Uint8Array([201, 202, 203]),
+      extension: "mp3",
+      author: "Ann",
+      license: "CC0",
+      pageUrl: null,
+    }),
+  );
+  const addNote = vi.fn<AnkiDeck["addNote"]>(async () => ok(1));
+  const openDeck = vi.fn<() => Promise<Result<AnkiDeck, AnkiError>>>(async () =>
+    ok({ name: "English", addNote, findSameWord: async () => ok([{ senses: [["уклін"]] }]) }),
+  );
+  const lines: string[] = [];
+  const record = () =>
+    recordAttempt(
+      { text: "bow", context: "a bow and arrow" },
+      {
+        profile: { nativeLang: "uk", learningLangs: ["en"] },
+        noteOptions: {},
+        llm: { generateStructured },
+        pronunciation: {
+          sources: [{ name: "wikimedia", findWord, loadRecording }],
+          style: "simple",
+        },
+        terminal: stubTerminal(...answers).terminal,
+        openDeck,
+      },
+      stubAttempt().settings,
+      { add: async (attempt) => void lines.push(JSON.stringify(attempt)) },
+    );
+  const logged = () => {
+    expect(lines).toHaveLength(1);
+    return Attempt.parse(JSON.parse(lines[0] ?? ""));
+  };
+  return { record, logged, lines, generateStructured, findWord, loadRecording, addNote, openDeck };
+}
+
+describe("recordAttempt", () => {
+  it("writes what was found and what was chosen, without the audio itself", async () => {
+    const { record, logged, lines } = setup();
+    expect((await record()).ok).toBe(true);
+    expect(logged()).toMatchObject({
+      text: "bow",
+      context: "a bow and arrow",
+      ai: [{ answer: bow }],
+      lookups: [{ source: "wikimedia", lemma: "bow", entry: { pronunciations: [weapon] } }],
+      downloads: [{ id: "bow.ogg", author: "Ann", license: "CC0" }],
+      result: {
+        status: "added",
+        word: "bow",
+        pronunciation: {
+          transcription: { ipa: "/boʊ/", source: "wikimedia", accent: "US", substitutions: [] },
+          audio: { source: "wikimedia", accent: "US" },
+        },
+      },
+    });
+    expect(lines[0]).not.toContain("201");
+  });
+
+  it("writes why an answer of the AI was rejected", async () => {
+    const { record, logged, generateStructured } = setup();
+    generateStructured.mockResolvedValueOnce(ok({ ...bow, senses: [] }));
+    await record();
+    const { ai } = logged();
+    expect(ai).toHaveLength(2);
+    expect(ai[0]?.problem).toContain("At least one sense");
+    expect(ai[1]?.problem).toBeUndefined();
+  });
+
+  it("writes the errors of the AI and of the sources", async () => {
+    const limited = setup();
+    const error = { code: "rate_limited" as const, message: "Too many requests" };
+    limited.generateStructured.mockResolvedValue(err(error));
+    await limited.record();
+    expect(limited.logged()).toMatchObject({
+      ai: [{ error }],
+      result: { status: "failed", code: "ai" },
+    });
+
+    const offline = setup();
+    offline.findWord.mockResolvedValue(err({ code: "unavailable", message: "timeout" }));
+    await offline.record();
+    expect(offline.logged()).toMatchObject({
+      lookups: [{ error: { message: "timeout" } }],
+      result: { pronunciation: { audio: { missing: "source_failed" } } },
+    });
+
+    const silent = setup();
+    silent.loadRecording.mockResolvedValue(err({ code: "unavailable", message: "HTTP 500" }));
+    await silent.record();
+    expect(silent.logged().downloads).toMatchObject([
+      { id: "bow.ogg", error: { message: "HTTP 500" } },
+    ]);
+  });
+
+  it("writes the duplicate and the answer of the user", async () => {
+    for (const [answers, answer, status] of [
+      [[true], "yes", "added"],
+      [[false], "cancelled", "failed"],
+      [[], "no_terminal", "failed"],
+    ] as const) {
+      const { record, logged, addNote } = setup([...answers]);
+      addNote.mockResolvedValueOnce(err(duplicate));
+      await record();
+      expect(logged()).toMatchObject({
+        duplicates: [[["уклін"]]],
+        questions: [{ question: "Add one more note?", answer }],
+        result: { status },
+      });
+    }
+  });
+
+  it("writes an unexpected error and passes it on", async () => {
+    const { record, logged, openDeck } = setup();
+    openDeck.mockRejectedValue(new Error("boom"));
+    await expect(record()).rejects.toThrow("boom");
+    expect(logged().result).toEqual({ status: "failed", code: "unexpected", message: "boom" });
+  });
+});

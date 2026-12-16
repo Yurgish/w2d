@@ -1,16 +1,6 @@
 import { styleText } from "node:util";
-import type { Chosen, MissingReason, Result, Substitution, WordPronunciation } from "@w2d/core";
-
-const MISSING: Readonly<Record<MissingReason, string>> = {
-  not_found: "not found",
-  ambiguous: "skipped, the word has several pronunciations",
-  source_failed: "skipped, the source did not answer",
-};
-
-const SUBSTITUTED: Readonly<Record<Substitution, string>> = {
-  other_accent: "another accent",
-  other_transcription: "another style",
-};
+import type { Chosen, MissingReason, Result, WordPronunciation } from "@w2d/core";
+import { MISSING, SUBSTITUTED } from "./pronunciation-reasons.ts";
 
 /** What is missing or differs from the settings; empty if everything is as the user wants. */
 export function formatPronunciation({ transcription, audio }: WordPronunciation): string[] {

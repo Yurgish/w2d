@@ -2,10 +2,11 @@ import type { Result } from "@w2d/core";
 import { ProviderId } from "@w2d/llm-openai-compatible";
 import { Command, Option } from "commander";
 import type { AddedWord } from "../add/add-word.types.ts";
-import { historyPath } from "../config/config-path.ts";
+import { historyPath, logPath } from "../config/config-path.ts";
 import { openHistory } from "../history/open-history.ts";
+import { findAttempts } from "../log/find-attempts.ts";
 import type { ProviderOverrides } from "../provider/choose-provider.types.ts";
-import { printResult } from "../report/print-report.ts";
+import { printAttempts, printFailure, printResult } from "../report/print-report.ts";
 import { runSession } from "../session/run-session.ts";
 import type { CliError } from "../shared/cli-error.types.ts";
 import { createTerminal } from "../terminal/create-terminal.ts";
@@ -28,7 +29,7 @@ export function createProgram(): Command {
     .action(async (flags: ProviderOverrides) => {
       const ended = await startSession(flags, createTerminal());
       if (!ended.ok) {
-        finish(ended);
+        finish(ended, false);
       }
     });
 
@@ -41,7 +42,27 @@ export function createProgram(): Command {
       const { context, ...overrides } = command.optsWithGlobals<AddFlags>();
       const prepared = await prepareAdd(overrides, createTerminal());
       const input = { text: words.join(" "), ...(context !== undefined && { context }) };
-      finish(prepared.ok ? await prepared.value.add(input) : prepared);
+      if (!prepared.ok) {
+        finish(prepared, false);
+        return;
+      }
+      const { add, config } = prepared.value;
+      finish(await add(input), config.log.limit > 0);
+    });
+
+  program
+    .command("why")
+    .description("Explain how a word was added, or why it was not")
+    .argument("[text...]", "word or phrase; without it, the last attempt")
+    .action(async (words: string[]) => {
+      const path = logPath(process.env, process.platform);
+      const found = await findAttempts(path, words.length > 0 ? words.join(" ") : undefined);
+      if (found.ok) {
+        printAttempts(found.value);
+      } else {
+        printFailure(found.error.message);
+        process.exitCode = 1;
+      }
     });
 
   return program;
@@ -60,11 +81,11 @@ async function startSession(
   const history = await openHistory(path, config.history.limit, (message) =>
     terminal.warn(message),
   );
-  return runSession(terminal, history, add, printResult);
+  return runSession(terminal, history, add, (result) => printResult(result, config.log.limit > 0));
 }
 
-function finish(result: Result<AddedWord, CliError>): void {
-  printResult(result);
+function finish(result: Result<AddedWord, CliError>, logged: boolean): void {
+  printResult(result, logged);
   if (!result.ok) {
     process.exitCode = 1;
   }

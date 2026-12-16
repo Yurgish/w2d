@@ -7,6 +7,7 @@ export interface CliError {
     | "not_found"
     | "unclear"
     | "wrong_language"
+    | "log"
     | "cancelled"
     | "no_terminal";
   /** Shown to the user as is. */

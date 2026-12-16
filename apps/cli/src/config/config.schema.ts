@@ -45,5 +45,11 @@ export const Config = z.strictObject({
       limit: z.int().min(0).default(500),
     })
     .prefault({}),
+  log: z
+    .strictObject({
+      /** How many attempts to keep for `w2d why`; 0 turns the log off. */
+      limit: z.int().min(0).default(500),
+    })
+    .prefault({}),
 });
 export type Config = z.infer<typeof Config>;

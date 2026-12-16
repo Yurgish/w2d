@@ -2,11 +2,13 @@ import { ok } from "@w2d/core";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { AddInput } from "../add/add-word.types.ts";
 import { Config } from "../config/config.schema.ts";
+import { findAttempts } from "../log/find-attempts.ts";
 import { createProgram } from "./create-program.ts";
 import { prepareAdd } from "./prepare-add.ts";
 
 vi.mock("./prepare-add.ts", () => ({ prepareAdd: vi.fn() }));
-vi.mock("../report/print-report.ts", () => ({ printResult: vi.fn() }));
+vi.mock("../log/find-attempts.ts", () => ({ findAttempts: vi.fn() }));
+vi.mock("../report/print-report.ts", () => ({ printAttempts: vi.fn(), printResult: vi.fn() }));
 
 const config = Config.parse({ profile: { nativeLang: "uk", learningLang: "en" } });
 const add = vi.fn<AddInput>();
@@ -24,4 +26,15 @@ it.each([
   await createProgram().parseAsync(args, { from: "user" });
   expect(vi.mocked(prepareAdd).mock.calls[0]?.[0]).toEqual({ provider: "ollama", model: "gemma3" });
   expect(add).toHaveBeenCalledWith({ text: "give up", context: "I give up" });
+});
+
+it("explains an attempt without reading the settings", async () => {
+  vi.mocked(findAttempts).mockResolvedValue(ok([]));
+  await createProgram().parseAsync(["why", "give", "up"], { from: "user" });
+  await createProgram().parseAsync(["why"], { from: "user" });
+  expect(vi.mocked(findAttempts).mock.calls.map(([, word]) => word)).toEqual([
+    "give up",
+    undefined,
+  ]);
+  expect(prepareAdd).not.toHaveBeenCalled();
 });

@@ -1,0 +1,99 @@
+import { z } from "zod";
+
+const list = <T extends z.ZodType>(item: T) => z.array(item).readonly();
+
+const Failure = z.object({ code: z.string(), message: z.string() });
+
+const AiCall = z.object({
+  /** As the AI gave it. Its shape changes with time, so check it before use. */
+  answer: z.unknown().optional(),
+  /** Why the answer was rejected. */
+  problem: z.string().optional(),
+  error: Failure.optional(),
+});
+
+const Question = z.object({
+  question: z.string(),
+  /** A code like `cancelled` if there was no answer. */
+  answer: z.string(),
+});
+
+const Accent = z.object({ label: z.string(), regions: list(z.string()) }).nullable();
+
+const Pronunciation = z.object({
+  partsOfSpeech: list(z.string()),
+  transcriptions: list(z.object({ ipa: z.string(), accent: Accent })),
+  recordings: list(z.object({ id: z.string(), accent: Accent })),
+});
+
+const Lookup = z.object({
+  source: z.string(),
+  lemma: z.string(),
+  language: z.string(),
+  /** `null` if the source does not know the word. */
+  entry: z
+    .object({ pronunciations: list(Pronunciation), isComplete: z.boolean() })
+    .nullable()
+    .optional(),
+  error: Failure.optional(),
+});
+
+const Download = z.object({
+  source: z.string(),
+  id: z.string(),
+  author: z.string().nullable().optional(),
+  license: z.string().nullable().optional(),
+  pageUrl: z.string().nullable().optional(),
+  error: Failure.optional(),
+});
+
+const PronunciationPart = z.union([
+  z.object({ missing: z.enum(["not_found", "ambiguous", "source_failed"]) }),
+  z.object({
+    /** The transcription; a recording is described in `downloads`. */
+    ipa: z.string().optional(),
+    source: z.string(),
+    accent: z.string().nullable(),
+    substitutions: list(z.enum(["other_accent", "other_transcription"])),
+  }),
+]);
+
+const Outcome = z.discriminatedUnion("status", [
+  z.object({
+    status: z.literal("added"),
+    word: z.string(),
+    deck: z.string(),
+    /** `null` if nobody looked for it. */
+    pronunciation: z
+      .object({ transcription: PronunciationPart, audio: PronunciationPart })
+      .nullable(),
+  }),
+  z.object({ status: z.literal("failed"), ...Failure.shape }),
+]);
+
+const AttemptSettings = z.object({
+  nativeLang: z.string(),
+  learningLang: z.string(),
+  provider: z.string(),
+  model: z.string(),
+  transcription: z.string(),
+  sources: list(z.string()),
+});
+export type AttemptSettings = z.infer<typeof AttemptSettings>;
+
+/** One line of the log: everything that decided what happened to a word. Never has API keys. */
+export const Attempt = z.object({
+  v: z.literal(1),
+  at: z.iso.datetime(),
+  text: z.string(),
+  context: z.string().optional(),
+  settings: AttemptSettings,
+  ai: list(AiCall),
+  questions: list(Question),
+  lookups: list(Lookup),
+  downloads: list(Download),
+  /** Translations of the notes that already have this word, by sense. */
+  duplicates: list(list(list(z.string()))),
+  result: Outcome,
+});
+export type Attempt = z.infer<typeof Attempt>;

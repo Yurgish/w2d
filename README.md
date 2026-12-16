@@ -33,6 +33,7 @@ w2d                                 # asks for words one by one; empty line or C
 w2d add ordeal                      # one word
 w2d add bank --context "We sat on the river bank"
 w2d add give up --provider ollama --model gemma3
+w2d why bow                         # how the word was added, or why it was not
 ```
 
 In a session, type `bank | We sat on the river bank` to give the word and its sentence. Up and Down bring back earlier lines, also from previous sessions. `--provider` and `--model` also work without a command and can stand before or after `add`. Without linking: `node apps/cli/src/index.ts`. Run `pnpm build` again after a change in `packages/`.
@@ -47,7 +48,8 @@ The first run asks for your languages and saves them to `%APPDATA%\w2d\config.js
   "note": { "addReverse": true },
   "cards": { "definitionLang": "learning", "synonyms": true },
   "pronunciation": { "sources": ["wikimedia"], "sourcesByLanguage": {}, "transcription": "simple" },
-  "history": { "limit": 500 }
+  "history": { "limit": 500 },
+  "log": { "limit": 500 }
 }
 ```
 
@@ -56,6 +58,7 @@ The first run asks for your languages and saves them to `%APPDATA%\w2d\config.js
 - `pronunciation`: audio and transcriptions come from dictionaries, not from the AI. `sources` go in the order of priority, and an empty list turns them off; `sourcesByLanguage`, e.g. `{ "en": [] }`, replaces the list for a language. `transcription` is `simple` (`/…/`), `detailed` (`[…]`), or `both`. The words you add are sent to Wikimedia.
 - The accent comes from `learningLang`: `en` means American, use `en-GB` for British. If there is no recording in it, another one is taken, and the CLI and the card name its accent.
 - `history.limit` is how many lines typed in a session to keep. They are plain text in the `history` file next to `config.json`: delete it to clear them, or set 0 to keep them only until exit.
+- `log.limit` is how many attempts to keep in `log.jsonl` next to `config.json`, or 0 to turn the log off. `w2d why <word>` shows every attempt with the word: answers of the AI, all pronunciations that were found, your answers, and errors; without a word it shows the last attempt. The file has your words and sentences as plain text, and never API keys: delete it to clear the log.
 - The exit code is 0 if the note was added, otherwise 1. A session without a command returns 0 when you leave it.
 
 ## Commits

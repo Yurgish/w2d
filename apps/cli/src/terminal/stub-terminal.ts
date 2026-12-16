@@ -17,7 +17,10 @@ export function stubTerminal(...answers: (string | boolean)[]) {
     warn: (message) => void warnings.push(message),
     confirm: vi.fn(async (message) => {
       const answer = reply(message);
-      return answer.ok && !answer.value ? err({ code: "cancelled" as const, message }) : answer;
+      if (!answer.ok) {
+        return answer;
+      }
+      return answer.value ? ok(undefined) : err({ code: "cancelled" as const, message });
     }),
     select: vi.fn(async (message) => reply(message)),
     ask: vi.fn(async (message) => reply(message)),
