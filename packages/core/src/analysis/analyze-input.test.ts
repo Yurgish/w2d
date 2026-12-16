@@ -91,7 +91,7 @@ describe("analyzeInput", () => {
     const { calls, deps } = setup(ok(invalid), ok(invalid));
     const result = await analyzeInput({ text: "bank" }, profile, deps);
 
-    expect(result).toMatchObject({ ok: false, error: { code: "invalid_analysis" } });
+    expect(result).toMatchObject({ ok: false, error: { code: "wrong_answer" } });
     expect(calls).toHaveLength(2);
   });
 

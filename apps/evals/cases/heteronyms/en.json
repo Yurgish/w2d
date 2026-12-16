@@ -1,0 +1,204 @@
+{
+  "style": "simple",
+  "cases": [
+    {
+      "note": "Two common meanings",
+      "lemma": "bow",
+      "language": "en",
+      "senses": [
+        {
+          "partOfSpeech": "noun",
+          "translations": ["лук"],
+          "definition": "A weapon for shooting arrows.",
+          "expect": ["/boʊ/", "/ˈboʊ̯/"]
+        },
+        {
+          "partOfSpeech": "noun",
+          "translations": ["уклін"],
+          "definition": "A bend of the body to show respect.",
+          "expect": ["/baʊ/"]
+        }
+      ]
+    },
+    {
+      "lemma": "bow",
+      "language": "en",
+      "senses": [
+        {
+          "partOfSpeech": "noun",
+          "translations": ["бант"],
+          "definition": "A knot with two loops.",
+          "expect": ["/boʊ/", "/ˈboʊ̯/"]
+        },
+        {
+          "partOfSpeech": "noun",
+          "translations": ["ніс корабля"],
+          "definition": "The front part of a ship.",
+          "expect": ["/baʊ/"]
+        },
+        {
+          "partOfSpeech": "verb",
+          "translations": ["кланятися"],
+          "definition": "To bend the body to show respect.",
+          "expect": ["/baʊ/"]
+        }
+      ]
+    },
+    {
+      "lemma": "lead",
+      "language": "en",
+      "senses": [
+        {
+          "partOfSpeech": "noun",
+          "translations": ["свинець"],
+          "definition": "A heavy soft grey metal.",
+          "expect": ["/lɛd/"]
+        },
+        {
+          "partOfSpeech": "noun",
+          "translations": ["перевага"],
+          "definition": "The position ahead of others.",
+          "expect": ["/ˈliːd/", "/lid/"]
+        }
+      ]
+    },
+    {
+      "lemma": "tear",
+      "language": "en",
+      "senses": [
+        {
+          "partOfSpeech": "noun",
+          "translations": ["сльоза"],
+          "definition": "A drop of water from the eye.",
+          "expect": ["/tɪəɹ/"]
+        },
+        {
+          "partOfSpeech": "verb",
+          "translations": ["рвати"],
+          "definition": "To pull something into pieces.",
+          "expect": ["/tɛɹ/"]
+        }
+      ]
+    },
+    {
+      "lemma": "row",
+      "language": "en",
+      "senses": [
+        {
+          "partOfSpeech": "noun",
+          "translations": ["ряд"],
+          "definition": "A line of things or people.",
+          "expect": ["/ɹoʊ/", "/ˈɹoʊ/"]
+        },
+        {
+          "partOfSpeech": "noun",
+          "translations": ["сварка"],
+          "definition": "A noisy argument.",
+          "expect": ["/ɹaʊ/"]
+        }
+      ]
+    },
+    {
+      "lemma": "wind",
+      "language": "en",
+      "senses": [
+        {
+          "partOfSpeech": "noun",
+          "translations": ["вітер"],
+          "definition": "Moving air.",
+          "expect": ["/wɪnd/"]
+        },
+        {
+          "partOfSpeech": "verb",
+          "translations": ["намотувати"],
+          "definition": "To turn something around.",
+          "expect": ["/waɪnd/"]
+        }
+      ]
+    },
+    {
+      "note": "The part of speech decides, without the AI",
+      "lemma": "record",
+      "language": "en",
+      "senses": [
+        {
+          "partOfSpeech": "noun",
+          "translations": ["запис"],
+          "definition": "Information that is written down.",
+          "expect": ["/ˈɹɛk.ɚd/"]
+        },
+        {
+          "partOfSpeech": "verb",
+          "translations": ["записувати"],
+          "definition": "To store sounds or information.",
+          "expect": ["/ɹəˈkoɹd/"]
+        }
+      ]
+    },
+    {
+      "note": "A rare word with the same spelling must not win",
+      "lemma": "mother",
+      "language": "en",
+      "senses": [
+        {
+          "partOfSpeech": "noun",
+          "translations": ["мати"],
+          "definition": "A female parent.",
+          "expect": ["/ˈmʌðɚ/"]
+        }
+      ]
+    },
+    {
+      "note": "A rare word with the same spelling must not win",
+      "lemma": "number",
+      "language": "en",
+      "senses": [
+        {
+          "partOfSpeech": "noun",
+          "translations": ["число"],
+          "definition": "A symbol or word for an amount.",
+          "expect": ["/ˈnʌmbər/"]
+        }
+      ]
+    },
+    {
+      "note": "A rare word with the same spelling must not win",
+      "lemma": "name",
+      "language": "en",
+      "senses": [
+        {
+          "partOfSpeech": "noun",
+          "translations": ["ім'я"],
+          "definition": "What a person or thing is called.",
+          "expect": ["/neɪm/"]
+        }
+      ]
+    },
+    {
+      "note": "A rare word with the same spelling must not win",
+      "lemma": "desert",
+      "language": "en",
+      "senses": [
+        {
+          "partOfSpeech": "noun",
+          "translations": ["пустеля"],
+          "definition": "A large dry area with little rain.",
+          "expect": ["/ˈdɛz.ɚt/"]
+        }
+      ]
+    },
+    {
+      "note": "The infinitive and not the past tense",
+      "lemma": "read",
+      "language": "en",
+      "senses": [
+        {
+          "partOfSpeech": "verb",
+          "translations": ["читати"],
+          "definition": "To look at words and understand them.",
+          "expect": ["/ɹid/"]
+        }
+      ]
+    }
+  ]
+}

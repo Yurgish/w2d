@@ -6,7 +6,7 @@ export type Substitution = "other_accent" | "other_transcription";
 
 export type MissingReason =
   | "not_found"
-  /** The word has several pronunciations, and the part of speech does not tell which one fits. */
+  /** The word has several pronunciations, and nothing tells for sure which one fits. */
   | "ambiguous"
   | "source_failed";
 

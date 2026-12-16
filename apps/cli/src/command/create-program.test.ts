@@ -1,4 +1,4 @@
-import { ok } from "@w2d/core";
+import { err, ok } from "@w2d/core";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { AddInput } from "../add/add-word.types.ts";
 import { Config } from "../config/config.schema.ts";
@@ -15,7 +15,7 @@ const add = vi.fn<AddInput>();
 beforeEach(() => {
   vi.stubEnv("W2D_PROVIDER", undefined);
   vi.stubEnv("W2D_MODEL", undefined);
-  add.mockReset().mockResolvedValue(ok({} as never));
+  add.mockReset().mockResolvedValue(ok([]));
   vi.mocked(prepareAdd).mockReset().mockResolvedValue(ok({ add, config }));
 });
 
@@ -37,4 +37,12 @@ it("explains an attempt without reading the settings", async () => {
     undefined,
   ]);
   expect(prepareAdd).not.toHaveBeenCalled();
+});
+
+it("exits with an error if one of the cards was not added", async () => {
+  const exitCode = process.exitCode;
+  add.mockResolvedValue(ok([ok({} as never), err({ code: "anki", message: "closed" })]));
+  await createProgram().parseAsync(["add", "bow"], { from: "user" });
+  expect(process.exitCode).toBe(1);
+  process.exitCode = exitCode;
 });

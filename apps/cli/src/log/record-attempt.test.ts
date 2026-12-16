@@ -1,6 +1,7 @@
 import type { AnkiDeck, AnkiError } from "@w2d/anki";
 import type { Analysis, LlmProvider, Pronunciation, Result, WordSource } from "@w2d/core";
 import { err, ok } from "@w2d/core";
+import { matchPrompt } from "@w2d/prompts";
 import { describe, expect, it, vi } from "vitest";
 import { stubTerminal } from "../terminal/stub-terminal.ts";
 import { Attempt } from "./attempt.schema.ts";
@@ -47,7 +48,7 @@ const weapon: Pronunciation = {
 const old = { id: 7, fields: { Word: "bow" }, tags: ["exam"], senses: [["уклін"]] };
 const duplicate: AnkiError = { code: "duplicate", message: "duplicate" };
 
-function setup(answers: (string | boolean)[] = []) {
+function setup(answers: (string | boolean | string[])[] = []) {
   const generateStructured = vi.fn<LlmProvider["generateStructured"]>(async () => ok(bow));
   const findWord = vi.fn<WordSource["findWord"]>(async () =>
     ok({ pronunciations: [weapon], isComplete: true }),
@@ -81,6 +82,7 @@ function setup(answers: (string | boolean)[] = []) {
         pronunciation: {
           sources: [{ name: "wikimedia", findWord, loadRecording }],
           style: "simple",
+          matcher: { llm: { generateStructured }, prompt: matchPrompt },
         },
         terminal: stubTerminal(...answers).terminal,
         openDeck,
@@ -102,19 +104,45 @@ describe("recordAttempt", () => {
     expect(logged()).toMatchObject({
       text: "bow",
       context: "a bow and arrow",
-      ai: [{ answer: bow }],
+      ai: [{ purpose: "analysis", answer: bow }],
       lookups: [{ source: "wikimedia", lemma: "bow", entry: { pronunciations: [weapon] } }],
       downloads: [{ id: "bow.ogg", author: "Ann", license: "CC0" }],
       result: {
-        status: "added",
-        word: "bow",
-        pronunciation: {
-          transcription: { ipa: "/boʊ/", source: "wikimedia", accent: "US", substitutions: [] },
-          audio: { source: "wikimedia", accent: "US" },
-        },
+        status: "finished",
+        notes: [
+          {
+            status: "added",
+            word: "bow",
+            translations: [["лук"]],
+            pronunciation: {
+              transcription: { ipa: "/boʊ/", source: "wikimedia", accent: "US", substitutions: [] },
+              audio: { source: "wikimedia", accent: "US" },
+            },
+          },
+        ],
       },
     });
     expect(lines[0]).not.toContain("201");
+  });
+
+  it("writes how the AI and the user chose between pronunciations", async () => {
+    const { record, logged, generateStructured, findWord } = setup([["1"]]);
+    const [sense] = bow.senses;
+    const senses = [sense, { ...sense, translations: ["уклін"] }];
+    const matches = [
+      { sense: 1, rhymesWith: "go", pronunciation: 1 },
+      { sense: 2, rhymesWith: "cow", pronunciation: 2 },
+    ];
+    generateStructured.mockResolvedValueOnce(ok({ ...bow, senses }));
+    generateStructured.mockResolvedValueOnce(ok({ matches }));
+    const bend = { ...weapon, transcriptions: [{ ipa: "/baʊ/", accent }], recordings: [] };
+    findWord.mockResolvedValue(ok({ pronunciations: [weapon, bend], isComplete: true }));
+    await record();
+    expect(logged()).toMatchObject({
+      ai: [{ purpose: "analysis" }, { purpose: "pronunciation", answer: { matches } }],
+      questions: [{ answer: "/baʊ/  noun  уклін" }],
+      result: { notes: [{ translations: [["уклін"]] }] },
+    });
   });
 
   it("writes why an answer of the AI was rejected", async () => {
@@ -142,7 +170,7 @@ describe("recordAttempt", () => {
     await offline.record();
     expect(offline.logged()).toMatchObject({
       lookups: [{ error: { message: "timeout" } }],
-      result: { pronunciation: { audio: { missing: "source_failed" } } },
+      result: { notes: [{ pronunciation: { audio: { missing: "source_failed" } } }] },
     });
 
     const silent = setup();
@@ -165,7 +193,7 @@ describe("recordAttempt", () => {
       expect(logged()).toMatchObject({
         duplicates: [[["уклін"]]],
         questions: [{ question: "What to do with the new one?", answer }],
-        result: { status },
+        result: { notes: [{ status }] },
       });
     }
   });
@@ -176,7 +204,7 @@ describe("recordAttempt", () => {
     await record();
     expect(logged()).toMatchObject({
       replaced: [{ id: 7, fields: { Word: "bow" }, tags: ["exam"] }],
-      result: { status: "added" },
+      result: { notes: [{ status: "replaced" }] },
     });
   });
 

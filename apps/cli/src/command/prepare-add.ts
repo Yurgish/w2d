@@ -2,6 +2,7 @@ import { createVocabNoteType, openDeck } from "@w2d/anki";
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { createOpenAiCompatible } from "@w2d/llm-openai-compatible";
+import { matchPrompt } from "@w2d/prompts";
 import type { AddWordDeps } from "../add/add-word.types.ts";
 import type { Config } from "../config/config.schema.ts";
 import { configPath, logPath } from "../config/config-path.ts";
@@ -38,11 +39,16 @@ export async function prepareAdd(
 
   const deck = deckName(config.value, env);
   const sources = createSources(pronunciation, profile.learningLang);
+  const ai = createOpenAiCompatible(options, { apiKey });
   const deps: AddWordDeps = {
     profile: { nativeLang: profile.nativeLang, learningLangs: [profile.learningLang] },
     noteOptions: note,
-    llm: createOpenAiCompatible(options, { apiKey }),
-    pronunciation: { sources, style: pronunciation.transcription },
+    llm: ai,
+    pronunciation: {
+      sources,
+      style: pronunciation.transcription,
+      matcher: { llm: ai, prompt: matchPrompt },
+    },
     terminal,
     openDeck: () =>
       openDeck({ ...anki, deck }, createVocabNoteType(cards), { apiKey: env.W2D_ANKI_API_KEY }),

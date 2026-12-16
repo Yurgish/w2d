@@ -91,6 +91,18 @@ describe("checkAnswer", () => {
     ]);
   });
 
+  it.each([
+    ["мУка", true],
+    ["му\u0301ка", true],
+    ["Йти до НАТО", false],
+  ])("checks the stress marks in %s", (translation, isMarked) => {
+    const { senses } = answer(["picked", "up"]);
+    const changed = senses.map((sense) => ({ ...sense, translations: ["підняти", translation] }));
+    const problems = problemsOf(answer([], { senses: changed }));
+
+    expect(problems).toEqual(isMarked ? [expect.stringContaining("the stress is marked")] : []);
+  });
+
   it("reports a note that is not in the native language", () => {
     const note = "past tense of pick up";
 

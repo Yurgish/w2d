@@ -52,13 +52,13 @@
       }
     },
     {
-      "note": "One card cannot have two pronunciations",
+      "note": "The first of two readings",
       "lemma": "record",
       "language": "en",
       "partsOfSpeech": ["noun", "verb"],
       "expect": {
-        "transcription": ["ambiguous"],
-        "audio": ["ambiguous"]
+        "transcription": ["/ˈɹɛk.ɚd/"],
+        "audio": ["En-us-record-noun.ogg"]
       }
     },
     {
@@ -113,61 +113,6 @@
       }
     },
     {
-      "note": "A common word",
-      "lemma": "mother",
-      "language": "en",
-      "partsOfSpeech": ["noun"],
-      "expect": {
-        "transcription": ["/ˈmʌðɚ/"],
-        "audio": ["En-us-mother.ogg"]
-      },
-      "knownProblem": "A rare second pronunciation makes the word ambiguous"
-    },
-    {
-      "note": "A common word",
-      "lemma": "number",
-      "language": "en",
-      "partsOfSpeech": ["noun"],
-      "expect": {
-        "transcription": ["/ˈnʌmbər/"],
-        "audio": ["En-us-number.ogg"]
-      },
-      "knownProblem": "A rare second pronunciation makes the word ambiguous"
-    },
-    {
-      "note": "A common word",
-      "lemma": "name",
-      "language": "en",
-      "partsOfSpeech": ["noun"],
-      "expect": {
-        "transcription": ["/neɪm/"],
-        "audio": ["En-us-name.ogg"]
-      },
-      "knownProblem": "A rare second pronunciation makes the word ambiguous"
-    },
-    {
-      "note": "A common word",
-      "lemma": "desert",
-      "language": "en",
-      "partsOfSpeech": ["noun"],
-      "expect": {
-        "transcription": ["/ˈdɛz.ɚt/"],
-        "audio": ["En-us-desert-noun.ogg"]
-      },
-      "knownProblem": "A rare second pronunciation makes the word ambiguous"
-    },
-    {
-      "note": "The lemma is the infinitive",
-      "lemma": "read",
-      "language": "en",
-      "partsOfSpeech": ["verb"],
-      "expect": {
-        "transcription": ["/ɹid/"],
-        "audio": ["En-us-read.ogg"]
-      },
-      "knownProblem": "The past form with the same spelling makes the word ambiguous"
-    },
-    {
       "note": "The common transcription has no accent",
       "lemma": "light",
       "language": "en",
@@ -175,8 +120,17 @@
       "expect": {
         "transcription": ["/laɪt/"],
         "audio": ["En-us-light.ogg"]
-      },
-      "knownProblem": "A detailed transcription with the accent wins over a simple one without it"
+      }
+    },
+    {
+      "note": "Only the meaning tells, see cases/heteronyms",
+      "lemma": "mother",
+      "language": "en",
+      "partsOfSpeech": ["noun"],
+      "expect": {
+        "transcription": ["ambiguous"],
+        "audio": ["ambiguous"]
+      }
     }
   ]
 }

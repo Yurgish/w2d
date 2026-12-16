@@ -20,6 +20,7 @@ pnpm lint         # Biome: lint + format check, then Oxlint: rules that need typ
 pnpm lint:fix     # the same, but Biome applies safe fixes and formatting
 pnpm evals        # check a real AI model on test words; needs W2D_GEMINI_API_KEY in .env
 pnpm evals pronunciation   # check what we take from Wikimedia; no AI and no key
+pnpm evals heteronyms      # check that the AI gives each meaning its own pronunciation
 pnpm dev          # the CLI with its own settings in .sandbox/ and the Anki deck "w2d-test"
 pnpm dev:reset    # delete that deck with its cards, settings, history, and log
 ```
@@ -89,7 +90,8 @@ The first run asks for your languages and saves them to `%APPDATA%\w2d\config.js
 - `history.limit` is how many lines typed in a session to keep. They are plain text in the `history` file next to `config.json`: delete it to clear them, or set 0 to keep them only until exit.
 - `log.limit` is how many attempts to keep in `log.jsonl` next to `config.json`, or 0 to turn the log off. `w2d why <word>` shows every attempt with the word: answers of the AI, all pronunciations that were found, your answers, and errors; without a word it shows the last attempt. The file has your words and sentences as plain text, and never API keys: delete it to clear the log.
 - If the word is already in the deck, you choose: add a separate note, replace the old one, or do nothing. Replacing writes the new content into the old note, so the review history stays; your picture, your tags, and the reversed card stay too, but your edits of other fields are lost. The old content is saved in `log.jsonl` (`replaced`), unless the log is off. Close the note in the Anki browser first: while it is open there, Anki may not let it change.
-- The exit code is 0 if the note was added or replaced, otherwise 1. A session without a command returns 0 when you leave it.
+- One card has one pronunciation. If the meanings of a word sound different (`bow`), you choose which cards to add; with `--context` there is usually one meaning, so there is no question. An old note with another pronunciation is not a duplicate.
+- The exit code is 0 if every note was added or replaced, otherwise 1. A session without a command returns 0 when you leave it.
 
 ## Commits
 

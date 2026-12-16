@@ -1,3 +1,4 @@
+import type { HeteronymResult } from "../heteronyms/run-heteronyms.types.ts";
 import type { PronunciationCase } from "../pronunciation/pronunciation-set.schema.ts";
 import type { Verdict } from "../pronunciation/verdict.types.ts";
 import type { CaseResult } from "../run/run-cases.types.ts";
@@ -18,6 +19,14 @@ export function printPronunciation(
   console.log(`${verdict.padEnd(5)} ${lemma} (${[language, ...partsOfSpeech].join(", ")})`);
   for (const line of [...(knownProblem ? [knownProblem] : []), ...problems]) {
     console.log(`      ${line}`);
+  }
+}
+
+export function printHeteronym({ lemma, calls, problems }: HeteronymResult): void {
+  const asked = calls === 0 ? ", without the AI" : "";
+  console.log(`${problems.length === 0 ? "ok  " : "FAIL"} ${lemma}${asked}`);
+  for (const problem of problems) {
+    console.log(`     ${problem}`);
   }
 }
 

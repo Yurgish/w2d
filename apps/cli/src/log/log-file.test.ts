@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { findAttempts } from "./find-attempts.ts";
 import { openLog } from "./open-log.ts";
-import { stubAttempt } from "./stub-attempt.ts";
+import { stubAttempt, stubNote } from "./stub-attempt.ts";
 
 const warn = vi.fn();
 let folder: string;
@@ -55,7 +55,7 @@ describe("findAttempts", () => {
     const log = await openLog(path, 10, warn);
     const attempt = stubAttempt({
       text: "Häuser",
-      result: { status: "added", word: "das Haus", deck: "German", pronunciation: null },
+      result: { status: "finished", notes: [stubNote({ word: "das Haus" })] },
     });
     await log.add(attempt);
     for (const word of ["häuser", "Das Haus"]) {

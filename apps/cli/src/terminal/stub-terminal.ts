@@ -3,7 +3,7 @@ import { vi } from "vitest";
 import type { Terminal } from "./terminal.types.ts";
 
 /** For tests: gives the answers in order and fails like a script when there are none left. */
-export function stubTerminal(...answers: (string | boolean)[]) {
+export function stubTerminal(...answers: (string | boolean | string[])[]) {
   const questions: string[] = [];
   const warnings: string[] = [];
   const reply = (message: string) => {
@@ -23,6 +23,7 @@ export function stubTerminal(...answers: (string | boolean)[]) {
       return answer.value ? ok(undefined) : err({ code: "cancelled" as const, message });
     }),
     select: vi.fn(async (message) => reply(message)),
+    selectMany: vi.fn(async (message) => reply(message)),
     ask: vi.fn(async (message) => reply(message)),
     askWithHistory: vi.fn(async (message) => reply(message)),
     withProgress: (_message, task) => task(),

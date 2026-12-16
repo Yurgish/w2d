@@ -8,27 +8,16 @@ import type {
 import type { TranscriptionStyle } from "./transcription-style.schema.ts";
 import type { MissingReason, Substitution } from "./word-pronunciation.types.ts";
 
-/** Syllable breaks, the mark under a glide, and the stress at the start: authors often omit them. */
-const OPTIONAL_MARKS = /\.|\u032F|(?<=^[/[])ˈ/gu;
-
 type Candidate<T> = T & { readonly accent: Accent | null; readonly source: string };
 
-/** `answers` go in the order of priority. */
+/** `answers` go in the order of priority, and all their pronunciations sound the same. */
 export function choosePronunciation(
   answers: readonly SourceAnswer[],
-  { partsOfSpeech, region, style }: PronunciationWish,
+  { region, style }: PronunciationWish,
 ): PronunciationChoice {
-  const fitting = answers.map(({ source, entry }) => ({
-    source,
-    pronunciations: fitPartOfSpeech(entry.pronunciations, partsOfSpeech),
-  }));
-  if (fitting.some(({ pronunciations }) => !soundTheSame(pronunciations))) {
-    return { transcription: err("ambiguous"), recording: err("ambiguous") };
-  }
-
   const collect = <T>(pick: (pronunciation: Pronunciation) => readonly T[]) =>
-    fitting.flatMap(({ source, pronunciations }) =>
-      pronunciations.flatMap(pick).map((item) => ({ ...item, source })),
+    answers.flatMap(({ source, entry }) =>
+      entry.pronunciations.flatMap(pick).map((item) => ({ ...item, source })),
     );
   const wanted = region === undefined ? [] : [region];
   const isComplete = answers.every(({ entry }) => entry.isComplete);
@@ -40,12 +29,12 @@ export function choosePronunciation(
   );
   // The text must describe what the user hears.
   const heard = recording?.accent?.regions.length ? recording.accent.regions : wanted;
-  const transcriptions = closestAccent(
-    collect((pronunciation) => pronunciation.transcriptions),
-    heard,
-  );
-  const [transcription] = transcriptions;
-  const styled = writeInStyle(transcriptions, style);
+  const candidates = collect((pronunciation) => pronunciation.transcriptions);
+  const closest = closestAccent(candidates, heard);
+  // One without an accent fits all of them, e.g. "light" is /laɪt/, and only its details differ.
+  const withGeneral = [...closest, ...candidates.filter(({ accent }) => accent === null)];
+  const styled = writeInStyle(closest, style) ?? writeInStyle(withGeneral, style);
+  const transcription = withGeneral.find(({ ipa }) => ipa === styled) ?? closest[0];
 
   return {
     recording: recording
@@ -68,30 +57,6 @@ export function choosePronunciation(
         })
       : missing,
   };
-}
-
-/** All of them if none fits: e.g. for a phrasal verb sources disagree about the part of speech. */
-function fitPartOfSpeech(
-  pronunciations: readonly Pronunciation[],
-  wanted: PronunciationWish["partsOfSpeech"],
-): readonly Pronunciation[] {
-  const fitting = pronunciations.filter(({ partsOfSpeech }) =>
-    partsOfSpeech.some((part) => wanted.includes(part)),
-  );
-  return fitting.length > 0 ? fitting : pronunciations;
-}
-
-/** Words of different origin often sound the same, then any of them fits. */
-function soundTheSame([first, ...others]: readonly Pronunciation[]): boolean {
-  if (first === undefined) {
-    return true;
-  }
-  const sounds = (pronunciation: Pronunciation) => [
-    ...pronunciation.transcriptions.map(({ ipa }) => ipa.replaceAll(OPTIONAL_MARKS, "")),
-    ...pronunciation.recordings.map(({ id }) => id),
-  ];
-  const known = new Set(sounds(first));
-  return others.every((other) => sounds(other).some((sound) => known.has(sound)));
 }
 
 /** The best candidate and those with the same accent from the same source. */

@@ -9,12 +9,17 @@ import type { AttemptEvents } from "./log.types.ts";
 /** The same dependencies, but everything that goes through them is also added to `events`. */
 export function watchDeps(deps: AddWordDeps, events: AttemptEvents): AddWordDeps {
   const { llm, pronunciation, terminal, openDeck } = deps;
+  const { matcher } = pronunciation;
   return {
     ...deps,
-    llm: watchLlm(llm, events),
+    llm: watchLlm(llm, "analysis", events),
     pronunciation: {
       ...pronunciation,
       sources: pronunciation.sources.map((source) => watchSource(source, events)),
+      matcher: matcher && {
+        ...matcher,
+        llm: watchLlm(matcher.llm, "pronunciation", events),
+      },
     },
     terminal: watchTerminal(terminal, events),
     async openDeck() {
@@ -24,15 +29,23 @@ export function watchDeps(deps: AddWordDeps, events: AttemptEvents): AddWordDeps
   };
 }
 
-function watchLlm(llm: LlmProvider, { ai }: AttemptEvents): LlmProvider {
+function watchLlm(
+  llm: LlmProvider,
+  purpose: AttemptEvents["ai"][number]["purpose"],
+  { ai }: AttemptEvents,
+): LlmProvider {
   return {
     async generateStructured(request) {
       const reply = await llm.generateStructured(request);
       if (reply.ok) {
         const { error } = request.schema.safeParse(reply.value);
-        ai.push({ answer: reply.value, ...(error && { problem: z.prettifyError(error) }) });
+        ai.push({
+          purpose,
+          answer: reply.value,
+          ...(error && { problem: z.prettifyError(error) }),
+        });
       } else {
-        ai.push({ error: reply.error });
+        ai.push({ purpose, error: reply.error });
       }
       return reply;
     },
@@ -77,6 +90,17 @@ function watchTerminal(terminal: Terminal, { questions }: AttemptEvents): Termin
       questions.push({
         question: message,
         answer: answer.ok ? (label ?? answer.value) : answer.error.code,
+      });
+      return answer;
+    },
+    async selectMany(message, choices, suggested) {
+      const answer = await terminal.selectMany(message, choices, suggested);
+      const labels = choices.flatMap(({ value, label }) =>
+        answer.ok && answer.value.includes(value) ? [label] : [],
+      );
+      questions.push({
+        question: message,
+        answer: answer.ok ? labels.join(", ") : answer.error.code,
       });
       return answer;
     },

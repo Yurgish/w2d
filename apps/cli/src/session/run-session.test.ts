@@ -12,7 +12,7 @@ beforeEach(() => {
   history = { entries: () => [...lines], add: async (line) => void lines.push(line) };
 });
 
-const added = ok({ word: "ordeal" } as AddedWord);
+const added = ok([ok({ word: "ordeal" } as AddedWord)]);
 const failed = err({ code: "not_found" as const, message: "Not found" });
 
 describe("runSession", () => {

@@ -1,0 +1,148 @@
+import type { AnkiDeck, AnkiError } from "@w2d/anki";
+import type { Analysis, LlmProvider, Pronunciation, Result, WordSource } from "@w2d/core";
+import { err, ok } from "@w2d/core";
+import { matchPrompt } from "@w2d/prompts";
+import { describe, expect, it, vi } from "vitest";
+import { stubTerminal } from "../terminal/stub-terminal.ts";
+import { addWord } from "./add-word.ts";
+
+const sense = (translation: string): Analysis["senses"][number] => ({
+  partOfSpeech: "noun",
+  fixedPreposition: null,
+  translations: [translation],
+  definition: "",
+  definitionL1: null,
+  examples: [],
+  register: "neutral",
+  domain: null,
+  synonyms: [],
+  antonyms: [],
+  matchesContext: false,
+});
+const bow: Analysis = {
+  status: "ok",
+  input: "bow",
+  detectedLanguage: "en",
+  confidence: 1,
+  correctedSpelling: null,
+  entryType: "word",
+  lemma: "bow",
+  inputFormNote: null,
+  reading: null,
+  gender: null,
+  article: null,
+  forms: [],
+  literalTranslation: null,
+  senses: [sense("лук"), sense("уклін"), sense("бант")],
+  clarification: null,
+};
+const matches = [1, 2, 1].map((pronunciation, index) => ({
+  sense: index + 1,
+  rhymesWith: "",
+  pronunciation,
+}));
+const say = (ipa: string, id: string): Pronunciation => ({
+  partsOfSpeech: ["noun"],
+  transcriptions: [{ ipa, accent: null }],
+  recordings: [{ id, accent: null }],
+});
+const duplicate = err<AnkiError>({ code: "duplicate", message: "duplicate" });
+
+function setup(
+  answers: (string | string[])[],
+  saves: Result<number, AnkiError>[] = [],
+  oldReading = "",
+) {
+  const replies: unknown[] = [bow, { matches }];
+  const llm: LlmProvider = { generateStructured: async () => ok(replies.shift()) };
+  const loadRecording = vi.fn<WordSource["loadRecording"]>(async () =>
+    err({ code: "unavailable", message: "" }),
+  );
+  const source: WordSource = {
+    name: "stub",
+    findWord: async () =>
+      ok({ pronunciations: [say("/boʊ/", "1.ogg"), say("/baʊ/", "2.ogg")], isComplete: true }),
+    loadRecording,
+  };
+  const addNote = vi.fn<AnkiDeck["addNote"]>(async () => saves.shift() ?? ok(1));
+  const old = { id: 7, fields: { Reading: oldReading }, tags: [], senses: [["старе"]] };
+  const { terminal, questions } = stubTerminal(...answers);
+  const add = () =>
+    addWord(
+      { text: "bow" },
+      {
+        profile: { nativeLang: "uk", learningLangs: ["en"] },
+        noteOptions: {},
+        llm,
+        pronunciation: {
+          sources: [source],
+          style: "simple",
+          matcher: { llm, prompt: matchPrompt },
+        },
+        terminal,
+        openDeck: async () =>
+          ok({
+            name: "English",
+            addNote,
+            replaceNote: async () => ok(null),
+            findSameWord: async () => ok([old]),
+          }),
+      },
+    );
+  const written = () =>
+    addNote.mock.calls.map(([{ fields }]) => [fields.Reading, fields.Translation]);
+  return { add, addNote, written, loadRecording, terminal, questions };
+}
+
+describe("addWord with a heteronym", () => {
+  it("adds a card for each chosen pronunciation", async () => {
+    const { add, written, terminal } = setup([["0", "1"]]);
+    expect(await add()).toMatchObject({ value: [{ ok: true }, { ok: true }] });
+    expect(written()).toEqual([
+      ["/boʊ/", expect.stringContaining("бант")],
+      ["/baʊ/", expect.stringContaining("уклін")],
+    ]);
+    expect(written()[0]?.[1]).not.toContain("уклін");
+    expect(vi.mocked(terminal.selectMany).mock.calls[0]?.slice(1)).toEqual([
+      [
+        { value: "0", label: "/boʊ/  noun  лук; бант" },
+        { value: "1", label: "/baʊ/  noun  уклін" },
+      ],
+      ["0"],
+    ]);
+  });
+
+  it("loads the audio only for the chosen card", async () => {
+    const { add, loadRecording } = setup([["1"]]);
+    await add();
+    expect(loadRecording.mock.calls.map(([{ id }]) => id)).toEqual(["2.ogg"]);
+  });
+
+  it("adds nothing when there is nobody to choose", async () => {
+    const { add, addNote } = setup([]);
+    expect(await add()).toMatchObject({ error: { code: "no_terminal" } });
+    expect(addNote).not.toHaveBeenCalled();
+  });
+
+  it("goes on when one card fails, and says which one", async () => {
+    const closed = err<AnkiError>({ code: "unavailable", message: "closed" });
+    const { add } = setup([["0", "1"]], [closed, ok(2)]);
+    expect(await add()).toMatchObject({
+      value: [{ error: { message: expect.stringMatching(/^лук; бант: /u) } }, { ok: true }],
+    });
+  });
+
+  it("does not ask about a note with another pronunciation", async () => {
+    const { add, addNote, questions } = setup([["1"]], [duplicate, ok(2)], "/boʊ/");
+    expect(await add()).toMatchObject({ value: [{ ok: true }] });
+    expect(addNote.mock.calls[1]?.[1]).toEqual({ allowDuplicate: true });
+    expect(questions).toHaveLength(1);
+  });
+
+  it.each(["/baʊ/", ""])("asks about a note with the pronunciation %j", async (oldReading) => {
+    const { add, addNote, questions } = setup([["1"], "skip"], [duplicate], oldReading);
+    expect(await add()).toMatchObject({ value: [{ error: { code: "cancelled" } }] });
+    expect(addNote).toHaveBeenCalledTimes(1);
+    expect(questions).toHaveLength(2);
+  });
+});

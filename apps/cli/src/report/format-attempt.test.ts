@@ -1,7 +1,7 @@
 import { stripVTControlCharacters } from "node:util";
 import { expect, it } from "vitest";
 import type { Attempt } from "../log/attempt.schema.ts";
-import { stubAttempt } from "../log/stub-attempt.ts";
+import { stubAttempt, stubNote } from "../log/stub-attempt.ts";
 import { formatAttempt } from "./format-attempt.ts";
 
 function format(changes: Partial<Attempt>): string[] {
@@ -34,13 +34,15 @@ it("shows all pronunciations when none was chosen", () => {
       },
     ],
     result: {
-      status: "added",
-      word: "bow",
-      deck: "English",
-      pronunciation: {
-        transcription: { missing: "ambiguous" },
-        audio: { source: "wikimedia", accent: "UK", substitutions: ["other_accent"] },
-      },
+      status: "finished",
+      notes: [
+        stubNote({
+          pronunciation: {
+            transcription: { missing: "ambiguous" },
+            audio: { source: "wikimedia", accent: "UK", substitutions: ["other_accent"] },
+          },
+        }),
+      ],
     },
   });
   expect(lines[0]).toMatch(/^bow · 2026-12-16 \d\d:\d\d · added to English$/u);
@@ -58,7 +60,10 @@ it("shows all pronunciations when none was chosen", () => {
 it("shows why the word was not added", () => {
   const lines = format({
     context: "Take a bow",
-    ai: [{ problem: "line 1\nline 2" }, { error: { code: "unavailable", message: "timeout" } }],
+    ai: [
+      { purpose: "analysis", problem: "line 1\nline 2" },
+      { purpose: "analysis", error: { code: "unavailable", message: "timeout" } },
+    ],
     questions: [{ question: "Add one more note?", answer: "cancelled" }],
     duplicates: [[["лук"], ["уклін", "поклін"]]],
     result: { status: "failed", code: "cancelled", message: "Cancelled, nothing was added" },
@@ -78,9 +83,42 @@ it("shows why the word was not added", () => {
 });
 
 it("tells a replaced note from an added one", () => {
-  expect(format({ replaced: [{ id: 7, fields: {}, tags: [] }] })[0]).toContain(
-    "replaced in English",
-  );
+  const result = { status: "finished" as const, notes: [stubNote({ status: "replaced" })] };
+  expect(format({ result })[0]).toContain("replaced in English");
+});
+
+it("shows every card and how the AI told their pronunciations apart", () => {
+  const part = { source: "wikimedia", accent: null, substitutions: [] };
+  const matches = [
+    { sense: 1, rhymesWith: "go", pronunciation: 1 },
+    { sense: 2, rhymesWith: "", pronunciation: null },
+  ];
+  const lines = format({
+    ai: [{ purpose: "pronunciation", answer: { matches } }],
+    result: {
+      status: "finished",
+      notes: [
+        stubNote({ pronunciation: { transcription: { ...part, ipa: "/boʊ/" }, audio: part } }),
+        { status: "failed", code: "cancelled", message: "уклін: Nothing was changed" },
+      ],
+    },
+  });
+  expect(lines[0]).toContain("1 of 2 notes in English");
+  expect(lines.slice(2)).toEqual([
+    '      meaning 1: rhymes with "go"',
+    "      meaning 2: no sure pronunciation",
+    "  Added: лук",
+    "  Transcription: /boʊ/ from wikimedia",
+    "  Audio: from wikimedia",
+    "  Not added: уклін: Nothing was changed",
+  ]);
+});
+
+it("gives the reason if the only card was not added", () => {
+  const failed = { status: "failed" as const, code: "cancelled", message: "Nothing was changed" };
+  const lines = format({ result: { status: "finished", notes: [failed] } });
+  expect(lines[0]).toContain("not added");
+  expect(lines.slice(1, 3)).toEqual(["  Reason:", "      Nothing was changed"]);
 });
 
 it("says why nobody looked for the pronunciation", () => {
@@ -115,10 +153,12 @@ it.each([
     ],
     downloads: [{ source: "wikimedia", id: "bow.ogg" }],
     result: {
-      status: "added",
-      word: "bow",
-      deck: "English",
-      pronunciation: { transcription: { ...other, ipa: "/bəʊ/" }, audio: other },
+      status: "finished",
+      notes: [
+        stubNote({
+          pronunciation: { transcription: { ...other, ipa: "/bəʊ/" }, audio: other },
+        }),
+      ],
     },
   });
   expect(lines).toContain(`  Transcription: /bəʊ/ from wikimedia, UK, ${reason}`);

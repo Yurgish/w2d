@@ -452,6 +452,17 @@
         "lemma": "Kyiv",
         "translation": ["київ"]
       }
+    },
+    {
+      "note": "A translation that has a homograph: the stress must not be marked",
+      "input": {
+        "text": "ordeal"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "ordeal",
+        "translation": ["випробування"]
+      }
     }
   ]
 }

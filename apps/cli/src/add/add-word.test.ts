@@ -53,7 +53,7 @@ const duplicate: AnkiError = { code: "duplicate", message: "duplicate" };
 
 function setup(
   analyses: Analysis[],
-  answers: (string | boolean)[] = [],
+  answers: (string | boolean | string[])[] = [],
   saves: Result<number, AnkiError>[] = [ok(1)],
 ) {
   const asked: LookupInput[] = [];
@@ -84,13 +84,15 @@ describe("addWord", () => {
   it("adds a note", async () => {
     const { deps, addNote } = setup([ordeal]);
     expect(await addWord({ text: "ordeal" }, deps)).toEqual(
-      ok({
-        word: "ordeal",
-        analysis: ordeal,
-        pronunciation: { transcription: err("not_found"), audio: err("not_found") },
-        deck: "English",
-        replaced: false,
-      }),
+      ok([
+        ok({
+          word: "ordeal",
+          analysis: ordeal,
+          pronunciation: { transcription: err("not_found"), audio: err("not_found") },
+          deck: "English",
+          replaced: false,
+        }),
+      ]),
     );
     expect(addNote.mock.calls[0]?.[0].fields.Word).toBe("ordeal");
   });
@@ -170,7 +172,9 @@ describe("addWord", () => {
 
   it("adds a duplicate only with permission", async () => {
     const allowed = setup([ordeal], ["add"], [err(duplicate), ok(2)]);
-    expect((await addWord({ text: "ordeal" }, allowed.deps)).ok).toBe(true);
+    expect(await addWord({ text: "ordeal" }, allowed.deps)).toMatchObject({
+      value: [{ ok: true }],
+    });
     expect(allowed.warnings[0]).toContain("мука");
     expect(allowed.warnings[0]).toContain("випробування");
     expect(allowed.addNote.mock.calls[1]?.[1]).toEqual({ allowDuplicate: true });
@@ -180,7 +184,9 @@ describe("addWord", () => {
       [[], "no_terminal"],
     ] as const) {
       const refused = setup([ordeal], [...answers], [err(duplicate)]);
-      expect(await addWord({ text: "ordeal" }, refused.deps)).toMatchObject({ error: { code } });
+      expect(await addWord({ text: "ordeal" }, refused.deps)).toMatchObject({
+        value: [{ error: { code } }],
+      });
       expect(refused.addNote).toHaveBeenCalledTimes(1);
       expect(refused.replaceNote).not.toHaveBeenCalled();
     }
@@ -188,7 +194,9 @@ describe("addWord", () => {
 
   it("replaces the chosen note instead of adding one", async () => {
     const { deps, addNote, replaceNote } = setup([ordeal], ["7"], [err(duplicate)]);
-    expect(await addWord({ text: "ordeal" }, deps)).toMatchObject({ value: { replaced: true } });
+    expect(await addWord({ text: "ordeal" }, deps)).toMatchObject({
+      value: [{ value: { replaced: true } }],
+    });
     expect(replaceNote.mock.calls[0]?.[0]).toEqual(old);
     expect(replaceNote.mock.calls[0]?.[1].fields.Translation).toBe("випробування");
     expect(addNote).toHaveBeenCalledTimes(1);

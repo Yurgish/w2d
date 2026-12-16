@@ -1,7 +1,7 @@
 import type { Result } from "@w2d/core";
 import { ProviderId } from "@w2d/llm-openai-compatible";
 import { Command, Option } from "commander";
-import type { AddedWord } from "../add/add-word.types.ts";
+import type { AddWordResult } from "../add/add-word.types.ts";
 import { historyPath, logPath } from "../config/config-path.ts";
 import { openHistory } from "../history/open-history.ts";
 import { findAttempts } from "../log/find-attempts.ts";
@@ -84,9 +84,9 @@ async function startSession(
   return runSession(terminal, history, add, (result) => printResult(result, config.log.limit > 0));
 }
 
-function finish(result: Result<AddedWord, CliError>, logged: boolean): void {
+function finish(result: AddWordResult, logged: boolean): void {
   printResult(result, logged);
-  if (!result.ok) {
+  if (!result.ok || result.value.some((note) => !note.ok)) {
     process.exitCode = 1;
   }
 }

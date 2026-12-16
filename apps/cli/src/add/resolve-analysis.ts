@@ -108,7 +108,7 @@ function describeAnalyzeError(error: AnalyzeError): CliError {
     case "unavailable":
       return { code: "ai", message: `The AI provider is not available: ${error.message}` };
     case "invalid_response":
-    case "invalid_analysis":
+    case "wrong_answer":
       return { code: "ai", message: `The AI gave a wrong answer, try again: ${error.message}` };
   }
 }

@@ -44,7 +44,9 @@ function wordsOf({ text, ai, result }: Attempt): string[] {
     const parsed = Analysis.safeParse(answer);
     return parsed.success ? [parsed.data.lemma] : [];
   });
-  return [text, ...lemmas, ...(result.status === "added" ? [result.word] : [])].map(toKey);
+  const notes = result.status === "finished" ? result.notes : [];
+  const words = notes.flatMap((note) => (note.status === "failed" ? [] : [note.word]));
+  return [text, ...lemmas, ...words].map(toKey);
 }
 
 function toKey(text: string): string {

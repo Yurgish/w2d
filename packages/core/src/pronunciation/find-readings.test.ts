@@ -4,7 +4,9 @@ import bank from "../analysis/fixtures/bank-context.json" with { type: "json" };
 import type { PartOfSpeech } from "../analysis/sense.schema.ts";
 import type { AudioFile, Pronunciation, WordEntry, WordSource } from "../ports/word-source.port.ts";
 import { err, ok } from "../shared/result.ts";
-import { findPronunciation } from "./find-pronunciation.ts";
+import { findReadings } from "./find-readings.ts";
+import { loadReading } from "./load-reading.ts";
+import type { MatchPrompt } from "./match-senses.types.ts";
 import type { TranscriptionStyle } from "./transcription-style.schema.ts";
 
 const US = { label: "General American", regions: ["US"] };
@@ -49,7 +51,7 @@ const tomato = pronunciation({
   ],
 });
 
-function find(
+async function find(
   sources: WordSource[],
   {
     analysis = word("noun"),
@@ -57,10 +59,11 @@ function find(
     style = "simple",
   }: { analysis?: Analysis; language?: string; style?: TranscriptionStyle } = {},
 ) {
-  return findPronunciation(analysis, language, { sources, style });
+  const [first] = (await findReadings(analysis, language, { sources, style })) ?? [];
+  return first && loadReading(first, sources);
 }
 
-describe("findPronunciation", () => {
+describe("findReadings", () => {
   it.each([
     ["en", "us.ogg", "/təˈmeɪ.toʊ/", "General American"],
     ["en-GB", "uk.ogg", "/təˈmɑː.təʊ/", "UK"],
@@ -80,6 +83,23 @@ describe("findPronunciation", () => {
     expect(await find([source])).toMatchObject({
       transcription: { value: { value: "/təˈmɑː.təʊ/", substitutions: ["other_accent"] } },
       audio: { value: { accent: "UK", substitutions: ["other_accent"] } },
+    });
+  });
+
+  it.each([
+    ["simple", "/laɪt/", null],
+    ["detailed", "[ɫɐɪt]", "General American"],
+    ["both", "/laɪt/ [ɫɐɪt]", "General American"],
+  ] as const)("writes %s with the help of one without an accent", async (style, ipa, accent) => {
+    const light = pronunciation({
+      transcriptions: [
+        { ipa: "/laɪt/", accent: null },
+        { ipa: "/lɑɪt/", accent: UK },
+        { ipa: "[ɫɐɪt]", accent: US },
+      ],
+    });
+    expect(await find([stubSource("a", [light])], { style })).toMatchObject({
+      transcription: ok({ value: ipa, source: "a", accent, substitutions: [] }),
     });
   });
 
@@ -128,7 +148,6 @@ describe("findPronunciation", () => {
       const second = stubSource("b", [tomato]);
       const sources = [stubSource("a", [noun, verb]), second];
       const ambiguous = { transcription: err("ambiguous"), audio: err("ambiguous") };
-      expect(await find(sources, { analysis: word("noun", "verb") })).toEqual(ambiguous);
       expect(await find(sources, { analysis: word("phrase") })).toEqual(ambiguous);
       expect(second.findWord).not.toHaveBeenCalled();
     });
@@ -137,6 +156,93 @@ describe("findPronunciation", () => {
       const same = { ...noun, transcriptions: [{ ipa: "/ɹɛkɚ̯d/", accent: null }] };
       const found = await find([stubSource("a", [noun, same])]);
       expect(found?.transcription.ok).toBe(true);
+    });
+  });
+
+  describe("with a heteronym", () => {
+    const weapon = pronunciation({
+      partsOfSpeech: ["noun"],
+      transcriptions: [
+        { ipa: "/boʊ/", accent: US },
+        { ipa: "/bəʊ/", accent: UK },
+      ],
+    });
+    const bend = pronunciation({
+      partsOfSpeech: ["noun", "verb"],
+      transcriptions: [{ ipa: "/baʊ/", accent: null }],
+    });
+    const bendAgain = pronunciation({
+      partsOfSpeech: ["verb"],
+      transcriptions: [{ ipa: "/ˈbaʊ/", accent: null }],
+    });
+
+    function ask(answer: unknown, ...partsOfSpeech: PartOfSpeech[]) {
+      const build = vi.fn<MatchPrompt["build"]>(() => ({ system: "", prompt: "" }));
+      const generateStructured = vi.fn(async () => ok(answer));
+      const readings = findReadings(word(...partsOfSpeech), "en", {
+        sources: [stubSource("a", [weapon, bend, bendAgain])],
+        style: "simple",
+        matcher: { llm: { generateStructured }, prompt: { build } },
+      });
+      return { build, generateStructured, readings };
+    }
+
+    const match = (...pronunciations: (number | null)[]) => ({
+      matches: pronunciations.map((number, index) => ({
+        sense: index + 1,
+        rhymesWith: "",
+        pronunciation: number,
+      })),
+    });
+
+    it("gives each meaning the pronunciation that the AI chose", async () => {
+      const { build, readings } = ask(match(1, 2, 1), "noun", "noun", "noun");
+      expect(await readings).toMatchObject([
+        {
+          senses: [{}, {}],
+          transcription: { value: { value: "/boʊ/" } },
+          ownIpas: ["/boʊ/", "/bəʊ/"],
+          otherIpas: ["/baʊ/", "/ˈbaʊ/"],
+        },
+        { senses: [{}], transcription: { value: { value: "/baʊ/" } } },
+      ]);
+      expect(build.mock.calls[0]?.[0]).toMatchObject({
+        senses: [{ number: 1, translations: ["берег"] }, { number: 2 }, { number: 3 }],
+        pronunciations: [
+          { number: 1, transcriptions: ["/boʊ/ (General American)", "/bəʊ/ (UK)"] },
+          { number: 2, partsOfSpeech: ["noun", "verb"] },
+        ],
+      });
+    });
+
+    it("asks only about the meanings that the part of speech does not decide", async () => {
+      const { build, readings } = ask(
+        { matches: [{ sense: 2, rhymesWith: "", pronunciation: 1 }] },
+        "verb",
+        "noun",
+      );
+      expect(await readings).toMatchObject([
+        { senses: [{ partOfSpeech: "verb" }], transcription: { value: { value: "/baʊ/" } } },
+        { senses: [{ partOfSpeech: "noun" }], transcription: { value: { value: "/boʊ/" } } },
+      ]);
+      expect(build.mock.calls[0]?.[0].senses.map(({ number }) => number)).toEqual([2]);
+    });
+
+    it("does not ask when the part of speech decides everything", async () => {
+      const { generateStructured, readings } = ask(match(), "verb");
+      expect(await readings).toHaveLength(1);
+      expect(generateStructured).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["is not sure", match(1, null)],
+      ["names a pronunciation that does not exist", match(1, 3)],
+      ["forgets a meaning", match(1)],
+      ["answers with something else", "bow"],
+    ])("keeps the meanings together without a sound when the AI %s", async (_name, answer) => {
+      expect(await ask(answer, "noun", "noun").readings).toMatchObject([
+        { senses: [{}, {}], transcription: err("ambiguous"), recording: err("ambiguous") },
+      ]);
     });
   });
 

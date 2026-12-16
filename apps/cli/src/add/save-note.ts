@@ -1,6 +1,6 @@
 import type { AnkiDeck, ExistingNote, NoteDraft } from "@w2d/anki";
-import { isNewMeaning } from "@w2d/anki";
-import type { Analysis, Result } from "@w2d/core";
+import { hasOtherPronunciation, isNewMeaning } from "@w2d/anki";
+import type { Analysis, Reading, Result, Sense } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import type { CliError } from "../shared/cli-error.types.ts";
 import type { Choice, Terminal } from "../terminal/terminal.types.ts";
@@ -10,11 +10,15 @@ import { describeDuplicate, formatSenses } from "./describe-duplicate.ts";
 const ADD = "add";
 const SKIP = "skip";
 
-/** If the word is already in the deck, the user decides what to do with the old note. */
+/**
+ * If the word is already in the deck, the user decides what to do with the old note.
+ * The same spelling with another sound is another word, so there is nothing to ask.
+ */
 export async function saveNote(
   deck: AnkiDeck,
   note: NoteDraft,
   analysis: Analysis,
+  reading: Reading<Sense> | undefined,
   terminal: Terminal,
 ): Promise<Result<"added" | "replaced", CliError>> {
   const added = await deck.addNote(note);
@@ -25,15 +29,21 @@ export async function saveNote(
     return err(describeAnkiError(added.error));
   }
 
-  const existing = await deck.findSameWord(note);
-  if (!existing.ok) {
-    return err(describeAnkiError(existing.error));
+  const found = await deck.findSameWord(note);
+  if (!found.ok) {
+    return err(describeAnkiError(found.error));
   }
-  terminal.warn(describeDuplicate(note.word, analysis, existing.value));
+  const existing = found.value.filter((old) => !reading || !hasOtherPronunciation(old, reading));
+  if (existing.length === 0 && found.value.length > 0) {
+    const separate = await deck.addNote(note, { allowDuplicate: true });
+    return separate.ok ? ok("added") : err(describeAnkiError(separate.error));
+  }
+
+  terminal.warn(describeDuplicate(note.word, analysis, existing));
   const choice = await terminal.select(
     "What to do with the new one?",
-    listChoices(existing.value),
-    isNewMeaning(analysis, existing.value) ? ADD : SKIP,
+    listChoices(existing),
+    isNewMeaning(analysis, existing) ? ADD : SKIP,
   );
   if (!choice.ok) {
     return choice;
@@ -42,7 +52,7 @@ export async function saveNote(
     return err({ code: "cancelled", message: "Nothing was changed" });
   }
 
-  const old = existing.value.find(({ id }) => String(id) === choice.value);
+  const old = existing.find(({ id }) => String(id) === choice.value);
   const saved = await (old
     ? deck.replaceNote(old, note)
     : deck.addNote(note, { allowDuplicate: true }));

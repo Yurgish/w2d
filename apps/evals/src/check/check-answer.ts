@@ -56,6 +56,10 @@ export function checkAnswer(
     problems.push(`translation: none of ${accepted.join(", ")} in "${translations.join(", ")}"`);
   }
 
+  for (const translation of translations.filter(hasStressMark)) {
+    problems.push(`translation: the stress is marked in "${translation}"`);
+  }
+
   const examples = analysis.senses.flatMap((sense) => sense.examples);
   for (const { text, targetParts } of examples) {
     if (splitByTarget(text, targetParts) === null) {
@@ -71,4 +75,9 @@ export function checkAnswer(
     compare("first example", examples[0]?.text, input.context);
   }
   return problems;
+}
+
+/** With an accent mark that is not a part of a letter, or with a capital letter: "мУка". */
+function hasStressMark(text: string): boolean {
+  return /\u0301|\p{Ll}\p{Lu}/u.test(text.normalize("NFC"));
 }

@@ -1,6 +1,6 @@
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
-import type { AddedWord, AddInput } from "../add/add-word.types.ts";
+import type { AddInput, AddWordResult } from "../add/add-word.types.ts";
 import type { History } from "../history/history.types.ts";
 import type { CliError } from "../shared/cli-error.types.ts";
 import type { Terminal } from "../terminal/terminal.types.ts";
@@ -11,7 +11,7 @@ export async function runSession(
   terminal: Terminal,
   history: History,
   add: AddInput,
-  onResult: (result: Result<AddedWord, CliError>) => void,
+  onResult: (result: AddWordResult) => void,
 ): Promise<Result<undefined, CliError>> {
   for (;;) {
     const text = await terminal.askWithHistory(

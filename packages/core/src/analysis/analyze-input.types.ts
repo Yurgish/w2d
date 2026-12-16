@@ -1,6 +1,7 @@
 import type { LookupInput } from "../input/lookup-input.schema.ts";
 import type { InputError } from "../input/normalize-input.types.ts";
 import type { LlmError, LlmProvider } from "../ports/llm-provider.port.ts";
+import type { Prompt, WrongAnswer } from "../shared/ask-structured.types.ts";
 import type { Analysis } from "./analysis.schema.ts";
 
 export interface AnalyzeRequest {
@@ -13,10 +14,7 @@ export interface AnalyzeRequest {
 }
 
 export interface AnalyzePrompt {
-  build(
-    request: AnalyzeRequest,
-    previousProblem?: string,
-  ): { readonly system: string; readonly prompt: string };
+  build(request: AnalyzeRequest, previousProblem?: string): Prompt;
 }
 
 export interface AnalyzeDeps {
@@ -30,5 +28,4 @@ export interface AnalyzedInput {
   readonly input: LookupInput;
 }
 
-export type AnalyzeError =
-  InputError | LlmError | { readonly code: "invalid_analysis"; readonly message: string };
+export type AnalyzeError = InputError | LlmError | WrongAnswer;

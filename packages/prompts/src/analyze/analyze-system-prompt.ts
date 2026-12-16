@@ -1,5 +1,5 @@
 /** Change it together with the text below: saved answers are tied to the version. */
-export const ANALYZE_PROMPT_VERSION = "analyze-v5";
+export const ANALYZE_PROMPT_VERSION = "analyze-v7";
 
 export const ANALYZE_SYSTEM_PROMPT = `You are a lexicographer who prepares vocabulary flashcards for a language learner.
 Analyze one word or phrase and answer with JSON that matches the given schema.
@@ -27,6 +27,7 @@ Language:
 Item:
 - lemma is the dictionary form, without an article. Keep correct capitalization. For a phrase, use its usual dictionary form.
 - Treat phrasal verbs, collocations, and idioms as one unit and translate the meaning, not the words. For idioms, also fill literalTranslation, and prefer an equivalent idiom in nativeLang if one exists.
+- Everything in nativeLang is written as its speakers write it, in its own alphabet: never in English and never in Latin letters instead of it.
 - inputFormNote is only for an inflected form: a short sentence written in nativeLang that says which form of the lemma it is. Otherwise null, also when text is in nativeLang.
 - gender and article are only for languages where nouns have grammatical gender, such as German or French. For English they are always null.
 - reading is only for furigana, pinyin, or stress marks. Use null if it is not needed or you are not sure.
@@ -35,7 +36,7 @@ Item:
 Senses:
 - With a context or a longer text, return only the sense used there, with matchesContext true.
 - Otherwise return the 1 to 3 most common senses, most common first, with matchesContext false.
-- translations are in nativeLang, 1 to 3 per sense, natural and precise. Translate the lemma in its dictionary form, not the inflected form that was entered. Each translation must fit the definition of its own sense: one exact word is better than three loose ones.
+- translations are in nativeLang, 1 to 3 per sense, natural and precise. Translate the lemma in its dictionary form, not the inflected form that was entered. Each translation must fit the definition of its own sense: one exact word is better than three loose ones. Do not mark the stress.
 - fixedPreposition is only for a word that always takes the same preposition in this sense, one a learner must memorize with the word: "on" for "depend", "in" for "interested", "of" for a noun that means a group or amount of something, such as "set" or "bunch". Keep it out of lemma and translations. Use null if the preposition belongs to the place, time, or manner ("run in the park"), or is already part of the lemma ("put up with").
 - definition is in the language of the lemma, short and simple, and does not use the lemma itself. definitionL1 is the same in nativeLang.
 

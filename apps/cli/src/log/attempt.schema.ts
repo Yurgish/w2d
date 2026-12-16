@@ -5,6 +5,7 @@ const list = <T extends z.ZodType>(item: T) => z.array(item).readonly();
 const Failure = z.object({ code: z.string(), message: z.string() });
 
 const AiCall = z.object({
+  purpose: z.enum(["analysis", "pronunciation"]),
   /** As the AI gave it. Its shape changes with time, so check it before use. */
   answer: z.unknown().optional(),
   /** Why the answer was rejected. */
@@ -58,17 +59,27 @@ const PronunciationPart = z.union([
   }),
 ]);
 
-const Outcome = z.discriminatedUnion("status", [
+const Failed = z.object({ status: z.literal("failed"), ...Failure.shape });
+
+const Note = z.discriminatedUnion("status", [
   z.object({
-    status: z.literal("added"),
+    status: z.enum(["added", "replaced"]),
     word: z.string(),
+    /** By sense. */
+    translations: list(list(z.string())),
     deck: z.string(),
     /** `null` if nobody looked for it. */
     pronunciation: z
       .object({ transcription: PronunciationPart, audio: PronunciationPart })
       .nullable(),
   }),
-  z.object({ status: z.literal("failed"), ...Failure.shape }),
+  Failed,
+]);
+
+const Outcome = z.discriminatedUnion("status", [
+  /** One note for each pronunciation that the user wanted. */
+  z.object({ status: z.literal("finished"), notes: list(Note) }),
+  Failed,
 ]);
 
 const AttemptSettings = z.object({
@@ -83,7 +94,7 @@ export type AttemptSettings = z.infer<typeof AttemptSettings>;
 
 /** One line of the log: everything that decided what happened to a word. Never has API keys. */
 export const Attempt = z.object({
-  v: z.literal(1),
+  v: z.literal(2),
   at: z.iso.datetime(),
   text: z.string(),
   context: z.string().optional(),
@@ -101,7 +112,7 @@ export const Attempt = z.object({
       fields: z.record(z.string(), z.string()).readonly(),
       tags: list(z.string()),
     }),
-  ).default([]),
+  ),
   result: Outcome,
 });
 export type Attempt = z.infer<typeof Attempt>;

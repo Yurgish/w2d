@@ -1,4 +1,3 @@
-import type { PartOfSpeech } from "../analysis/sense.schema.ts";
 import type { Recording, WordEntry } from "../ports/word-source.port.ts";
 import type { Result } from "../shared/result.ts";
 import type { TranscriptionStyle } from "./transcription-style.schema.ts";
@@ -10,7 +9,6 @@ export interface SourceAnswer {
 }
 
 export interface PronunciationWish {
-  readonly partsOfSpeech: readonly PartOfSpeech[];
   /** From BCP 47, e.g. `US`. */
   readonly region: string | undefined;
   readonly style: TranscriptionStyle;

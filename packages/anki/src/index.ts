@@ -1,5 +1,6 @@
 export { AnkiConnectOptions } from "./connection/anki-connect-options.schema.ts";
 export type { AnkiError } from "./connection/call-anki.types.ts";
+export { hasOtherPronunciation } from "./deck/has-other-pronunciation.ts";
 export { isNewMeaning } from "./deck/is-new-meaning.ts";
 export { openDeck } from "./deck/open-deck.ts";
 export type { AddNoteOptions, AnkiDeck, AnkiDeps, ExistingNote } from "./deck/open-deck.types.ts";

@@ -27,11 +27,16 @@ export type {
 } from "./ports/word-source.port.ts";
 export { lemmaLanguage } from "./profile/lemma-language.ts";
 export { Profile } from "./profile/profile.schema.ts";
-export { findPronunciation } from "./pronunciation/find-pronunciation.ts";
+export { findReadings } from "./pronunciation/find-readings.ts";
+export { loadReading } from "./pronunciation/load-reading.ts";
 export type {
-  FindPronunciationDeps,
-  WordToPronounce,
-} from "./pronunciation/find-pronunciation.types.ts";
+  MatchDeps,
+  MatchPrompt,
+  MatchRequest,
+  SenseToPronounce,
+} from "./pronunciation/match-senses.types.ts";
+export { PronunciationMatch } from "./pronunciation/pronunciation-match.schema.ts";
+export type { FindReadingsDeps, Reading, WordToPronounce } from "./pronunciation/reading.types.ts";
 export { TranscriptionStyle } from "./pronunciation/transcription-style.schema.ts";
 export type {
   Chosen,

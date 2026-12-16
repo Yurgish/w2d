@@ -1,7 +1,6 @@
 import type { Chosen, LookupInput, MissingReason, Result, WordPronunciation } from "@w2d/core";
 import { addWord } from "../add/add-word.ts";
-import type { AddedWord, AddWordDeps } from "../add/add-word.types.ts";
-import type { CliError } from "../shared/cli-error.types.ts";
+import type { AddedNote, AddWordDeps, AddWordResult } from "../add/add-word.types.ts";
 import type { Attempt, AttemptSettings } from "./attempt.schema.ts";
 import type { AttemptEvents, AttemptLog } from "./log.types.ts";
 import { watchDeps } from "./watch-deps.ts";
@@ -12,7 +11,7 @@ export async function recordAttempt(
   deps: AddWordDeps,
   settings: AttemptSettings,
   log: AttemptLog,
-): Promise<Result<AddedWord, CliError>> {
+): Promise<AddWordResult> {
   const at = new Date().toISOString();
   const events: AttemptEvents = {
     ai: [],
@@ -23,9 +22,9 @@ export async function recordAttempt(
     replaced: [],
   };
   const save = (result: Attempt["result"]) =>
-    log.add({ v: 1, at, text: input.text, context: input.context, settings, ...events, result });
+    log.add({ v: 2, at, text: input.text, context: input.context, settings, ...events, result });
 
-  let added: Result<AddedWord, CliError>;
+  let added: AddWordResult;
   try {
     added = await addWord(input, watchDeps(deps, events));
   } catch (error) {
@@ -37,14 +36,21 @@ export async function recordAttempt(
   return added;
 }
 
-function describeResult(result: Result<AddedWord, CliError>): Attempt["result"] {
-  if (!result.ok) {
-    return { status: "failed", ...result.error };
+function describeResult(result: AddWordResult): Attempt["result"] {
+  return result.ok
+    ? { status: "finished", notes: result.value.map(describeNote) }
+    : { status: "failed", ...result.error };
+}
+
+function describeNote(note: AddedNote) {
+  if (!note.ok) {
+    return { status: "failed" as const, ...note.error };
   }
-  const { word, deck, pronunciation } = result.value;
+  const { word, analysis, deck, replaced, pronunciation } = note.value;
   return {
-    status: "added",
+    status: replaced ? ("replaced" as const) : ("added" as const),
     word,
+    translations: analysis.senses.map(({ translations }) => translations),
     deck,
     pronunciation: pronunciation ? describePronunciation(pronunciation) : null,
   };

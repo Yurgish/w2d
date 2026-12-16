@@ -17,6 +17,12 @@ export interface Terminal {
     choices: readonly Choice[],
     suggested?: string,
   ): Promise<Result<string, CliError>>;
+  /** At least one value. `suggested` are those for a plain Enter. */
+  selectMany(
+    message: string,
+    choices: readonly Choice[],
+    suggested: readonly string[],
+  ): Promise<Result<readonly string[], CliError>>;
   /** `validate` returns what is wrong with the value. */
   ask(
     message: string,

@@ -12,11 +12,26 @@ function print(lemma: string, isMissing: boolean, logged: boolean): string {
   const analysis = { entryType: "word", lemma, senses: [] } as unknown as Analysis;
   const pronunciation = isMissing ? { transcription: missing, audio: missing } : undefined;
   printResult(
-    ok({ word: lemma, analysis, pronunciation, deck: "English", replaced: false }),
+    ok([ok({ word: lemma, analysis, pronunciation, deck: "English", replaced: false })]),
     logged,
   );
   return vi.mocked(log.success).mock.lastCall?.[0] ?? "";
 }
+
+it("prints every note, also after a failed one", () => {
+  const analysis = { entryType: "word", lemma: "bow", senses: [] } as unknown as Analysis;
+  const note = {
+    word: "bow",
+    analysis,
+    pronunciation: undefined,
+    deck: "English",
+    replaced: false,
+  };
+  vi.mocked(log.success).mockClear();
+  printResult(ok([ok(note), err({ code: "anki", message: "closed" }), ok(note)]), true);
+  expect(log.success).toHaveBeenCalledTimes(2);
+  expect(log.error).toHaveBeenCalledWith("closed", expect.anything());
+});
 
 it("tells about `w2d why` only when it can explain a problem", () => {
   expect(print("give up", true, true)).toContain("Details: w2d why give up");

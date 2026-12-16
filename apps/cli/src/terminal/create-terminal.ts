@@ -1,4 +1,4 @@
-import { confirm, log, select, spinner, text } from "@clack/prompts";
+import { confirm, log, multiselect, select, spinner, text } from "@clack/prompts";
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import type { CliError } from "../shared/cli-error.types.ts";
@@ -10,7 +10,7 @@ const CANCELLED = "Cancelled, nothing was added";
 export function createTerminal(
   interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY),
 ): Terminal {
-  async function prompt<T extends string | boolean>(
+  async function prompt<T extends string | boolean | readonly string[]>(
     message: string,
     show: () => Promise<T | symbol>,
   ): Promise<Result<T, CliError>> {
@@ -40,6 +40,16 @@ export function createTerminal(
           options: [...choices],
           maxItems: 10,
           ...(suggested !== undefined && { initialValue: suggested }),
+        }),
+      ),
+    selectMany: (message, choices, suggested) =>
+      prompt<readonly string[]>(message, () =>
+        multiselect({
+          message,
+          options: [...choices],
+          initialValues: suggested,
+          required: true,
+          maxItems: 10,
         }),
       ),
     ask: (message, validate) =>
