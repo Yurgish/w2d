@@ -1,37 +1,23 @@
-import type { Result } from "@w2d/core";
 import { ProviderId } from "@w2d/llm-openai-compatible";
 import { Command, Option } from "commander";
 import type { AddWordResult } from "../add/add-word.types.ts";
-import { historyPath, logPath } from "../config/config-path.ts";
-import { openHistory } from "../history/open-history.ts";
+import { logPath } from "../config/config-path.ts";
 import { findAttempts } from "../log/find-attempts.ts";
-import type { ProviderOverrides } from "../provider/choose-provider.types.ts";
 import { printAttempts, printFailure, printResult } from "../report/print-report.ts";
-import { runSession } from "../session/run-session.ts";
-import type { CliError } from "../shared/cli-error.types.ts";
 import { createTerminal } from "../terminal/create-terminal.ts";
-import type { Terminal } from "../terminal/terminal.types.ts";
 import type { AddFlags } from "./command.types.ts";
 import { prepareAdd } from "./prepare-add.ts";
 
 export function createProgram(): Command {
   const program = new Command("w2d")
-    .description(
-      "Turn words into Anki notes with AI. Without a command, asks for words one by one.",
-    )
+    .description("Turn words into Anki notes with AI")
     .configureHelp({ showGlobalOptions: true })
     .addOption(
       new Option("-p, --provider <name>", "AI provider")
         .choices(ProviderId.options)
         .env("W2D_PROVIDER"),
     )
-    .addOption(new Option("-m, --model <name>", "AI model").env("W2D_MODEL"))
-    .action(async (flags: ProviderOverrides) => {
-      const ended = await startSession(flags, createTerminal());
-      if (!ended.ok) {
-        finish(ended, false);
-      }
-    });
+    .addOption(new Option("-m, --model <name>", "AI model").env("W2D_MODEL"));
 
   program
     .command("add")
@@ -66,22 +52,6 @@ export function createProgram(): Command {
     });
 
   return program;
-}
-
-async function startSession(
-  flags: ProviderOverrides,
-  terminal: Terminal,
-): Promise<Result<undefined, CliError>> {
-  const prepared = await prepareAdd(flags, terminal);
-  if (!prepared.ok) {
-    return prepared;
-  }
-  const { add, config } = prepared.value;
-  const path = historyPath(process.env, process.platform);
-  const history = await openHistory(path, config.history.limit, (message) =>
-    terminal.warn(message),
-  );
-  return runSession(terminal, history, add, (result) => printResult(result, config.log.limit > 0));
 }
 
 function finish(result: AddWordResult, logged: boolean): void {

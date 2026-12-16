@@ -28,7 +28,5 @@ export interface Terminal {
     message: string,
     validate?: (value: string) => string | undefined,
   ): Promise<Result<string, CliError>>;
-  /** Up and Down bring back the lines of `history`, oldest first. */
-  askWithHistory(message: string, history: readonly string[]): Promise<Result<string, CliError>>;
   withProgress<T>(message: string, task: () => Promise<T>): Promise<T>;
 }

@@ -17,7 +17,6 @@ beforeEach(async () => {
     anki: { url: "http://127.0.0.1:9999", deck: "My real deck" },
   };
   await writeFile(join(folder, "config.json"), JSON.stringify(config));
-  await writeFile(join(folder, "history"), "bow\n");
   await writeFile(join(folder, "log.jsonl"), "{}\n");
 });
 afterEach(() => rm(root, { recursive: true }));
@@ -26,7 +25,7 @@ const reset = (...parts: Parameters<typeof resetSandbox>[0]) =>
   resetSandbox(parts, { APPDATA: root }, "win32", fetch);
 
 it("deletes only the named files", async () => {
-  expect(await reset("history", "log")).toMatchObject({ ok: true });
+  expect(await reset("log")).toMatchObject({ ok: true });
   expect(await readdir(folder)).toEqual(["config.json"]);
   expect(fetch).not.toHaveBeenCalled();
 });
@@ -46,9 +45,9 @@ it("deletes the test deck, whatever deck is in the settings", async () => {
 
 it("deletes the files when Anki is closed", async () => {
   fetch.mockRejectedValue(new Error("fetch failed"));
-  expect(await reset("deck", "config", "history", "log")).toEqual({
+  expect(await reset("deck", "config", "log")).toEqual({
     ok: false,
-    lines: ["deck: failed: fetch failed", "config: deleted", "history: deleted", "log: deleted"],
+    lines: ["deck: failed: fetch failed", "config: deleted", "log: deleted"],
   });
   expect(await readdir(folder)).toEqual([]);
 });

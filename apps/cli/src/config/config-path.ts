@@ -9,10 +9,6 @@ export function configPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): s
   return join(folder, "w2d", "config.json");
 }
 
-export function historyPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
-  return join(dirname(configPath(env, platform)), "history");
-}
-
 export function logPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
   return join(dirname(configPath(env, platform)), "log.jsonl");
 }

@@ -39,12 +39,6 @@ export const Config = z.strictObject({
       transcription: TranscriptionStyle.default("simple"),
     })
     .prefault({}),
-  history: z
-    .strictObject({
-      /** How many entered lines to keep between sessions; 0 keeps none. */
-      limit: z.int().min(0).default(500),
-    })
-    .prefault({}),
   log: z
     .strictObject({
       /** How many attempts to keep for `w2d why`; 0 turns the log off. */

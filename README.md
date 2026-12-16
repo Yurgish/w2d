@@ -22,7 +22,7 @@ pnpm evals        # check a real AI model on test words; needs W2D_GEMINI_API_KE
 pnpm evals pronunciation   # check what we take from Wikimedia; no AI and no key
 pnpm evals heteronyms      # check that the AI gives each meaning its own pronunciation
 pnpm dev          # the CLI with its own settings in .sandbox/ and the Anki deck "w2d-test"
-pnpm dev:reset    # delete that deck with its cards, settings, history, and log
+pnpm dev:reset    # delete that deck with its cards, settings, and log
 ```
 
 In evals, `--only <text>` runs some of the words. `known` marks a problem that we know about; `FIXED` means that it is gone, so remove `knownProblem` from the case.
@@ -33,18 +33,17 @@ In evals, `--only <text>` runs some of the words. `known` marks a problem that w
 
 |                               | `w2d`                                   | `pnpm dev`                   |
 | ----------------------------- | --------------------------------------- | ---------------------------- |
-| Settings, history, log        | `%APPDATA%\w2d\` or `~/.config/w2d/`    | `.sandbox/w2d/` in this repo |
+| Settings, log                 | `%APPDATA%\w2d\` or `~/.config/w2d/`    | `.sandbox/w2d/` in this repo |
 | Anki deck                     | `words2deck::en-uk`, or the one you set | always `w2d-test`            |
 | After a change in `packages/` | needs `pnpm build`                      | builds by itself             |
 
 The AI key, the Anki collection, the note type, and the media folder are the same for both.
 
 ```bash
-pnpm dev                     # a session; the first run asks for languages
-pnpm dev add bow             # any arguments of w2d
+pnpm dev add bow             # any arguments of w2d; the first run asks for languages
 pnpm dev why bow             # reads the log of the sandbox; `w2d why` reads your own
-pnpm dev:reset               # delete config, history, log, and deck, without asking
-pnpm dev:reset log history   # only the named parts
+pnpm dev:reset               # delete config, log, and deck, without asking
+pnpm dev:reset log deck      # only the named parts
 ```
 
 `deck` deletes `w2d-test` with all its cards, so Anki must be open. No other deck can be deleted this way.
@@ -59,14 +58,13 @@ Needs Anki running with the [AnkiConnect](https://ankiweb.net/shared/info/205549
 pnpm install && pnpm build
 npm install --global ./apps/cli     # once; `pnpm link --global` fails on Windows across drives
 
-w2d                                 # asks for words one by one; empty line or Ctrl+C to exit
 w2d add ordeal                      # one word
 w2d add bank --context "We sat on the river bank"
 w2d add give up --provider ollama --model gemma3
 w2d why bow                         # how the word was added, or why it was not
 ```
 
-In a session, type `bank | We sat on the river bank` to give the word and its sentence. Up and Down bring back earlier lines, also from previous sessions. `--provider` and `--model` also work without a command and can stand before or after `add`. Without linking: `node apps/cli/src/index.ts`. Run `pnpm build` again after a change in `packages/`.
+`--provider` and `--model` can stand before or after `add`. Without linking: `node apps/cli/src/index.ts`. Run `pnpm build` again after a change in `packages/`.
 
 The first run asks for your languages and saves them to `%APPDATA%\w2d\config.json` on Windows, or `~/.config/w2d/config.json` (`$XDG_CONFIG_HOME`) elsewhere. Only `profile` is required:
 
@@ -78,7 +76,6 @@ The first run asks for your languages and saves them to `%APPDATA%\w2d\config.js
   "note": { "addReverse": true },
   "cards": { "definitionLang": "learning", "synonyms": true },
   "pronunciation": { "sources": ["wikimedia"], "sourcesByLanguage": {}, "transcription": "simple" },
-  "history": { "limit": 500 },
   "log": { "limit": 500 }
 }
 ```
@@ -87,11 +84,10 @@ The first run asks for your languages and saves them to `%APPDATA%\w2d\config.js
 - `cards` is used only when the note type is created in Anki: changing it does not update an existing note type yet.
 - `pronunciation`: audio and transcriptions come from dictionaries, not from the AI. `sources` go in the order of priority, and an empty list turns them off; `sourcesByLanguage`, e.g. `{ "en": [] }`, replaces the list for a language. `transcription` is `simple` (`/…/`), `detailed` (`[…]`), or `both`. The words you add are sent to Wikimedia.
 - The accent comes from `learningLang`: `en` means American, use `en-GB` for British. If there is no recording in it, another one is taken, and the CLI and the card name its accent.
-- `history.limit` is how many lines typed in a session to keep. They are plain text in the `history` file next to `config.json`: delete it to clear them, or set 0 to keep them only until exit.
 - `log.limit` is how many attempts to keep in `log.jsonl` next to `config.json`, or 0 to turn the log off. `w2d why <word>` shows every attempt with the word: answers of the AI, all pronunciations that were found, your answers, and errors; without a word it shows the last attempt. The file has your words and sentences as plain text, and never API keys: delete it to clear the log.
 - If the word is already in the deck, you choose: add a separate note, replace the old one, or do nothing. Replacing writes the new content into the old note, so the review history stays; your picture, your tags, and the reversed card stay too, but your edits of other fields are lost. The old content is saved in `log.jsonl` (`replaced`), unless the log is off. Close the note in the Anki browser first: while it is open there, Anki may not let it change.
 - One card has one pronunciation. If the meanings of a word sound different (`bow`), you choose which cards to add; with `--context` there is usually one meaning, so there is no question. An old note with another pronunciation is not a duplicate.
-- The exit code is 0 if every note was added or replaced, otherwise 1. A session without a command returns 0 when you leave it.
+- The exit code is 0 if every note was added or replaced, otherwise 1.
 
 ## Commits
 
