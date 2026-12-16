@@ -8,6 +8,7 @@ import type { NoteType } from "../note-type/note-type.types.ts";
 import { ensureNoteType } from "./ensure-note-type.ts";
 import { findSameWord } from "./find-same-word.ts";
 import type { AnkiDeck, AnkiDeps } from "./open-deck.types.ts";
+import { storeMedia } from "./store-media.ts";
 
 /** Call it before asking the AI: no tokens are spent when Anki is closed. */
 export async function openDeck(
@@ -32,7 +33,7 @@ export async function openDeck(
   return ok({
     name: deck,
     findSameWord: (note) => findSameWord(connection, deck, noteType.name, note),
-    addNote({ fields, tags }, { allowDuplicate = false } = {}) {
+    async addNote({ fields, tags, media }, { allowDuplicate = false } = {}) {
       const note = {
         deckName: deck,
         modelName: noteType.name,
@@ -44,6 +45,12 @@ export async function openDeck(
           duplicateScopeOptions: { deckName: deck, checkChildren: false, checkAllModels: false },
         },
       };
+      if (media) {
+        const stored = await storeMedia(connection, note, media);
+        if (!stored.ok) {
+          return stored;
+        }
+      }
       return callAnki(connection, "addNote", { note }, z.number());
     },
   });

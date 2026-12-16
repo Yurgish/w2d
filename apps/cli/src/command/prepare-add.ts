@@ -9,6 +9,7 @@ import { configPath } from "../config/config-path.ts";
 import { createConfig } from "../config/create-config.ts";
 import { deckName } from "../config/deck-name.ts";
 import { loadConfig } from "../config/load-config.ts";
+import { createSources } from "../pronunciation/create-sources.ts";
 import { chooseProvider } from "../provider/choose-provider.ts";
 import type { ProviderOverrides } from "../provider/choose-provider.types.ts";
 import type { CliError } from "../shared/cli-error.types.ts";
@@ -25,7 +26,7 @@ export async function prepareAdd(
   if (!config.ok) {
     return config;
   }
-  const { profile, llm, anki, note, cards } = config.value;
+  const { profile, llm, anki, note, cards, pronunciation } = config.value;
 
   const provider = chooseProvider(llm, overrides, env);
   if (!provider.ok) {
@@ -38,6 +39,10 @@ export async function prepareAdd(
     profile: { nativeLang: profile.nativeLang, learningLangs: [profile.learningLang] },
     noteOptions: note,
     llm: createOpenAiCompatible(options, { apiKey }),
+    pronunciation: {
+      sources: createSources(pronunciation, profile.learningLang),
+      style: pronunciation.transcription,
+    },
     terminal,
     openDeck: () =>
       openDeck({ ...anki, deck }, createVocabNoteType(cards), { apiKey: env.W2D_ANKI_API_KEY }),

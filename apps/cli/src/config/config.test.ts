@@ -38,6 +38,14 @@ describe("config file", () => {
     ["an unknown setting", JSON.stringify({ profile, cardz: {} })],
     ["an unknown nested setting", JSON.stringify({ profile, cards: { synonym: true } })],
     ["a negative history limit", JSON.stringify({ profile, history: { limit: -1 } })],
+    [
+      "an unknown pronunciation source",
+      JSON.stringify({ profile, pronunciation: { sources: ["cambridge"] } }),
+    ],
+    [
+      "a pronunciation source for an unknown language",
+      JSON.stringify({ profile, pronunciation: { sourcesByLanguage: { english: [] } } }),
+    ],
     ["an unknown language", JSON.stringify({ profile: { ...profile, nativeLang: "english" } })],
     ["the same language twice", JSON.stringify({ profile: { ...profile, nativeLang: "en" } })],
   ])("reports %s", async (_name, text) => {

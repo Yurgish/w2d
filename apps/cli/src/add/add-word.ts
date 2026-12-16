@@ -1,7 +1,7 @@
 import type { AnkiDeck, AnkiError, NoteDraft } from "@w2d/anki";
 import { buildNote, isNewMeaning } from "@w2d/anki";
 import type { Analysis, LookupInput, Result } from "@w2d/core";
-import { err, ok } from "@w2d/core";
+import { err, findPronunciation, lemmaLanguage, ok } from "@w2d/core";
 import type { CliError } from "../shared/cli-error.types.ts";
 import type { Terminal } from "../terminal/terminal.types.ts";
 import type { AddedWord, AddWordDeps } from "./add-word.types.ts";
@@ -10,7 +10,7 @@ import { resolveAnalysis } from "./resolve-analysis.ts";
 
 export async function addWord(
   typed: LookupInput,
-  { profile, noteOptions, llm, terminal, openDeck }: AddWordDeps,
+  { profile, noteOptions, llm, pronunciation: deps, terminal, openDeck }: AddWordDeps,
 ): Promise<Result<AddedWord, CliError>> {
   const deck = await openDeck();
   if (!deck.ok) {
@@ -23,13 +23,20 @@ export async function addWord(
   }
   const { analysis, input } = resolved.value;
 
-  const note = buildNote(analysis, input, profile, noteOptions);
+  const language = lemmaLanguage(analysis, profile.nativeLang, profile);
+  const pronunciation = await terminal.withProgress(`Looking up "${analysis.lemma}"`, () =>
+    findPronunciation(analysis, language, deps),
+  );
+
+  const note = buildNote(analysis, input, profile, noteOptions, pronunciation);
   if (!note.ok) {
     return err({ code: "unclear", message: `No note for "${input.text}"` });
   }
 
   const added = await saveNote(deck.value, note.value, analysis, terminal);
-  return added.ok ? ok({ word: note.value.word, analysis, deck: deck.value.name }) : added;
+  return added.ok
+    ? ok({ word: note.value.word, analysis, pronunciation, deck: deck.value.name })
+    : added;
 }
 
 async function saveNote(

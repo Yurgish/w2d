@@ -27,6 +27,8 @@ function setup(replies: Record<string, unknown> = {}) {
     createModel: {},
     createDeck: 1,
     addNote: 42,
+    canAddNotes: [true],
+    storeMediaFile: "w2d_en_ordeal_1.mp3",
     ...replies,
   };
   const calls: Call[] = [];
@@ -169,6 +171,42 @@ describe("addNote", () => {
           options: { allowDuplicate: false, duplicateScope: "deck" },
         },
       },
+    });
+  });
+
+  describe("with audio", () => {
+    const spoken = {
+      ...note,
+      media: { fileName: "w2d_en_ordeal_1.mp3", data: new Uint8Array([0, 255]) },
+    };
+
+    it("stores the file before the note", async () => {
+      const { calls, fetch, actions } = setup();
+      const deck = await open(fetch);
+      expect(await deck.addNote(spoken)).toEqual({ ok: true, value: 42 });
+
+      expect(actions().slice(-3)).toEqual(["canAddNotes", "storeMediaFile", "addNote"]);
+      expect(calls.at(-2)?.params).toEqual({ filename: "w2d_en_ordeal_1.mp3", data: "AP8=" });
+      expect(calls.at(-1)?.params).toEqual({ note: expect.not.objectContaining({ media: {} }) });
+    });
+
+    it("does not store the file of a duplicate", async () => {
+      const { fetch, actions } = setup({
+        canAddNotes: [false],
+        addNote: new Error("cannot create note because it is a duplicate"),
+      });
+      const deck = await open(fetch);
+
+      expect(await deck.addNote(spoken)).toMatchObject({ error: { code: "duplicate" } });
+      expect(actions()).not.toContain("storeMediaFile");
+    });
+
+    it("adds no note when the file cannot be stored", async () => {
+      const { fetch, actions } = setup({ storeMediaFile: new Error("disk is full") });
+      const deck = await open(fetch);
+
+      expect(await deck.addNote(spoken)).toMatchObject({ error: { code: "rejected" } });
+      expect(actions()).not.toContain("addNote");
     });
   });
 

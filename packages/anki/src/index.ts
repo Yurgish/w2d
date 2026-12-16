@@ -6,6 +6,7 @@ export type { AddNoteOptions, AnkiDeck, AnkiDeps, ExistingNote } from "./deck/op
 export { buildNote } from "./note/build-note.ts";
 export type { BuildNoteError, NoteDraft } from "./note/build-note.types.ts";
 export { NOTE_FIELDS, type NoteField } from "./note/note-fields.ts";
+export type { NoteMedia } from "./note/note-media.types.ts";
 export { NoteOptions } from "./note/note-options.schema.ts";
 export { CardOptions } from "./note-type/card-options.schema.ts";
 export { createVocabNoteType } from "./note-type/create-vocab-note-type.ts";

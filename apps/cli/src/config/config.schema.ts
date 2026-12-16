@@ -1,8 +1,9 @@
 import { AnkiConnectOptions, CardOptions, NoteOptions } from "@w2d/anki";
-import { primaryLanguage } from "@w2d/core";
+import { primaryLanguage, TranscriptionStyle } from "@w2d/core";
 import { ProviderId } from "@w2d/llm-openai-compatible";
 import { z } from "zod";
 import { languageName } from "../language/language-name.ts";
+import { SourceName } from "../pronunciation/source-name.schema.ts";
 
 const LanguageCode = z
   .string()
@@ -29,6 +30,15 @@ export const Config = z.strictObject({
     .prefault({}),
   note: NoteOptions.strict().prefault({}),
   cards: CardOptions.strict().prefault({}),
+  pronunciation: z
+    .strictObject({
+      /** In the order of priority; an empty list turns audio and transcriptions off. */
+      sources: z.array(SourceName).default(["wikimedia"]),
+      /** Replaces `sources` for a language. */
+      sourcesByLanguage: z.record(LanguageCode, z.array(SourceName)).default({}),
+      transcription: TranscriptionStyle.default("simple"),
+    })
+    .prefault({}),
   history: z
     .strictObject({
       /** How many entered lines to keep between sessions; 0 keeps none. */

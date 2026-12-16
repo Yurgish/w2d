@@ -2,7 +2,7 @@
 
 Turns words, phrases, or a word in context into Anki notes: translation, part of speech, meanings, examples, pronunciation, and an optional reversed card. Uses a local or cloud AI of your choice.
 
-Early development: the CLI adds one word at a time to Anki, without audio yet.
+Early development: the CLI adds one word at a time to Anki.
 
 ## Requirements
 
@@ -46,12 +46,15 @@ The first run asks for your languages and saves them to `%APPDATA%\w2d\config.js
   "anki": { "deck": "words2deck::en-uk", "url": "http://127.0.0.1:8765" },
   "note": { "addReverse": true },
   "cards": { "definitionLang": "learning", "synonyms": true },
+  "pronunciation": { "sources": ["wikimedia"], "sourcesByLanguage": {}, "transcription": "simple" },
   "history": { "limit": 500 }
 }
 ```
 
 - `W2D_PROVIDER` and `W2D_MODEL` override the file, and flags override both. `W2D_ANKI_API_KEY` is the AnkiConnect key, if you set one.
 - `cards` is used only when the note type is created in Anki: changing it does not update an existing note type yet.
+- `pronunciation`: audio and transcriptions come from dictionaries, not from the AI. `sources` go in the order of priority, and an empty list turns them off; `sourcesByLanguage`, e.g. `{ "en": [] }`, replaces the list for a language. `transcription` is `simple` (`/…/`), `detailed` (`[…]`), or `both`. The words you add are sent to Wikimedia.
+- The accent comes from `learningLang`: `en` means American, use `en-GB` for British. If there is no recording in it, another one is taken, and the CLI and the card name its accent.
 - `history.limit` is how many lines typed in a session to keep. They are plain text in the `history` file next to `config.json`: delete it to clear them, or set 0 to keep them only until exit.
 - The exit code is 0 if the note was added, otherwise 1. A session without a command returns 0 when you leave it.
 

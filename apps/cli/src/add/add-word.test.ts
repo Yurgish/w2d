@@ -1,5 +1,5 @@
 import type { AnkiDeck, AnkiError } from "@w2d/anki";
-import type { Analysis, LlmProvider, LookupInput, Result } from "@w2d/core";
+import type { Analysis, LlmProvider, LookupInput, Result, WordSource } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { describe, expect, it, vi } from "vitest";
 import { stubTerminal } from "../terminal/stub-terminal.ts";
@@ -64,24 +64,54 @@ function setup(
   const openDeck = vi.fn<() => Promise<Result<AnkiDeck, AnkiError>>>(async () =>
     ok({ name: "English", addNote, findSameWord: async () => ok([{ senses: [["мука"]] }]) }),
   );
+  const findWord = vi.fn<WordSource["findWord"]>(async () => ok(null));
+  const source: WordSource = { name: "stub", findWord, loadRecording: vi.fn() };
   const { terminal, warnings } = stubTerminal(...answers);
   const deps = {
     profile: { nativeLang: "uk", learningLangs: ["en-GB"] },
     noteOptions: {},
     llm: { generateStructured },
+    pronunciation: { sources: [source], style: "simple" as const },
     terminal,
     openDeck,
   };
-  return { deps, asked, generateStructured, addNote, openDeck, warnings };
+  return { deps, asked, generateStructured, findWord, addNote, openDeck, warnings };
 }
 
 describe("addWord", () => {
   it("adds a note", async () => {
     const { deps, addNote } = setup([ordeal]);
     expect(await addWord({ text: "ordeal" }, deps)).toEqual(
-      ok({ word: "ordeal", analysis: ordeal, deck: "English" }),
+      ok({
+        word: "ordeal",
+        analysis: ordeal,
+        pronunciation: { transcription: err("not_found"), audio: err("not_found") },
+        deck: "English",
+      }),
     );
     expect(addNote.mock.calls[0]?.[0].fields.Word).toBe("ordeal");
+  });
+
+  it("looks up the pronunciation in the accent from the profile", async () => {
+    const { deps, findWord, addNote } = setup([ordeal]);
+    const accent = { label: "UK", regions: ["GB"] };
+    const pronunciation = {
+      partsOfSpeech: [],
+      transcriptions: [{ ipa: "/ɔːˈdiːl/", accent }],
+      recordings: [],
+    };
+    findWord.mockResolvedValue(ok({ pronunciations: [pronunciation], isComplete: true }));
+
+    await addWord({ text: "ordeal" }, deps);
+    expect(findWord).toHaveBeenCalledWith({ lemma: "ordeal", language: "en-GB" });
+    expect(addNote.mock.calls[0]?.[0].fields.Reading).toBe("/ɔːˈdiːl/");
+  });
+
+  it("adds the note when the pronunciation source fails", async () => {
+    const { deps, findWord, addNote } = setup([ordeal]);
+    findWord.mockResolvedValue(err({ code: "unavailable", message: "timeout" }));
+    expect((await addWord({ text: "ordeal" }, deps)).ok).toBe(true);
+    expect(addNote).toHaveBeenCalledTimes(1);
   });
 
   it("does not ask the AI when Anki is closed", async () => {

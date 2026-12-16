@@ -16,9 +16,12 @@ it("shows every sense with its first example", () => {
     ],
   } as unknown as Analysis;
 
-  expect(stripVTControlCharacters(formatSummary("light", analysis))).toBe(
-    ["light  noun / adjective", "1. світло, освітлення", "   Turn on the light.", "2. легкий"].join(
-      "\n",
-    ),
+  expect(stripVTControlCharacters(formatSummary("light", analysis, "/laɪt/"))).toBe(
+    [
+      "light  /laɪt/  noun / adjective",
+      "1. світло, освітлення",
+      "   Turn on the light.",
+      "2. легкий",
+    ].join("\n"),
   );
 });
