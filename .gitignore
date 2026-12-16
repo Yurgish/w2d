@@ -28,6 +28,9 @@ coverage/
 npm-debug.log*
 pnpm-debug.log*
 
+# Settings, history, and log of `pnpm dev`
+.sandbox/
+
 # Saved answers of eval runs
 apps/evals/results/
 

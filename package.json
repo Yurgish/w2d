@@ -11,6 +11,8 @@
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
     "evals": "turbo run build --output-logs=errors-only && pnpm --filter @w2d/evals start",
+    "dev": "turbo run build --output-logs=errors-only && node apps/cli/src/dev/start.ts",
+    "dev:reset": "turbo run build --output-logs=errors-only && node apps/cli/src/dev/reset.ts",
     "lint": "biome check . && pnpm lint:types",
     "lint:fix": "biome check --write . && pnpm lint:types",
     "lint:types": "turbo run build --output-logs=errors-only && oxlint .",

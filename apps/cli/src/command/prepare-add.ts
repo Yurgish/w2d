@@ -36,7 +36,7 @@ export async function prepareAdd(
   }
   const { apiKey, options } = provider.value;
 
-  const deck = deckName(config.value);
+  const deck = deckName(config.value, env);
   const sources = createSources(pronunciation, profile.learningLang);
   const deps: AddWordDeps = {
     profile: { nativeLang: profile.nativeLang, learningLangs: [profile.learningLang] },

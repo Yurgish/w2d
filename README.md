@@ -19,7 +19,36 @@ pnpm typecheck    # type-check all packages
 pnpm lint         # Biome: lint + format check, then Oxlint: rules that need types
 pnpm lint:fix     # the same, but Biome applies safe fixes and formatting
 pnpm evals        # check a real AI model on test words; needs W2D_GEMINI_API_KEY in .env
+pnpm evals pronunciation   # check what we take from Wikimedia; no AI and no key
+pnpm dev          # the CLI with its own settings in .sandbox/ and the Anki deck "w2d-test"
+pnpm dev:reset    # delete that deck with its cards, settings, history, and log
 ```
+
+In evals, `--only <text>` runs some of the words. `known` marks a problem that we know about; `FIXED` means that it is gone, so remove `knownProblem` from the case.
+
+## Development mode
+
+`pnpm dev` is the same program as `w2d`, but it keeps its data apart, so you can try things without touching your own settings and cards:
+
+|                               | `w2d`                                   | `pnpm dev`                   |
+| ----------------------------- | --------------------------------------- | ---------------------------- |
+| Settings, history, log        | `%APPDATA%\w2d\` or `~/.config/w2d/`    | `.sandbox/w2d/` in this repo |
+| Anki deck                     | `words2deck::en-uk`, or the one you set | always `w2d-test`            |
+| After a change in `packages/` | needs `pnpm build`                      | builds by itself             |
+
+The AI key, the Anki collection, the note type, and the media folder are the same for both.
+
+```bash
+pnpm dev                     # a session; the first run asks for languages
+pnpm dev add bow             # any arguments of w2d
+pnpm dev why bow             # reads the log of the sandbox; `w2d why` reads your own
+pnpm dev:reset               # delete config, history, log, and deck, without asking
+pnpm dev:reset log history   # only the named parts
+```
+
+`deck` deletes `w2d-test` with all its cards, so Anki must be open. No other deck can be deleted this way.
+
+**Audio files are not deleted.** Anki has one media folder for all decks, and a card in your own deck may use the same file. To remove the files that no card uses, open Tools → Check Media in Anki. It lists all unused files of the collection, not only ours, so look through the list first.
 
 ## CLI
 
@@ -53,7 +82,7 @@ The first run asks for your languages and saves them to `%APPDATA%\w2d\config.js
 }
 ```
 
-- `W2D_PROVIDER` and `W2D_MODEL` override the file, and flags override both. `W2D_ANKI_API_KEY` is the AnkiConnect key, if you set one.
+- `W2D_PROVIDER`, `W2D_MODEL`, and `W2D_ANKI_DECK` override the file, and the flags `--provider` and `--model` override the first two. `W2D_ANKI_API_KEY` is the AnkiConnect key, if you set one.
 - `cards` is used only when the note type is created in Anki: changing it does not update an existing note type yet.
 - `pronunciation`: audio and transcriptions come from dictionaries, not from the AI. `sources` go in the order of priority, and an empty list turns them off; `sourcesByLanguage`, e.g. `{ "en": [] }`, replaces the list for a language. `transcription` is `simple` (`/…/`), `detailed` (`[…]`), or `both`. The words you add are sent to Wikimedia.
 - The accent comes from `learningLang`: `en` means American, use `en-GB` for British. If there is no recording in it, another one is taken, and the CLI and the card name its accent.
