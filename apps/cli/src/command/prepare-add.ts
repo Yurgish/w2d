@@ -1,10 +1,13 @@
 import { createVocabNoteType, openDeck } from "@w2d/anki";
 import type { Result, SecretStore } from "@w2d/core";
-import { ok } from "@w2d/core";
+import { err, ok } from "@w2d/core";
 import { createOpenAiCompatible, listModels } from "@w2d/llm-openai-compatible";
 import { createKeyringStore } from "@w2d/platform-node";
 import { matchPrompt } from "@w2d/prompts";
 import type { AddWordDeps } from "../add/add-word.types.ts";
+import { currentSystem } from "../anki/current-system.ts";
+import { explainAnkiError } from "../anki/explain-anki-error.ts";
+import { findAnkiProblem } from "../anki/find-anki-problem.ts";
 import type { Config } from "../config/config.schema.ts";
 import { configPath, logPath } from "../config/config-path.ts";
 import { deckName } from "../config/deck-name.ts";
@@ -17,6 +20,7 @@ import { chooseProvider } from "../provider/choose-provider.ts";
 import type { ProviderOverrides } from "../provider/choose-provider.types.ts";
 import { runSetup } from "../setup/run-setup.ts";
 import type { CliError } from "../shared/cli-error.types.ts";
+import { openPage } from "../terminal/open-page.ts";
 import type { Terminal } from "../terminal/terminal.types.ts";
 import type { PreparedAdd } from "./command.types.ts";
 
@@ -52,8 +56,17 @@ export async function prepareAdd(
       matcher: { llm: ai, prompt: matchPrompt },
     },
     terminal,
-    openDeck: () =>
-      openDeck({ ...anki, deck }, createVocabNoteType(cards), { apiKey: env.W2D_ANKI_API_KEY }),
+    async openDeck() {
+      const opened = await openDeck({ ...anki, deck }, createVocabNoteType(cards), {
+        apiKey: env.W2D_ANKI_API_KEY,
+      });
+      return opened.ok
+        ? opened
+        : err({
+            code: "anki",
+            message: explainAnkiError(opened.error, anki.url, currentSystem()).message,
+          });
+    },
   };
 
   const settings: AttemptSettings = {
@@ -86,5 +99,12 @@ async function readConfig(
     return ok(loaded.value);
   }
   terminal.info("First run: a few questions, then the word is added");
-  return runSetup(path, undefined, { terminal, secrets, env: process.env, listModels });
+  return runSetup(path, undefined, {
+    terminal,
+    secrets,
+    env: process.env,
+    listModels,
+    findAnkiProblem,
+    openPage,
+  });
 }

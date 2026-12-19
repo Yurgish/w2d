@@ -34,8 +34,16 @@ function setup({ answers, saved, env = {}, keychainError }: Scene) {
   const stub = stubTerminal(...answers);
   const { store, secrets } = stubSecrets(saved, keychainError);
   const listModels = vi.fn<SetupDeps["listModels"]>(async () => ok([DEFAULT_MODEL, "gemini-pro"]));
-  const deps: SetupDeps = { terminal: stub.terminal, secrets: store, env, listModels };
-  return { ...stub, secrets, listModels, deps };
+  const findAnkiProblem = vi.fn<SetupDeps["findAnkiProblem"]>(async () => undefined);
+  const deps: SetupDeps = {
+    terminal: stub.terminal,
+    secrets: store,
+    env,
+    listModels,
+    findAnkiProblem,
+    openPage: vi.fn(),
+  };
+  return { ...stub, secrets, listModels, findAnkiProblem, deps };
 }
 
 const readSettings = () => readFile(path, "utf8");
@@ -82,6 +90,16 @@ describe("runSetup", () => {
     expect((await runSetup(path, undefined, deps)).ok).toBe(true);
     expect(listModels).toHaveBeenCalledWith(expect.any(String), { apiKey: "env-key" });
     expect(secrets.size).toBe(0);
+  });
+
+  it("saves the settings even when Anki is closed", async () => {
+    const { deps, findAnkiProblem } = setup({
+      answers: ["uk", "en", "gemini", "my-key", DEFAULT_MODEL, "skip"],
+    });
+    findAnkiProblem.mockResolvedValue({ message: "Closed" });
+
+    expect((await runSetup(path, undefined, deps)).ok).toBe(true);
+    expect(JSON.parse(await readSettings())).toMatchObject({ profile });
   });
 
   it("keeps the saved key and the settings it does not ask about", async () => {

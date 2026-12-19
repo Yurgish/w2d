@@ -69,6 +69,8 @@ w2d why bow                         # how the word was added, or why it was not
 
 `w2d setup` checks the API key and saves it in the keychain of the system: Windows Credential Manager, macOS Keychain, or Secret Service on Linux (GNOME Keyring, KWallet). The variable `W2D_GEMINI_API_KEY`, in the environment or in `.env` at the root of this repo, wins over the saved key; use it where there is no keychain.
 
+At the end, setup checks Anki. If it does not answer, setup tells whether Anki is missing, has no AnkiConnect, or is only closed, and can open the page to install it from. The settings are saved in any case.
+
 If there are no settings yet, `w2d add` starts the setup itself. The settings are in `%APPDATA%\w2d\config.json` on Windows, or `~/.config/w2d/config.json` (`$XDG_CONFIG_HOME`) elsewhere; setup changes only what it asks about and keeps the rest of the file. Only `profile` is required:
 
 ```json

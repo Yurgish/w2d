@@ -3,7 +3,6 @@ import type { LookupInput } from "@w2d/core";
 import { err, findReadings, lemmaLanguage, loadReading, ok } from "@w2d/core";
 import type { AddedNote, AddWordDeps, AddWordResult } from "./add-word.types.ts";
 import { chooseReadings } from "./choose-readings.ts";
-import { describeAnkiError } from "./describe-anki-error.ts";
 import { formatSenses } from "./describe-duplicate.ts";
 import { resolveAnalysis } from "./resolve-analysis.ts";
 import { saveNote } from "./save-note.ts";
@@ -15,7 +14,7 @@ export async function addWord(
 ): Promise<AddWordResult> {
   const deck = await openDeck();
   if (!deck.ok) {
-    return err(describeAnkiError(deck.error));
+    return deck;
   }
 
   const resolved = await resolveAnalysis(typed, profile, llm, terminal);
