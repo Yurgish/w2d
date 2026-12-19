@@ -1,3 +1,4 @@
+import { randomUUID } from "node:crypto";
 import { appendFile, rename, writeFile } from "node:fs/promises";
 import type { AttemptLog } from "./log.types.ts";
 import { readLines } from "./read-lines.ts";
@@ -44,7 +45,7 @@ export async function openLog(
 }
 
 async function replaceFile(path: string, lines: readonly string[]): Promise<void> {
-  const temporary = `${path}.${process.pid}.tmp`;
+  const temporary = `${path}.${randomUUID()}.tmp`;
   await writeFile(temporary, `${lines.join("\n")}\n`, { mode: FILE_MODE });
   await rename(temporary, path);
 }

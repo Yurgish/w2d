@@ -6,8 +6,8 @@ const OPENERS: Partial<Record<NodeJS.Platform, string>> = {
 };
 
 /** Only for addresses from the code. If there is no browser, nothing happens. */
-export function openPage(url: string): void {
-  const opener = OPENERS[process.platform] ?? "xdg-open";
+export function openPage(url: string, platform: NodeJS.Platform): void {
+  const opener = OPENERS[platform] ?? "xdg-open";
   const child = spawn(opener, [url], { detached: true, stdio: "ignore" });
   child.on("error", () => undefined);
   child.unref();

@@ -2,7 +2,6 @@ import type { SecretStore } from "@w2d/core";
 import type { ListModels } from "@w2d/llm-openai-compatible";
 import type { Config } from "#config/config.schema.ts";
 import type { Diagnosis } from "#shared/diagnosis.schema.ts";
-import type { openPage } from "#terminal/open-page.ts";
 import type { Terminal } from "#terminal/terminal.types.ts";
 
 export interface SetupDeps {
@@ -12,7 +11,7 @@ export interface SetupDeps {
   readonly listModels: ListModels;
   /** `undefined` if Anki answers. */
   readonly findAnkiProblem: (anki: Config["anki"]) => Promise<Diagnosis | undefined>;
-  readonly openPage: typeof openPage;
+  readonly openPage: (url: string) => void;
 }
 
 export interface ProviderAccess {

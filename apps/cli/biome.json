@@ -1,0 +1,102 @@
+{
+  "root": false,
+  "extends": "//",
+  "overrides": [
+    {
+      "includes": ["src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Import from another folder of the package with # (see imports in package.json)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/**",
+        "!src/composition/**",
+        "!src/dev/**",
+        "!src/index.ts",
+        "!src/**/*.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@w2d/deck-anki-connect": {
+                    "importNames": [
+                      "ankiDataFolders",
+                      "checkAnki",
+                      "createVocabNoteType",
+                      "openDeck"
+                    ],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/llm-openai-compatible": {
+                    "importNames": ["createOpenAiCompatible", "listModels"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
+                  "@w2d/prompts": {
+                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/pronunciation-wikimedia": {
+                    "importNames": ["createWikimediaSource"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Import from another folder of the package with # (see imports in package.json)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/**",
+        "!src/composition/**",
+        "!src/dev/**",
+        "!src/index.ts",
+        "!src/terminal/create-terminal.ts",
+        "!src/command/create-program.ts",
+        "!src/report/print-report.ts",
+        "!src/**/*.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "process": "Take it as a parameter: src/composition/ reads the environment."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

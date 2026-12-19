@@ -1,7 +1,7 @@
 import type { LlmError } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { describe, expect, it, vi } from "vitest";
-import type { ChosenProvider } from "#provider/choose-provider.types.ts";
+import type { ChosenProvider } from "./choose-provider.types.ts";
 import { diagnoseLlmError } from "./diagnose-llm-error.ts";
 
 const gemini: ChosenProvider = {

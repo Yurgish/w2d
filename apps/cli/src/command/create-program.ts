@@ -1,17 +1,17 @@
 import { ProviderId } from "@w2d/llm-openai-compatible";
 import { Command, Option } from "commander";
 import type { AddWordResult } from "#add/add-word.types.ts";
-import { logPath } from "#config/config-path.ts";
+import { createAdd } from "#composition/create-add.ts";
+import type { Environment } from "#composition/environment.types.ts";
 import { findAttempts } from "#log/find-attempts.ts";
 import { printAttempts, printFailure, printResult } from "#report/print-report.ts";
 import { version } from "#shared/version.ts";
 import { createTerminal } from "#terminal/create-terminal.ts";
 import type { AddFlags } from "./command.types.ts";
 import { helpText } from "./help-text.ts";
-import { prepareAdd } from "./prepare-add.ts";
 import { startSetup } from "./start-setup.ts";
 
-export function createProgram(): Command {
+export function createProgram(environment: Environment): Command {
   const program = new Command("w2d")
     .description("Turn words into Anki notes with AI")
     .version(version, "-v, --version", "show the version")
@@ -33,7 +33,7 @@ export function createProgram(): Command {
     )
     .addOption(new Option("-m, --model <name>", "AI model for this word").env("W2D_MODEL"))
     .action(async (words: string[], { context, ...overrides }: AddFlags) => {
-      const prepared = await prepareAdd(overrides, createTerminal());
+      const prepared = await createAdd(overrides, environment, createTerminal());
       const input = { text: words.join(" "), ...(context && { context: context.join(" ") }) };
       if (!prepared.ok) {
         printFailure(prepared.error.message);
@@ -49,7 +49,7 @@ export function createProgram(): Command {
     .description("Choose your languages, the AI, its model, and its API key")
     .action(async () => {
       const terminal = createTerminal();
-      const saved = await startSetup(terminal);
+      const saved = await startSetup(environment, terminal);
       if (saved.ok) {
         terminal.info(`Settings saved in ${saved.value}`);
       } else {
@@ -63,8 +63,8 @@ export function createProgram(): Command {
     .description("Explain how a word was added, or why it was not")
     .argument("[text...]", "word or phrase; without it, the last attempt")
     .action(async (words: string[]) => {
-      const path = logPath(process.env, process.platform);
-      const found = await findAttempts(path, words.length > 0 ? words.join(" ") : undefined);
+      const word = words.length > 0 ? words.join(" ") : undefined;
+      const found = await findAttempts(environment.logPath, word);
       if (found.ok) {
         printAttempts(found.value);
       } else {
