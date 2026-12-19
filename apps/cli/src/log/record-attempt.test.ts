@@ -1,8 +1,9 @@
 import type { AnkiDeck, AnkiError } from "@w2d/anki";
-import type { Analysis, LlmProvider, Pronunciation, Result, WordSource } from "@w2d/core";
+import type { Analysis, LlmProvider, Pronunciation, WordSource } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { matchPrompt } from "@w2d/prompts";
 import { describe, expect, it, vi } from "vitest";
+import type { AddWordDeps } from "../add/add-word.types.ts";
 import { stubTerminal } from "../terminal/stub-terminal.ts";
 import { Attempt } from "./attempt.schema.ts";
 import { recordAttempt } from "./record-attempt.ts";
@@ -63,7 +64,7 @@ function setup(answers: (string | boolean | string[])[] = []) {
     }),
   );
   const addNote = vi.fn<AnkiDeck["addNote"]>(async () => ok(1));
-  const openDeck = vi.fn<() => Promise<Result<AnkiDeck, AnkiError>>>(async () =>
+  const openDeck = vi.fn<AddWordDeps["openDeck"]>(async () =>
     ok({
       name: "English",
       addNote,

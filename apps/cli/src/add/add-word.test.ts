@@ -4,6 +4,7 @@ import { err, ok } from "@w2d/core";
 import { describe, expect, it, vi } from "vitest";
 import { stubTerminal } from "../terminal/stub-terminal.ts";
 import { addWord } from "./add-word.ts";
+import type { AddWordDeps } from "./add-word.types.ts";
 
 const ordeal: Analysis = {
   status: "ok",
@@ -63,7 +64,7 @@ function setup(
   });
   const addNote = vi.fn<AnkiDeck["addNote"]>(async () => saves.shift() ?? ok(1));
   const replaceNote = vi.fn<AnkiDeck["replaceNote"]>(async () => ok(null));
-  const openDeck = vi.fn<() => Promise<Result<AnkiDeck, AnkiError>>>(async () =>
+  const openDeck = vi.fn<AddWordDeps["openDeck"]>(async () =>
     ok({ name: "English", addNote, replaceNote, findSameWord: async () => ok([old]) }),
   );
   const findWord = vi.fn<WordSource["findWord"]>(async () => ok(null));
@@ -121,7 +122,7 @@ describe("addWord", () => {
 
   it("does not ask the AI when Anki is closed", async () => {
     const { deps, openDeck, generateStructured } = setup([ordeal]);
-    openDeck.mockResolvedValue(err({ code: "unavailable", message: "No answer" }));
+    openDeck.mockResolvedValue(err({ code: "anki", message: "No answer" }));
     expect(await addWord({ text: "ordeal" }, deps)).toMatchObject({ error: { code: "anki" } });
     expect(generateStructured).not.toHaveBeenCalled();
   });

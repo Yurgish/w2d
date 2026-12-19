@@ -11,6 +11,7 @@ import { askLanguage } from "./ask-language.ts";
 import { askModel } from "./ask-model.ts";
 import { providerLabels } from "./provider-labels.ts";
 import type { ProviderAccess, SetupDeps } from "./setup.types.ts";
+import { waitForAnki } from "./wait-for-anki.ts";
 
 /** `current` gives the suggested answers; the file keeps everything the questions do not touch. */
 export async function runSetup(
@@ -71,7 +72,7 @@ export async function runSetup(
     }
   }
 
-  return updateConfigFile(path, (file) => {
+  const config = await updateConfigFile(path, (file) => {
     const { model: _previous, ...llm } = section(file.llm);
     return {
       ...file,
@@ -84,6 +85,10 @@ export async function runSetup(
       llm: { ...llm, provider, ...(model.value !== options.model && { model: model.value }) },
     };
   });
+  if (config.ok) {
+    await waitForAnki(config.value.anki, deps);
+  }
+  return config;
 }
 
 async function findLocalModels(
