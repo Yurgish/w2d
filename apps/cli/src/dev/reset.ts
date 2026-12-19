@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { loadRepoEnv } from "#composition/load-repo-env.ts";
-import { printFailure } from "#report/print-report.ts";
+import { describeFailure } from "#present/describe-failure.ts";
+import { showOutput } from "#terminal/show-output.ts";
 import { resetSandbox } from "./reset-sandbox.ts";
 import { SANDBOX_ENV } from "./sandbox.ts";
 import { SandboxPart } from "./sandbox-part.schema.ts";
@@ -14,6 +15,5 @@ if (named.success) {
   process.stdout.write(`${lines.join("\n")}\n`);
   process.exitCode = ok ? 0 : 1;
 } else {
-  printFailure(`Use: pnpm dev:reset [${SandboxPart.options.join("] [")}]`);
-  process.exitCode = 1;
+  showOutput(describeFailure(`Use: pnpm dev:reset [${SandboxPart.options.join("] [")}]`));
 }

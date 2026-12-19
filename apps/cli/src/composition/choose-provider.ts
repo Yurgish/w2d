@@ -1,10 +1,11 @@
 import type { Result, SecretStore } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { apiKeyVariable, resolvePreset } from "@w2d/llm-openai-compatible";
+import type { ProviderOverrides } from "#commands/add/add-word.types.ts";
 import type { Config } from "#config/config.schema.ts";
 import { findApiKey } from "#secret/find-api-key.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
-import type { ChosenProvider, ProviderOverrides } from "./choose-provider.types.ts";
+import type { ChosenProvider } from "./choose-provider.types.ts";
 
 export async function chooseProvider(
   config: Config["llm"],

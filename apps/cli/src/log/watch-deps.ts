@@ -1,7 +1,7 @@
 import type { Deck, LlmProvider, WordSource } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { z } from "zod";
-import type { AddWordDeps } from "#add/add-word.types.ts";
+import type { AddWordDeps } from "#commands/add/add-word.types.ts";
 import type { Terminal } from "#terminal/terminal.types.ts";
 import type { AttemptEvents } from "./log.types.ts";
 

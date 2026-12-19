@@ -89,15 +89,17 @@ function setup(
       { text: "bow" },
       {
         profile: { nativeLang: "uk", learningLangs: ["en"] },
-        diagnoseLlmError: async ({ message }: LlmError) => ({
-          code: "llm_unavailable" as const,
-          provider: "gemini" as const,
-          detail: message,
-        }),
-        diagnoseDeckError: ({ message }: DeckError) => ({
-          code: "anki_connect_missing" as const,
-          detail: message,
-        }),
+        diagnose: {
+          llmError: async ({ message }: LlmError) => ({
+            code: "llm_unavailable" as const,
+            provider: "gemini" as const,
+            detail: message,
+          }),
+          deckError: ({ message }: DeckError) => ({
+            code: "anki_connect_missing" as const,
+            detail: message,
+          }),
+        },
         prompt: analyzePrompt,
         llm,
         pronunciation: {

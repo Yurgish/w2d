@@ -11,10 +11,10 @@ import type {
 import { err, ok } from "@w2d/core";
 import { analyzePrompt, matchPrompt } from "@w2d/prompts";
 import { describe, expect, it, vi } from "vitest";
+import { Attempt } from "#log/attempt.schema.ts";
+import { stubAttempt } from "#log/stub-attempt.ts";
 import { stubTerminal } from "#terminal/stub-terminal.ts";
-import { Attempt } from "./attempt.schema.ts";
 import { recordAttempt } from "./record-attempt.ts";
-import { stubAttempt } from "./stub-attempt.ts";
 
 const bow: Analysis = {
   status: "ok",
@@ -92,15 +92,17 @@ function setup(answers: (string | boolean | string[])[] = []) {
       { text: "bow", context: "a bow and arrow" },
       {
         profile: { nativeLang: "uk", learningLangs: ["en"] },
-        diagnoseLlmError: async ({ message }: LlmError) => ({
-          code: "llm_unavailable" as const,
-          provider: "gemini" as const,
-          detail: message,
-        }),
-        diagnoseDeckError: ({ message }: DeckError) => ({
-          code: "anki_connect_missing" as const,
-          detail: message,
-        }),
+        diagnose: {
+          llmError: async ({ message }: LlmError) => ({
+            code: "llm_unavailable" as const,
+            provider: "gemini" as const,
+            detail: message,
+          }),
+          deckError: ({ message }: DeckError) => ({
+            code: "anki_connect_missing" as const,
+            detail: message,
+          }),
+        },
         prompt: analyzePrompt,
         llm: { generateStructured },
         pronunciation: {

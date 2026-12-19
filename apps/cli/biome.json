@@ -73,14 +73,65 @@
       }
     },
     {
+      "includes": ["src/commands/**", "!src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@w2d/deck-anki-connect": {
+                    "importNames": [
+                      "ankiDataFolders",
+                      "checkAnki",
+                      "createVocabNoteType",
+                      "openDeck"
+                    ],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/llm-openai-compatible": {
+                    "importNames": ["createOpenAiCompatible", "listModels"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
+                  "@w2d/prompts": {
+                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/pronunciation-wikimedia": {
+                    "importNames": ["createWikimediaSource"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Import from another folder of the package with # (see imports in package.json)."
+                  },
+                  {
+                    "group": ["#composition/**"],
+                    "message": "A command gets what it needs as a parameter: index.ts puts it together."
+                  },
+                  {
+                    "group": ["#commands/*/**"],
+                    "message": "A command does not import another command. Its own files are imported with ./."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
       "includes": [
         "src/**",
         "!src/composition/**",
         "!src/dev/**",
         "!src/index.ts",
         "!src/terminal/create-terminal.ts",
-        "!src/command/create-program.ts",
-        "!src/report/print-report.ts",
+        "!src/terminal/show-output.ts",
         "!src/**/*.test.ts"
       ],
       "linter": {

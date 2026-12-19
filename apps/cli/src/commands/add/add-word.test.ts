@@ -89,15 +89,17 @@ function setup(
   const { terminal, warnings } = stubTerminal(...answers);
   const deps = {
     profile: { nativeLang: "uk", learningLangs: ["en-GB"] },
-    diagnoseLlmError: async ({ message }: LlmError) => ({
-      code: "llm_unavailable" as const,
-      provider: "gemini" as const,
-      detail: message,
-    }),
-    diagnoseDeckError: ({ message }: DeckError) => ({
-      code: "anki_connect_missing" as const,
-      detail: message,
-    }),
+    diagnose: {
+      llmError: async ({ message }: LlmError) => ({
+        code: "llm_unavailable" as const,
+        provider: "gemini" as const,
+        detail: message,
+      }),
+      deckError: ({ message }: DeckError) => ({
+        code: "anki_connect_missing" as const,
+        detail: message,
+      }),
+    },
     prompt: analyzePrompt,
     llm: { generateStructured },
     pronunciation: { sources: [source], style: "simple" as const },

@@ -33,12 +33,13 @@ function formatLookup({ source, entry, error }: Lookup): string[] {
   if (!entry) {
     return [`${source}: no such word`];
   }
-  return [
-    ...entry.pronunciations.map(
-      (pronunciation) => `${source}: ${formatPronunciation(pronunciation)}`,
-    ),
-    ...(entry.isComplete ? [] : [`${source}: a part of the source did not answer`]),
-  ];
+  const lines = entry.pronunciations.map(
+    (pronunciation) => `${source}: ${formatPronunciation(pronunciation)}`,
+  );
+  if (!entry.isComplete) {
+    lines.push(`${source}: a part of the source did not answer`);
+  }
+  return lines;
 }
 
 function formatPronunciation(pronunciation: Pronunciation): string {

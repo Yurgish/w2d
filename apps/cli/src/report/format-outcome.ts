@@ -1,45 +1,50 @@
-import { formatSenses } from "#add/describe-duplicate.ts";
 import type { Attempt } from "#log/attempt.schema.ts";
 import { describeError } from "#present/describe-error.ts";
+import { formatTranslations } from "#present/format-senses.ts";
 import { formatNote } from "./format-note.ts";
 import { formatSection } from "./format-section.ts";
 
+type Note = Extract<Attempt["result"], { status: "finished" }>["notes"][number];
+
 /** What the word became, in a few words. */
-export function formatOutcome({ result }: Attempt): string {
-  const notes = result.status === "finished" ? result.notes : [];
-  const saved = notes.flatMap((note) => (note.status === "failed" ? [] : [note]));
+export function formatOutcome(attempt: Attempt): string {
+  const notes = notesOf(attempt);
+  const saved = notes.filter((note) => note.status !== "failed");
   const [first] = saved;
   if (!first) {
     return "not added";
   }
-  return notes.length === 1
-    ? `${first.status === "replaced" ? "replaced in" : "added to"} ${first.deck}`
-    : `${saved.length} of ${notes.length} notes in ${first.deck}`;
+  if (notes.length > 1) {
+    return `${saved.length} of ${notes.length} notes in ${first.deck}`;
+  }
+  return first.status === "replaced" ? `replaced in ${first.deck}` : `added to ${first.deck}`;
 }
 
-/** Empty if there are several notes: then each one tells about itself. */
-export function formatReason({ result }: Attempt): string[] {
-  const failure =
-    result.status === "finished" && result.notes.length === 1 ? result.notes[0] : result;
-  return failure?.status === "failed"
-    ? formatSection("Reason:", [describeError(failure.error)])
-    : [];
+/** Why nothing was added. Several notes tell about themselves in `formatNotes`. */
+export function formatReason(attempt: Attempt): string[] {
+  const notes = notesOf(attempt);
+  const [result] = notes.length === 1 ? notes : [attempt.result];
+  return result?.status === "failed" ? formatSection("Reason:", [describeError(result.error)]) : [];
 }
 
 export function formatNotes(attempt: Attempt): string[] {
-  const { result } = attempt;
-  const notes = result.status === "finished" ? result.notes : [];
-  return notes.flatMap((note) => {
-    const isOnly = notes.length === 1;
-    if (note.status === "failed") {
-      return isOnly
-        ? []
-        : [`  Not added: ${formatSenses(note.translations)}: ${describeError(note.error)}`];
-    }
-    const title = note.status === "replaced" ? "Replaced" : "Added";
-    return [
-      ...(isOnly ? [] : [`  ${title}: ${formatSenses(note.translations)}`]),
-      ...formatNote(attempt, note),
-    ];
-  });
+  const notes = notesOf(attempt);
+  if (notes.length > 1) {
+    return notes.flatMap((note) => formatOneOfSeveral(attempt, note));
+  }
+  const [only] = notes;
+  return only && only.status !== "failed" ? formatNote(attempt, only) : [];
+}
+
+function formatOneOfSeveral(attempt: Attempt, note: Note): string[] {
+  const about = formatTranslations(note.translations);
+  if (note.status === "failed") {
+    return [`  Not added: ${about}: ${describeError(note.error)}`];
+  }
+  const title = note.status === "replaced" ? "Replaced" : "Added";
+  return [`  ${title}: ${about}`, ...formatNote(attempt, note)];
+}
+
+function notesOf({ result }: Attempt): readonly Note[] {
+  return result.status === "finished" ? result.notes : [];
 }

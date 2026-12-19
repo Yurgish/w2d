@@ -4,18 +4,16 @@ import { createVocabNoteType, openDeck } from "@w2d/deck-anki-connect";
 import { createOpenAiCompatible, listModels } from "@w2d/llm-openai-compatible";
 import { createKeyringStore } from "@w2d/platform-node";
 import { analyzePrompt, matchPrompt } from "@w2d/prompts";
-import type { AddWordDeps } from "#add/add-word.types.ts";
-import type { PreparedAdd } from "#command/command.types.ts";
+import type { AddWordDeps, PreparedAdd, ProviderOverrides } from "#commands/add/add-word.types.ts";
+import { recordAttempt } from "#commands/add/record-attempt.ts";
 import type { Config } from "#config/config.schema.ts";
 import { deckName } from "#config/deck-name.ts";
 import { loadConfig } from "#config/load-config.ts";
 import type { AttemptSettings } from "#log/attempt.schema.ts";
 import { openLog } from "#log/open-log.ts";
-import { recordAttempt } from "#log/record-attempt.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import type { Terminal } from "#terminal/terminal.types.ts";
 import { chooseProvider } from "./choose-provider.ts";
-import type { ProviderOverrides } from "./choose-provider.types.ts";
 import { createSetup } from "./create-setup.ts";
 import { createSources } from "./create-sources.ts";
 import { diagnoseDeckError } from "./diagnose-deck-error.ts";
@@ -49,10 +47,13 @@ export async function createAdd(
     profile: learner,
     llm: ai,
     prompt: analyzePrompt,
-    diagnoseLlmError: (error) =>
-      terminal.withProgress("Checking what went wrong", () =>
-        diagnoseLlmError(error, provider.value, listModels),
-      ),
+    diagnose: {
+      llmError: (error) =>
+        terminal.withProgress("Checking what went wrong", () =>
+          diagnoseLlmError(error, provider.value, listModels),
+        ),
+      deckError: (error) => diagnoseDeckError(error, anki.url, environment),
+    },
     pronunciation: {
       sources,
       style: pronunciation.transcription,
@@ -65,7 +66,6 @@ export async function createAdd(
         { noteType: createVocabNoteType(cards), profile: learner, note },
         { apiKey: env.W2D_ANKI_API_KEY },
       ),
-    diagnoseDeckError: (error) => diagnoseDeckError(error, anki.url, environment),
   };
 
   const settings: AttemptSettings = {
@@ -79,7 +79,7 @@ export async function createAdd(
 
   return ok({
     add: (input) => recordAttempt(input, deps, settings, log),
-    config: config.value,
+    isLogged: config.value.log.limit > 0,
   });
 }
 

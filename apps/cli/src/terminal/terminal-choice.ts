@@ -8,9 +8,10 @@ import type {
   UserChoice,
 } from "@w2d/core";
 import { err, ok } from "@w2d/core";
+import { describeDuplicate } from "#present/describe-duplicate.ts";
+import { formatSenses, formatTranslations } from "#present/format-senses.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
-import type { Choice, Terminal } from "#terminal/terminal.types.ts";
-import { describeDuplicate, formatSenses } from "./describe-duplicate.ts";
+import type { Choice, Terminal } from "./terminal.types.ts";
 
 const ADD = "add";
 const SKIP = "skip";
@@ -63,12 +64,14 @@ function toDecision(value: string, existing: readonly ExistingNote[]): Duplicate
 }
 
 function listChoices(existing: readonly ExistingNote[]): Choice[] {
+  const replace = "Replace the old note, keep its review history";
+  const replacements = existing.map(({ id, senses }) => ({
+    value: String(id),
+    label: existing.length > 1 ? `${replace}: ${formatTranslations(senses)}` : replace,
+  }));
   return [
     { value: ADD, label: "Add as a separate note" },
-    ...existing.map(({ id, senses }) => ({
-      value: String(id),
-      label: `Replace the old note, keep its review history${existing.length > 1 ? `: ${formatSenses(senses)}` : ""}`,
-    })),
+    ...replacements,
     { value: SKIP, label: "Do nothing" },
   ];
 }
@@ -78,7 +81,7 @@ function describeReading({ senses, transcription }: Reading<Sense>): string {
   return [
     transcription.ok ? transcription.value.value : "",
     [...partsOfSpeech].join(", ").replaceAll("_", " "),
-    formatSenses(senses.map(({ translations }) => translations)),
+    formatSenses(senses),
   ]
     .filter(Boolean)
     .join("  ");

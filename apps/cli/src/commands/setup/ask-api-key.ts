@@ -66,10 +66,10 @@ export async function askApiKey(
     }
   }
 
+  const where = keyUrl ? ` (get one at ${keyUrl})` : "";
   for (;;) {
-    const typed = await terminal.secret(
-      `Paste your ${name} API key${keyUrl ? ` (get one at ${keyUrl})` : ""}`,
-      (value) => (value.trim() === "" ? "The key is empty" : undefined),
+    const typed = await terminal.secret(`Paste your ${name} API key${where}`, (value) =>
+      value.trim() === "" ? "The key is empty" : undefined,
     );
     if (!typed.ok) {
       return typed;

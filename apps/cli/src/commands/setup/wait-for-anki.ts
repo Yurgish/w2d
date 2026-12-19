@@ -20,11 +20,14 @@ export async function waitForAnki(
     terminal.warn(describeError(problem));
 
     const page = ankiHelpPage(problem);
-    const choice = await terminal.select("What to do with Anki?", [
-      ...(page ? [{ value: PAGE, label: `Open ${page}` }] : []),
+    const choices = [
       { value: AGAIN, label: "Check again" },
       { value: "skip", label: "Skip, I will do it later" },
-    ]);
+    ];
+    if (page) {
+      choices.unshift({ value: PAGE, label: `Open ${page}` });
+    }
+    const choice = await terminal.select("What to do with Anki?", choices);
     if (!choice.ok || (choice.value !== AGAIN && choice.value !== PAGE)) {
       return;
     }

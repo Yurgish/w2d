@@ -1,13 +1,25 @@
 #!/usr/bin/env node
-import { createProgram } from "#command/create-program.ts";
+import { createProgram } from "#commands/create-program.ts";
+import { createAdd } from "#composition/create-add.ts";
+import { createSetup } from "#composition/create-setup.ts";
 import { loadRepoEnv } from "#composition/load-repo-env.ts";
 import { readEnvironment } from "#composition/read-environment.ts";
-import { printFailure } from "#report/print-report.ts";
+import { describeFailure } from "#present/describe-failure.ts";
+import { createTerminal } from "#terminal/create-terminal.ts";
+import { showOutput } from "#terminal/show-output.ts";
 
 try {
   loadRepoEnv();
-  await createProgram(readEnvironment()).parseAsync();
+  const environment = readEnvironment();
+  const terminal = createTerminal();
+  const program = createProgram({
+    configPath: environment.configPath,
+    logPath: environment.logPath,
+    prepareAdd: (overrides) => createAdd(overrides, environment, terminal),
+    setup: createSetup(environment, terminal),
+    show: showOutput,
+  });
+  await program.parseAsync();
 } catch (error) {
-  printFailure(error instanceof Error ? error.message : String(error));
-  process.exitCode = 1;
+  showOutput(describeFailure(error instanceof Error ? error.message : String(error)));
 }

@@ -4,19 +4,26 @@ import { MISSING, SUBSTITUTED } from "./pronunciation-reasons.ts";
 
 /** What is missing or differs from the settings; empty if everything is as the user wants. */
 export function formatPronunciation({ transcription, audio }: WordPronunciation): string[] {
-  return [...describe("Transcription", transcription), ...describe("Audio", audio)].map((line) =>
-    styleText("dim", line),
-  );
+  const lines: string[] = [];
+  const transcriptionProblem = findProblem(transcription);
+  if (transcriptionProblem) {
+    lines.push(styleText("dim", `Transcription: ${transcriptionProblem}`));
+  }
+  const audioProblem = findProblem(audio);
+  if (audioProblem) {
+    lines.push(styleText("dim", `Audio: ${audioProblem}`));
+  }
+  return lines;
 }
 
-function describe(name: string, part: Result<Chosen<unknown>, MissingReason>): string[] {
+function findProblem(part: Result<Chosen<unknown>, MissingReason>): string | undefined {
   if (!part.ok) {
-    return [`${name}: ${MISSING[part.error]}`];
+    return MISSING[part.error];
   }
   const { accent, substitutions } = part.value;
   if (substitutions.length === 0) {
-    return [];
+    return undefined;
   }
   const changes = substitutions.map((change) => SUBSTITUTED[change]).join(", ");
-  return [`${name}: ${changes}${accent === null ? "" : ` (${accent})`}`];
+  return accent === null ? changes : `${changes} (${accent})`;
 }
