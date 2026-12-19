@@ -60,10 +60,12 @@ npm install --global ./apps/cli     # once; `pnpm link --global` fails on Window
 
 w2d setup                           # languages, AI, model, and API key; run it again to change them
 w2d add ordeal                      # one word
-w2d add bank --context "We sat on the river bank"
+w2d add bank --context We sat on the river bank
 w2d add give up --provider ollama --model gemma3
 w2d why bow                         # how the word was added, or why it was not
 ```
+
+`--context` takes everything up to the next flag, so put it after the word. Quotes are needed only if the sentence has characters that are special in your shell: `'`, `"`, `&`, `|`, `>`, `$`, `;`.
 
 `w2d --help` shows examples and the environment variables. `--provider` and `--model` belong to `add`. Without linking: `node apps/cli/src/index.ts`. Run `pnpm build` again after a change in `packages/`.
 

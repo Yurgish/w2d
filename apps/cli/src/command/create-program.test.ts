@@ -33,6 +33,19 @@ it("passes the flags of the command", async () => {
   expect(add).toHaveBeenCalledWith({ text: "give up", context: "I give up" });
 });
 
+it("takes a context without quotes up to the next flag", async () => {
+  const args = ["add", "give", "up", "-c", "I", "never", "give", "up", "-p", "ollama"];
+  await createProgram().parseAsync(args, { from: "user" });
+  expect(vi.mocked(prepareAdd).mock.calls[0]?.[0]).toEqual({ provider: "ollama" });
+  expect(add).toHaveBeenCalledWith({ text: "give up", context: "I never give up" });
+});
+
+it("takes the word after a context that ends with --", async () => {
+  const args = ["add", "-c", "I never give up", "--", "give", "up"];
+  await createProgram().parseAsync(args, { from: "user" });
+  expect(add).toHaveBeenCalledWith({ text: "give up", context: "I never give up" });
+});
+
 it("explains an attempt without reading the settings", async () => {
   vi.mocked(findAttempts).mockResolvedValue(ok([]));
   await createProgram().parseAsync(["why", "give", "up"], { from: "user" });

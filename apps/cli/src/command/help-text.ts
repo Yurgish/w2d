@@ -3,7 +3,7 @@ Examples:
   w2d setup
   w2d add ordeal
   w2d add give up
-  w2d add bank --context "We sat on the river bank"
+  w2d add bank --context We sat on the river bank
   w2d add ordeal --provider ollama --model gemma3
   w2d why ordeal
 

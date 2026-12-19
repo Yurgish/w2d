@@ -22,7 +22,10 @@ export function createProgram(): Command {
     .command("add")
     .description("Analyze one word or phrase and add it to Anki")
     .argument("<text...>", "word, phrase, or sentence")
-    .option("-c, --context <sentence>", "sentence the word was taken from")
+    .option(
+      "-c, --context <sentence...>",
+      "sentence the word was taken from; put it after the word",
+    )
     .addOption(
       new Option("-p, --provider <name>", "AI provider for this word")
         .choices(ProviderId.options)
@@ -31,7 +34,7 @@ export function createProgram(): Command {
     .addOption(new Option("-m, --model <name>", "AI model for this word").env("W2D_MODEL"))
     .action(async (words: string[], { context, ...overrides }: AddFlags) => {
       const prepared = await prepareAdd(overrides, createTerminal());
-      const input = { text: words.join(" "), ...(context !== undefined && { context }) };
+      const input = { text: words.join(" "), ...(context && { context: context.join(" ") }) };
       if (!prepared.ok) {
         finish(prepared, false);
         return;
