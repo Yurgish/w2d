@@ -1,6 +1,6 @@
 import { basename } from "node:path";
 import { ANALYZE_PROMPT_VERSION, MATCH_PROMPT_VERSION } from "@w2d/prompts";
-import { createWikimediaSource } from "@w2d/source-wikimedia";
+import { createWikimediaSource } from "@w2d/pronunciation-wikimedia";
 import { EvalSet } from "#cases/eval-set.schema.ts";
 import { loadEvalSet } from "#cases/load-eval-set.ts";
 import { HeteronymSet } from "#heteronyms/heteronym-set.schema.ts";

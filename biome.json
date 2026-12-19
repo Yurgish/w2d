@@ -58,7 +58,7 @@
   },
   "overrides": [
     {
-      "includes": ["packages/core/**", "packages/anki/**"],
+      "includes": ["packages/core/**", "packages/adapters/deck/**"],
       "linter": {
         "rules": {
           "correctness": {
@@ -69,7 +69,7 @@
       }
     },
     {
-      "includes": ["packages/*/src/**", "apps/*/src/**"],
+      "includes": ["packages/core/src/**", "packages/adapters/*/*/src/**", "apps/*/src/**"],
       "linter": {
         "rules": {
           "style": {

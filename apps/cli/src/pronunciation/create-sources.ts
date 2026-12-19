@@ -1,6 +1,6 @@
 import type { WordSource } from "@w2d/core";
 import { primaryLanguage } from "@w2d/core";
-import { createWikimediaSource } from "@w2d/source-wikimedia";
+import { createWikimediaSource } from "@w2d/pronunciation-wikimedia";
 import type { Config } from "#config/config.schema.ts";
 import type { SourceName } from "./source-name.schema.ts";
 

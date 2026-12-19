@@ -1,6 +1,6 @@
-import { createVocabNoteType, openDeck } from "@w2d/anki";
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
+import { createVocabNoteType, openDeck } from "@w2d/deck-anki-connect";
 import { createOpenAiCompatible } from "@w2d/llm-openai-compatible";
 import { matchPrompt } from "@w2d/prompts";
 import type { AddWordDeps } from "#add/add-word.types.ts";

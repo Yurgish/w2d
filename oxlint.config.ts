@@ -32,7 +32,7 @@ export default defineConfig({
       // A test helper, and a parser of error bodies that have no type.
       files: [
         "apps/cli/src/terminal/stub-terminal.ts",
-        "packages/llm-openai-compatible/src/provider/to-llm-error.ts",
+        "packages/adapters/llm/openai-compatible/src/provider/to-llm-error.ts",
       ],
       rules: {
         "typescript/no-unsafe-argument": "off",

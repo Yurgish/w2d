@@ -1,5 +1,5 @@
 {
-  "name": "@w2d/anki",
+  "name": "@w2d/deck-anki-connect",
   "version": "0.0.0",
   "private": true,
   "type": "module",

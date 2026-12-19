@@ -1,11 +1,11 @@
-import { AnkiConnectOptions } from "@w2d/anki";
+import { AnkiConnectOptions } from "@w2d/deck-anki-connect";
 import { z } from "zod";
 import { TEST_DECK } from "./sandbox.ts";
 
 const Reply = z.object({ error: z.string().nullable() });
 
 /**
- * Deletes the deck with all its cards. It is here and not in `@w2d/anki`,
+ * Deletes the deck with all its cards. It is here and not in `@w2d/deck-anki-connect`,
  * and takes no deck name, so that the program itself can never delete cards.
  */
 export async function deleteTestDeck(

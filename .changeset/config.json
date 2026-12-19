@@ -8,10 +8,10 @@
   "ignore": [
     "@w2d/evals",
     "@w2d/core",
-    "@w2d/anki",
+    "@w2d/deck-anki-connect",
     "@w2d/llm-openai-compatible",
     "@w2d/prompts",
-    "@w2d/source-wikimedia"
+    "@w2d/pronunciation-wikimedia"
   ],
   "updateInternalDependencies": "patch"
 }
