@@ -1,5 +1,12 @@
-import type { AnkiDeck, AnkiError } from "@w2d/anki";
-import type { Analysis, LlmProvider, Pronunciation, Result, WordSource } from "@w2d/core";
+import type {
+  Analysis,
+  Deck,
+  DeckError,
+  LlmProvider,
+  Pronunciation,
+  Result,
+  WordSource,
+} from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { matchPrompt } from "@w2d/prompts";
 import { describe, expect, it, vi } from "vitest";
@@ -45,8 +52,15 @@ const weapon: Pronunciation = {
   transcriptions: [{ ipa: "/boʊ/", accent }],
   recordings: [{ id: "bow.ogg", accent }],
 };
-const old = { id: 7, fields: { Word: "bow" }, tags: ["exam"], senses: [["уклін"]] };
-const duplicate: AnkiError = { code: "duplicate", message: "duplicate" };
+const old = {
+  id: 7,
+  word: "bow",
+  transcriptions: [],
+  fields: { Word: "bow" },
+  tags: ["exam"],
+  senses: [["уклін"]],
+};
+const duplicate: DeckError = { code: "duplicate", message: "duplicate" };
 
 function setup(answers: (string | boolean | string[])[] = []) {
   const generateStructured = vi.fn<LlmProvider["generateStructured"]>(async () => ok(bow));
@@ -62,13 +76,13 @@ function setup(answers: (string | boolean | string[])[] = []) {
       pageUrl: null,
     }),
   );
-  const addNote = vi.fn<AnkiDeck["addNote"]>(async () => ok(1));
-  const openDeck = vi.fn<() => Promise<Result<AnkiDeck, AnkiError>>>(async () =>
+  const add = vi.fn<Deck["add"]>(async () => ok({ id: 1, word: "bow" }));
+  const openDeck = vi.fn<() => Promise<Result<Deck, DeckError>>>(async () =>
     ok({
       name: "English",
-      addNote,
-      replaceNote: async () => ok(null),
-      findSameWord: async () => ok([old]),
+      add,
+      replace: async () => ok({ id: 7, word: "bow" }),
+      findSame: async () => ok([old]),
     }),
   );
   const lines: string[] = [];
@@ -77,7 +91,6 @@ function setup(answers: (string | boolean | string[])[] = []) {
       { text: "bow", context: "a bow and arrow" },
       {
         profile: { nativeLang: "uk", learningLangs: ["en"] },
-        noteOptions: {},
         llm: { generateStructured },
         pronunciation: {
           sources: [{ name: "wikimedia", findWord, loadRecording }],
@@ -94,7 +107,7 @@ function setup(answers: (string | boolean | string[])[] = []) {
     expect(lines).toHaveLength(1);
     return Attempt.parse(JSON.parse(lines[0] ?? ""));
   };
-  return { record, logged, lines, generateStructured, findWord, loadRecording, addNote, openDeck };
+  return { record, logged, lines, generateStructured, findWord, loadRecording, add, openDeck };
 }
 
 describe("recordAttempt", () => {
@@ -187,8 +200,8 @@ describe("recordAttempt", () => {
       [["skip"], "Do nothing", "failed"],
       [[], "no_terminal", "failed"],
     ] as const) {
-      const { record, logged, addNote } = setup([...answers]);
-      addNote.mockResolvedValueOnce(err(duplicate));
+      const { record, logged, add } = setup([...answers]);
+      add.mockResolvedValueOnce(err(duplicate));
       await record();
       expect(logged()).toMatchObject({
         duplicates: [[["уклін"]]],
@@ -199,8 +212,8 @@ describe("recordAttempt", () => {
   });
 
   it("keeps the old content of a replaced note", async () => {
-    const { record, logged, addNote } = setup(["7"]);
-    addNote.mockResolvedValueOnce(err(duplicate));
+    const { record, logged, add } = setup(["7"]);
+    add.mockResolvedValueOnce(err(duplicate));
     await record();
     expect(logged()).toMatchObject({
       replaced: [{ id: 7, fields: { Word: "bow" }, tags: ["exam"] }],

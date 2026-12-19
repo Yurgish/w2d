@@ -1,7 +1,7 @@
-import type { Result } from "@w2d/core";
+import type { DeckError, Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { z } from "zod";
-import type { AnkiConnection, AnkiError } from "./call-anki.types.ts";
+import type { AnkiConnection } from "./call-anki.types.ts";
 
 /** The legacy API: unlike v1, it works with every version of the add-on. */
 const API_VERSION = 6;
@@ -13,7 +13,7 @@ export async function callAnki<T>(
   action: string,
   params: Readonly<Record<string, unknown>>,
   resultSchema: z.ZodType<T>,
-): Promise<Result<T, AnkiError>> {
+): Promise<Result<T, DeckError>> {
   let body: unknown;
   try {
     const response = await fetch(url, {
@@ -37,7 +37,7 @@ export async function callAnki<T>(
     return err({ code: "unavailable", message: `The server at ${url} is not AnkiConnect` });
   }
   if (reply.data.error !== null) {
-    return err(toAnkiError(reply.data.error, apiKey));
+    return err(toDeckError(reply.data.error, apiKey));
   }
 
   const result = resultSchema.safeParse(reply.data.result);
@@ -47,7 +47,7 @@ export async function callAnki<T>(
 }
 
 /** AnkiConnect gives only a text, so the code has to be guessed from it. */
-function toAnkiError(text: string, apiKey: string | undefined): AnkiError {
+function toDeckError(text: string, apiKey: string | undefined): DeckError {
   const message = apiKey ? text.replaceAll(apiKey, "***") : text;
   if (/api key/iu.test(text)) {
     return { code: "unauthorized", message };

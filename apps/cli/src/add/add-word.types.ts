@@ -1,6 +1,7 @@
-import type { AnkiDeck, AnkiError, NoteOptions } from "@w2d/anki";
 import type {
   Analysis,
+  Deck,
+  DeckError,
   FindReadingsDeps,
   LlmProvider,
   LookupInput,
@@ -13,11 +14,10 @@ import type { Terminal } from "#terminal/terminal.types.ts";
 
 export interface AddWordDeps {
   readonly profile: Profile;
-  readonly noteOptions: NoteOptions;
   readonly llm: LlmProvider;
   readonly pronunciation: FindReadingsDeps;
   readonly terminal: Terminal;
-  readonly openDeck: () => Promise<Result<AnkiDeck, AnkiError>>;
+  readonly openDeck: () => Promise<Result<Deck, DeckError>>;
 }
 
 export interface AddedWord {

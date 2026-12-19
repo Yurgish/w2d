@@ -1,12 +1,10 @@
-import type { Result } from "@w2d/core";
-import { ok } from "@w2d/core";
+import type { DeckError, ExistingNote, Result } from "@w2d/core";
+import { ok, splitTranslations } from "@w2d/core";
 import { z } from "zod";
 import { callAnki } from "#connection/call-anki.ts";
-import type { AnkiConnection, AnkiError } from "#connection/call-anki.types.ts";
+import type { AnkiConnection } from "#connection/call-anki.types.ts";
 import { htmlToLines } from "#format/html-to-lines.ts";
-import { splitTranslations } from "#format/split-translations.ts";
 import type { NoteDraft } from "#note/build-note.types.ts";
-import type { ExistingNote } from "./open-deck.types.ts";
 
 const Field = z.object({ value: z.string() });
 const Notes = z.array(
@@ -21,8 +19,8 @@ export async function findSameWord(
   connection: AnkiConnection,
   deck: string,
   noteType: string,
-  { fields }: NoteDraft,
-): Promise<Result<readonly ExistingNote[], AnkiError>> {
+  { word, fields }: NoteDraft,
+): Promise<Result<readonly ExistingNote[], DeckError>> {
   const query = [
     `deck:"${escapeSearch(deck)}"`,
     // The search includes nested decks, but the duplicate check does not.
@@ -50,6 +48,8 @@ export async function findSameWord(
       .filter((note) => note.fields.Word.value === fields.Word)
       .map((note) => ({
         id: note.noteId,
+        word,
+        transcriptions: note.fields.Reading?.value.match(IPA) ?? [],
         fields: Object.fromEntries(
           Object.entries(note.fields).map(([name, { value }]) => [name, value]),
         ),
@@ -58,6 +58,8 @@ export async function findSameWord(
       })),
   );
 }
+
+const IPA = /\/[^/]+\/|\[[^\]]+\]/gu;
 
 /** `*` and `_` are wildcards in the Anki search. */
 function escapeSearch(text: string): string {

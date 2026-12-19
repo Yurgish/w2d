@@ -1,10 +1,10 @@
-import type { Result } from "@w2d/core";
+import type { DeckError, ExistingNote, Result } from "@w2d/core";
+import { ok } from "@w2d/core";
 import { z } from "zod";
 import { callAnki } from "#connection/call-anki.ts";
-import type { AnkiConnection, AnkiError } from "#connection/call-anki.types.ts";
+import type { AnkiConnection } from "#connection/call-anki.types.ts";
 import type { NoteDraft } from "#note/build-note.types.ts";
 import { isOwnTag } from "#note/build-tags.ts";
-import type { ExistingNote } from "./open-deck.types.ts";
 import { storeFile } from "./store-media.ts";
 
 /**
@@ -15,7 +15,7 @@ export async function replaceNote(
   connection: AnkiConnection,
   existing: ExistingNote,
   { fields, tags, media }: NoteDraft,
-): Promise<Result<unknown, AnkiError>> {
+): Promise<Result<undefined, DeckError>> {
   if (media) {
     const stored = await storeFile(connection, media);
     if (!stored.ok) {
@@ -29,5 +29,6 @@ export async function replaceNote(
     fields: replaced,
     tags: [...new Set([...existing.tags.filter((tag) => !isOwnTag(tag)), ...tags])],
   };
-  return callAnki(connection, "updateNote", { note }, z.unknown());
+  const updated = await callAnki(connection, "updateNote", { note }, z.unknown());
+  return updated.ok ? ok(undefined) : updated;
 }

@@ -1,49 +1,53 @@
-import type { AnkiDeck, ExistingNote, NoteDraft } from "@w2d/anki";
-import { hasOtherPronunciation, isNewMeaning } from "@w2d/anki";
-import type { Analysis, Reading, Result, Sense } from "@w2d/core";
-import { err, ok } from "@w2d/core";
+import type { Deck, DeckEntry, ExistingNote, Reading, Result, Sense } from "@w2d/core";
+import { err, hasOtherPronunciation, isNewMeaning, ok } from "@w2d/core";
 import type { CliError } from "#shared/cli-error.types.ts";
 import type { Choice, Terminal } from "#terminal/terminal.types.ts";
-import { describeAnkiError } from "./describe-anki-error.ts";
+import { describeDeckError } from "./describe-deck-error.ts";
 import { describeDuplicate, formatSenses } from "./describe-duplicate.ts";
 
 const ADD = "add";
 const SKIP = "skip";
+
+export interface SavedWord {
+  /** As written on the note, e.g. with an article. */
+  readonly word: string;
+  /** The content went into a note that was already in the deck. */
+  readonly replaced: boolean;
+}
 
 /**
  * If the word is already in the deck, the user decides what to do with the old note.
  * The same spelling with another sound is another word, so there is nothing to ask.
  */
 export async function saveNote(
-  deck: AnkiDeck,
-  note: NoteDraft,
-  analysis: Analysis,
+  deck: Deck,
+  entry: DeckEntry,
   reading: Reading<Sense> | undefined,
   terminal: Terminal,
-): Promise<Result<"added" | "replaced", CliError>> {
-  const added = await deck.addNote(note);
+): Promise<Result<SavedWord, CliError>> {
+  const added = await deck.add(entry);
   if (added.ok) {
-    return ok("added");
+    return ok({ word: added.value.word, replaced: false });
   }
   if (added.error.code !== "duplicate") {
-    return err(describeAnkiError(added.error));
+    return err(describeDeckError(added.error));
   }
 
-  const found = await deck.findSameWord(note);
+  const found = await deck.findSame(entry);
   if (!found.ok) {
-    return err(describeAnkiError(found.error));
+    return err(describeDeckError(found.error));
   }
   const existing = found.value.filter((old) => !reading || !hasOtherPronunciation(old, reading));
   if (existing.length === 0 && found.value.length > 0) {
-    const separate = await deck.addNote(note, { allowDuplicate: true });
-    return separate.ok ? ok("added") : err(describeAnkiError(separate.error));
+    return addSeparately(deck, entry);
   }
 
-  terminal.warn(describeDuplicate(note.word, analysis, existing));
+  const word = found.value[0]?.word ?? entry.analysis.lemma;
+  terminal.warn(describeDuplicate(word, entry.analysis, existing));
   const choice = await terminal.select(
     "What to do with the new one?",
     listChoices(existing),
-    isNewMeaning(analysis, existing) ? ADD : SKIP,
+    isNewMeaning(entry.analysis, existing) ? ADD : SKIP,
   );
   if (!choice.ok) {
     return choice;
@@ -53,10 +57,20 @@ export async function saveNote(
   }
 
   const old = existing.find(({ id }) => String(id) === choice.value);
-  const saved = await (old
-    ? deck.replaceNote(old, note)
-    : deck.addNote(note, { allowDuplicate: true }));
-  return saved.ok ? ok(old ? "replaced" : "added") : err(describeAnkiError(saved.error));
+  if (!old) {
+    return addSeparately(deck, entry);
+  }
+  const replaced = await deck.replace(old, entry);
+  return replaced.ok
+    ? ok({ word: replaced.value.word, replaced: true })
+    : err(describeDeckError(replaced.error));
+}
+
+async function addSeparately(deck: Deck, entry: DeckEntry): Promise<Result<SavedWord, CliError>> {
+  const added = await deck.add(entry, { allowDuplicate: true });
+  return added.ok
+    ? ok({ word: added.value.word, replaced: false })
+    : err(describeDeckError(added.error));
 }
 
 function listChoices(existing: readonly ExistingNote[]): Choice[] {

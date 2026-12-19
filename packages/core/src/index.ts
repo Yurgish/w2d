@@ -2,6 +2,10 @@ export { Analysis, EntryType } from "#domain/analysis/analysis.schema.ts";
 export { PartOfSpeech, Register, Sense } from "#domain/analysis/sense.schema.ts";
 export { splitByTarget } from "#domain/analysis/split-by-target.ts";
 export type { TextSegment } from "#domain/analysis/split-by-target.types.ts";
+export type { DeckEntry, ExistingNote, SavedNote } from "#domain/deck/deck-entry.types.ts";
+export { hasOtherPronunciation } from "#domain/deck/has-other-pronunciation.ts";
+export { isNewMeaning } from "#domain/deck/is-new-meaning.ts";
+export { splitTranslations } from "#domain/deck/split-translations.ts";
 export { LookupInput } from "#domain/input/lookup-input.schema.ts";
 export { normalizeInput } from "#domain/input/normalize-input.ts";
 export type { InputError } from "#domain/input/normalize-input.types.ts";
@@ -24,6 +28,7 @@ export type {
 } from "#domain/pronunciation/word-pronunciation.types.ts";
 export { primaryLanguage } from "#domain/shared/primary-language.ts";
 export { err, ok, type Result } from "#domain/shared/result.ts";
+export type { AddNoteOptions, Deck, DeckError } from "#ports/deck.port.ts";
 export type { LlmError, LlmProvider, StructuredRequest } from "#ports/llm-provider.port.ts";
 export type {
   AnalyzePrompt,

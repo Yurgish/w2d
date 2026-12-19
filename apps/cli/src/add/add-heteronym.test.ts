@@ -1,5 +1,13 @@
-import type { AnkiDeck, AnkiError } from "@w2d/anki";
-import type { Analysis, LlmProvider, Pronunciation, Result, WordSource } from "@w2d/core";
+import type {
+  Analysis,
+  Deck,
+  DeckError,
+  LlmProvider,
+  Pronunciation,
+  Result,
+  SavedNote,
+  WordSource,
+} from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { matchPrompt } from "@w2d/prompts";
 import { describe, expect, it, vi } from "vitest";
@@ -46,11 +54,12 @@ const say = (ipa: string, id: string): Pronunciation => ({
   transcriptions: [{ ipa, accent: null }],
   recordings: [{ id, accent: null }],
 });
-const duplicate = err<AnkiError>({ code: "duplicate", message: "duplicate" });
+const duplicate = err<DeckError>({ code: "duplicate", message: "duplicate" });
+const saved = (id: number) => ok({ id, word: "bow" });
 
 function setup(
   answers: (string | string[])[],
-  saves: Result<number, AnkiError>[] = [],
+  saves: Result<SavedNote, DeckError>[] = [],
   oldReading = "",
 ) {
   const replies: unknown[] = [bow, { matches }];
@@ -64,15 +73,21 @@ function setup(
       ok({ pronunciations: [say("/boʊ/", "1.ogg"), say("/baʊ/", "2.ogg")], isComplete: true }),
     loadRecording,
   };
-  const addNote = vi.fn<AnkiDeck["addNote"]>(async () => saves.shift() ?? ok(1));
-  const old = { id: 7, fields: { Reading: oldReading }, tags: [], senses: [["старе"]] };
+  const addNote = vi.fn<Deck["add"]>(async () => saves.shift() ?? saved(1));
+  const old = {
+    id: 7,
+    word: "bow",
+    transcriptions: oldReading ? [oldReading] : [],
+    fields: { Reading: oldReading },
+    tags: [],
+    senses: [["старе"]],
+  };
   const { terminal, questions } = stubTerminal(...answers);
   const add = () =>
     addWord(
       { text: "bow" },
       {
         profile: { nativeLang: "uk", learningLangs: ["en"] },
-        noteOptions: {},
         llm,
         pronunciation: {
           sources: [source],
@@ -83,14 +98,17 @@ function setup(
         openDeck: async () =>
           ok({
             name: "English",
-            addNote,
-            replaceNote: async () => ok(null),
-            findSameWord: async () => ok([old]),
+            add: addNote,
+            replace: async () => saved(7),
+            findSame: async () => ok([old]),
           }),
       },
     );
   const written = () =>
-    addNote.mock.calls.map(([{ fields }]) => [fields.Reading, fields.Translation]);
+    addNote.mock.calls.map(([{ analysis, pronunciation }]) => [
+      pronunciation?.transcription.ok ? pronunciation.transcription.value.value : "",
+      analysis.senses.map(({ translations }) => translations.join(", ")).join("; "),
+    ]);
   return { add, addNote, written, loadRecording, terminal, questions };
 }
 
@@ -125,15 +143,15 @@ describe("addWord with a heteronym", () => {
   });
 
   it("goes on when one card fails, and says which one", async () => {
-    const closed = err<AnkiError>({ code: "unavailable", message: "closed" });
-    const { add } = setup([["0", "1"]], [closed, ok(2)]);
+    const closed = err<DeckError>({ code: "unavailable", message: "closed" });
+    const { add } = setup([["0", "1"]], [closed, saved(2)]);
     expect(await add()).toMatchObject({
       value: [{ error: { message: expect.stringMatching(/^лук; бант: /u) } }, { ok: true }],
     });
   });
 
   it("does not ask about a note with another pronunciation", async () => {
-    const { add, addNote, questions } = setup([["1"]], [duplicate, ok(2)], "/boʊ/");
+    const { add, addNote, questions } = setup([["1"]], [duplicate, saved(2)], "/boʊ/");
     expect(await add()).toMatchObject({ value: [{ ok: true }] });
     expect(addNote.mock.calls[1]?.[1]).toEqual({ allowDuplicate: true });
     expect(questions).toHaveLength(1);

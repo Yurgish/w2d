@@ -40,9 +40,9 @@ export async function prepareAdd(
   const deck = deckName(config.value, env);
   const sources = createSources(pronunciation, profile.learningLang);
   const ai = createOpenAiCompatible(options, { apiKey });
+  const learner = { nativeLang: profile.nativeLang, learningLangs: [profile.learningLang] };
   const deps: AddWordDeps = {
-    profile: { nativeLang: profile.nativeLang, learningLangs: [profile.learningLang] },
-    noteOptions: note,
+    profile: learner,
     llm: ai,
     pronunciation: {
       sources,
@@ -51,7 +51,11 @@ export async function prepareAdd(
     },
     terminal,
     openDeck: () =>
-      openDeck({ ...anki, deck }, createVocabNoteType(cards), { apiKey: env.W2D_ANKI_API_KEY }),
+      openDeck(
+        { ...anki, deck },
+        { noteType: createVocabNoteType(cards), profile: learner, note },
+        { apiKey: env.W2D_ANKI_API_KEY },
+      ),
   };
 
   const settings: AttemptSettings = {

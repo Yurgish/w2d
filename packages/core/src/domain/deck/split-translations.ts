@@ -1,4 +1,4 @@
-/** Reads one sense of the `Translation` field, where translations are joined by commas. */
+/** Translations of one sense can come joined by commas or semicolons. */
 export function splitTranslations(line: string): string[] {
   return line
     .split(/[,;]/u)

@@ -1,8 +1,8 @@
-import type { Result } from "@w2d/core";
+import type { DeckError, Result } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { z } from "zod";
 import { callAnki } from "#connection/call-anki.ts";
-import type { AnkiConnection, AnkiError } from "#connection/call-anki.types.ts";
+import type { AnkiConnection } from "#connection/call-anki.types.ts";
 import type { NoteMedia } from "#note/note-media.types.ts";
 
 /**
@@ -13,7 +13,7 @@ export async function storeMedia(
   connection: AnkiConnection,
   note: object,
   media: NoteMedia,
-): Promise<Result<unknown, AnkiError>> {
+): Promise<Result<unknown, DeckError>> {
   const canAdd = await callAnki(connection, "canAddNotes", { notes: [note] }, z.array(z.boolean()));
   if (!canAdd.ok || !canAdd.value[0]) {
     return canAdd.ok ? ok(undefined) : canAdd;
@@ -24,7 +24,7 @@ export async function storeMedia(
 export function storeFile(
   connection: AnkiConnection,
   { fileName, data }: NoteMedia,
-): Promise<Result<unknown, AnkiError>> {
+): Promise<Result<unknown, DeckError>> {
   return callAnki(
     connection,
     "storeMediaFile",

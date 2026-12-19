@@ -1,6 +1,6 @@
-import type { Analysis } from "@w2d/core";
-import { splitTranslations } from "#format/split-translations.ts";
-import type { ExistingNote } from "./open-deck.types.ts";
+import type { Analysis } from "#domain/analysis/analysis.schema.ts";
+import type { ExistingNote } from "./deck-entry.types.ts";
+import { splitTranslations } from "./split-translations.ts";
 
 /** False also when the notes have no translations to compare with: then nothing proves it is new. */
 export function isNewMeaning(
