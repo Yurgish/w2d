@@ -116,6 +116,8 @@ type(scope): subject
 | `ci`       | GitHub Actions, git hooks       | `ci: cache pnpm store`                         |
 | `chore`    | Dependencies, configs, the rest | `chore: update biome`                          |
 
+A PR is merged with a squash, so its title becomes the commit in `main` and follows the same rules. CI checks it.
+
 One commit is one logical change. If the subject needs an "and", consider splitting it.
 
 Git hooks, installed by `pnpm install`, check the message and format staged files with Biome. CI runs the same checks plus type-check, tests, and build.
