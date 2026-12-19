@@ -144,6 +144,7 @@ In every package `src/index.ts` only exports (in an app it is the entry point), 
 | `<name>.ts`        | Data or an object, e.g. presets or a prompt                     |
 | `<file>.test.ts`   | Test, next to the code it covers                                |
 
+- When a folder has more than 6-7 files (tests not counted), check whether it holds several topics, and if so, split it into subfolders. If all files serve one thing, it stays as it is.
 - Names are in kebab-case. Topic folders have no `index.ts`, and there is no shared `types.ts` for a whole package.
 - An exported type does not live in the same file as a function. A type derived from a value (`z.infer`, `keyof typeof`) stays next to that value. A type used only inside one file stays there.
 - Tiny related functions may share a file, e.g. `shared/result.ts`.
