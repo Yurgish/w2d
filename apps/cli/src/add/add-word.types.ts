@@ -2,6 +2,7 @@ import type { AnkiDeck, NoteOptions } from "@w2d/anki";
 import type {
   Analysis,
   FindReadingsDeps,
+  LlmError,
   LlmProvider,
   LookupInput,
   Profile,
@@ -15,6 +16,8 @@ export interface AddWordDeps {
   readonly profile: Profile;
   readonly noteOptions: NoteOptions;
   readonly llm: LlmProvider;
+  /** What went wrong and what to do, ready to show. */
+  readonly explainLlmError: (error: LlmError) => Promise<string>;
   readonly pronunciation: FindReadingsDeps;
   readonly terminal: Terminal;
   readonly openDeck: () => Promise<Result<AnkiDeck, CliError>>;

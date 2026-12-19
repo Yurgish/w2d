@@ -1,5 +1,5 @@
 import type { AnkiDeck, AnkiError } from "@w2d/anki";
-import type { Analysis, LlmProvider, Pronunciation, Result, WordSource } from "@w2d/core";
+import type { Analysis, LlmError, LlmProvider, Pronunciation, Result, WordSource } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { matchPrompt } from "@w2d/prompts";
 import { describe, expect, it, vi } from "vitest";
@@ -73,6 +73,7 @@ function setup(
       {
         profile: { nativeLang: "uk", learningLangs: ["en"] },
         noteOptions: {},
+        explainLlmError: async ({ message }: LlmError) => message,
         llm,
         pronunciation: {
           sources: [source],

@@ -26,10 +26,8 @@ beforeEach(() => {
   vi.mocked(prepareAdd).mockReset().mockResolvedValue(ok({ add, config }));
 });
 
-it.each([
-  ["before", ["-p", "ollama", "-m", "gemma3", "add", "give", "up", "-c", "I give up"]],
-  ["after", ["add", "give", "up", "-c", "I give up", "-p", "ollama", "-m", "gemma3"]],
-])("reads the shared flags %s the command", async (_name, args) => {
+it("passes the flags of the command", async () => {
+  const args = ["add", "give", "up", "-c", "I give up", "-p", "ollama", "-m", "gemma3"];
   await createProgram().parseAsync(args, { from: "user" });
   expect(vi.mocked(prepareAdd).mock.calls[0]?.[0]).toEqual({ provider: "ollama", model: "gemma3" });
   expect(add).toHaveBeenCalledWith({ text: "give up", context: "I give up" });
@@ -60,4 +58,14 @@ it("fails when the setup is not finished", async () => {
   expect(printFailure).toHaveBeenCalledWith("Cancelled");
   expect(process.exitCode).toBe(1);
   process.exitCode = undefined;
+});
+
+it("describes every environment variable and the commands in the help", () => {
+  const help = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+  createProgram().outputHelp();
+  const text = help.mock.calls.join("");
+  help.mockRestore();
+  for (const part of ["W2D_GEMINI_API_KEY", "W2D_MODEL", "--version", "setup", "Examples"]) {
+    expect(text).toContain(part);
+  }
 });

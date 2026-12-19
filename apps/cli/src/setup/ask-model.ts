@@ -1,5 +1,6 @@
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
+import { hasModel, isSameModel } from "../provider/has-model.ts";
 import type { CliError } from "../shared/cli-error.types.ts";
 import type { Terminal } from "../terminal/terminal.types.ts";
 import type { ModelQuestion } from "./setup.types.ts";
@@ -16,7 +17,7 @@ export async function askModel(
     value: model,
     label: model === defaultModel ? `${model} (recommended)` : model,
   }));
-  const initial = offered.find((model) => sameModel(model, suggested));
+  const initial = offered.find((model) => isSameModel(model, suggested));
 
   const choice = await terminal.select(
     "Which model?",
@@ -30,15 +31,10 @@ export async function askModel(
     if (name.trim() === "") {
       return "The name is empty";
     }
-    if (models !== undefined && !models.some((model) => sameModel(model, name.trim()))) {
+    if (models !== undefined && !hasModel(models, name.trim())) {
       return `${providerName} has no model "${name.trim()}"`;
     }
     return undefined;
   });
   return typed.ok ? ok(typed.value.trim()) : typed;
-}
-
-/** Ollama lists `gemma3:latest` for `gemma3`. */
-function sameModel(listed: string, name: string): boolean {
-  return listed === name || listed === `${name}:latest`;
 }
