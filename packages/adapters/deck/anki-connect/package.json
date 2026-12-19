@@ -6,6 +6,7 @@
   "imports": {
     "#*.ts": {
       "types": "./src/*.ts",
+      "@w2d/source": "./src/*.ts",
       "default": "./dist/*.js"
     },
     "#*.json": "./src/*.json"
@@ -13,6 +14,7 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
+      "@w2d/source": "./src/index.ts",
       "default": "./dist/index.js"
     }
   },

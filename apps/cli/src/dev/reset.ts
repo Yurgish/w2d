@@ -15,5 +15,5 @@ if (named.success) {
   process.stdout.write(`${lines.join("\n")}\n`);
   process.exitCode = ok ? 0 : 1;
 } else {
-  showOutput(describeFailure(`Use: pnpm dev:reset [${SandboxPart.options.join("] [")}]`));
+  showOutput(describeFailure(`Use: pnpm dev:cli:reset [${SandboxPart.options.join("] [")}]`));
 }

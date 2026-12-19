@@ -11,6 +11,8 @@
     "w2d": "./src/index.ts"
   },
   "scripts": {
+    "dev": "node --conditions=@w2d/source src/dev/start.ts",
+    "dev:reset": "node --conditions=@w2d/source src/dev/reset.ts",
     "typecheck": "tsc -p tsconfig.json",
     "test": "vitest run"
   },

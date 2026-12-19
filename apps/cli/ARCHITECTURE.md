@@ -11,7 +11,7 @@ The packages around it: [ARCHITECTURE.md](../../ARCHITECTURE.md). In `src/` fold
 | `present/`         | Typed data to text, no I/O: `add-result/` for `w2d add`, `attempt/` for `w2d why`, `errors/`, the rest is shared | `shared/`, `*.schema.ts` and `*.types.ts` from `adapters/` |
 | `shared/`          | Types and small functions for all of them                                                                        | no other folder                                            |
 | `testing/`         | Stubs for tests                                                                                                  | types from any folder                                      |
-| `dev/`             | Scripts behind `pnpm dev` and `pnpm dev:reset`                                                                   | everything                                                 |
+| `dev/`             | Scripts behind `pnpm dev:cli` and `pnpm dev:cli:reset`                                                           | everything                                                 |
 
 ## Rules
 

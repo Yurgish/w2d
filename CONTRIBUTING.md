@@ -19,29 +19,42 @@ pnpm lint:fix     # the same, but Biome applies safe fixes and formatting
 pnpm evals        # check a real AI model on test words; needs W2D_GEMINI_API_KEY in .env
 pnpm evals pronunciation   # check what we take from Wikimedia; no AI and no key
 pnpm evals heteronyms      # check that the AI gives each meaning its own pronunciation
-pnpm dev          # the CLI with its own settings in .sandbox/ and the Anki deck "w2d-test"
-pnpm dev:reset    # delete that deck with its cards, settings, and log
+pnpm dev:cli          # the CLI with its own settings in .sandbox/ and the Anki deck "w2d-test"
+pnpm dev:cli:reset    # delete that deck with its cards, settings, and log
 ```
 
 In evals, `--only <text>` runs some of the words. `known` marks a problem that we know about; `FIXED` means that it is gone, so remove `knownProblem` from the case.
 
+### Scripts
+
+- A package describes how to do its own work: `build`, `test`, `typecheck`, `dev` in its `package.json`. The same work has the same name in every package.
+- The root only passes the work on and never runs a file from inside a package:
+  - `turbo run <task>` for work of many packages that can be cached;
+  - `pnpm --filter <package> <script>` for one program that takes arguments or asks questions. Turbo is not for it: it adds its own output and hides environment variables that are not in `turbo.json`.
+- Only the root calls `turbo`: from a package it could call itself in a circle.
+- Work on the whole repo, like Biome and Oxlint, belongs to the root.
+- The root script of an app has its name: `dev:cli`, later `dev:desktop`. In the package it is just `dev`.
+- In development programs run with `--conditions=@w2d/source`: then Node takes our packages from `src/`, not from `dist/`, and nothing has to be built. For this the `package.json` of a package has `@w2d/source` in `imports` and `exports`. The name is our own, because libraries already use plain `source`.
+
+One package: `pnpm --filter @w2d/cli test`.
+
 ## Development mode
 
-`pnpm dev` is the same program as `w2d`, but it keeps its data apart, so you can try things without touching your own settings and cards:
+`pnpm dev:cli` is the same program as `w2d`, but it keeps its data apart, so you can try things without touching your own settings and cards:
 
-|                               | `w2d`                                   | `pnpm dev`                   |
+|                               | `w2d`                                   | `pnpm dev:cli`               |
 | ----------------------------- | --------------------------------------- | ---------------------------- |
 | Settings, log                 | `%APPDATA%\w2d\` or `~/.config/w2d/`    | `.sandbox/w2d/` in this repo |
 | Anki deck                     | `words2deck::en-uk`, or the one you set | always `w2d-test`            |
-| After a change in `packages/` | needs `pnpm build`                      | builds by itself             |
+| After a change in `packages/` | needs `pnpm build`                      | works at once                |
 
 The AI key, the Anki collection, the note type, and the media folder are the same for both.
 
 ```bash
-pnpm dev add bow             # any arguments of w2d; the first run starts setup
-pnpm dev why bow             # reads the log of the sandbox; `w2d why` reads your own
-pnpm dev:reset               # delete config, log, and deck, without asking
-pnpm dev:reset log deck      # only the named parts
+pnpm dev:cli add bow             # any arguments of w2d; the first run starts setup
+pnpm dev:cli why bow             # reads the log of the sandbox; `w2d why` reads your own
+pnpm dev:cli:reset               # delete config, log, and deck, without asking
+pnpm dev:cli:reset log deck      # only the named parts
 ```
 
 `deck` deletes `w2d-test` with all its cards, so Anki must be open. No other deck can be deleted this way.
