@@ -11,6 +11,7 @@ export { normalizeInput } from "#domain/input/normalize-input.ts";
 export type { InputError } from "#domain/input/normalize-input.types.ts";
 export { lemmaLanguage } from "#domain/profile/lemma-language.ts";
 export { Profile } from "#domain/profile/profile.schema.ts";
+export type { Reading, SenseToPronounce } from "#domain/pronunciation/reading.types.ts";
 export { TranscriptionStyle } from "#domain/pronunciation/transcription-style.schema.ts";
 export type {
   Accent,
@@ -37,7 +38,18 @@ export type {
   MatchRequest,
   Prompt,
 } from "#ports/prompts.port.ts";
+export type { DuplicateDecision, Refusal, UserChoice } from "#ports/user-choice.port.ts";
 export type { WordQuery, WordSource, WordSourceError } from "#ports/word-source.port.ts";
+export { addWord } from "#use-cases/add-word/add-word.ts";
+export type {
+  AddedNote,
+  AddedWord,
+  AddWordDeps,
+  AddWordError,
+  FailedNote,
+  NoteError,
+  Step,
+} from "#use-cases/add-word/add-word.types.ts";
 export { analyzeInput } from "#use-cases/analyze-input/analyze-input.ts";
 export type {
   AnalyzeDeps,
@@ -45,14 +57,10 @@ export type {
   AnalyzeError,
 } from "#use-cases/analyze-input/analyze-input.types.ts";
 export { findReadings } from "#use-cases/find-readings/find-readings.ts";
-export { loadReading } from "#use-cases/find-readings/load-reading.ts";
-export type {
-  MatchDeps,
-  SenseToPronounce,
-} from "#use-cases/find-readings/match-senses.types.ts";
-export { PronunciationMatch } from "#use-cases/find-readings/pronunciation-match.schema.ts";
 export type {
   FindReadingsDeps,
-  Reading,
   WordToPronounce,
-} from "#use-cases/find-readings/reading.types.ts";
+} from "#use-cases/find-readings/find-readings.types.ts";
+export { loadReading } from "#use-cases/find-readings/load-reading.ts";
+export type { MatchDeps } from "#use-cases/find-readings/match-senses.types.ts";
+export { PronunciationMatch } from "#use-cases/find-readings/pronunciation-match.schema.ts";

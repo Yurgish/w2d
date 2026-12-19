@@ -5,11 +5,11 @@ import type {
   SourceAnswer,
 } from "#domain/pronunciation/choose-pronunciation.types.ts";
 import { groupBySound } from "#domain/pronunciation/group-by-sound.ts";
+import type { Reading, SenseToPronounce } from "#domain/pronunciation/reading.types.ts";
 import type { Pronunciation } from "#domain/pronunciation/word-entry.types.ts";
 import { err } from "#domain/shared/result.ts";
+import type { FindReadingsDeps, WordToPronounce } from "./find-readings.types.ts";
 import { matchSenses } from "./match-senses.ts";
-import type { SenseToPronounce } from "./match-senses.types.ts";
-import type { FindReadingsDeps, Reading, WordToPronounce } from "./reading.types.ts";
 
 const AMBIGUOUS: PronunciationChoice = {
   transcription: err("ambiguous"),

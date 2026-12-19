@@ -1,54 +1,96 @@
-import type { LookupInput } from "@w2d/core";
-import { err, findReadings, lemmaLanguage, loadReading, ok } from "@w2d/core";
+import type { AddWordError, AnalyzeError, LookupInput, NoteError, Refusal } from "@w2d/core";
+import { addWord as addToDeck, err, ok } from "@w2d/core";
+import { analyzePrompt } from "@w2d/prompts";
+import { languageName } from "#language/language-name.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
 import type { AddedNote, AddWordDeps, AddWordResult } from "./add-word.types.ts";
-import { chooseReadings } from "./choose-readings.ts";
 import { describeDeckError } from "./describe-deck-error.ts";
 import { formatSenses } from "./describe-duplicate.ts";
-import { resolveAnalysis } from "./resolve-analysis.ts";
-import { saveNote } from "./save-note.ts";
+import { terminalChoice } from "./terminal-choice.ts";
 
 /** Adds one note for each pronunciation that the user wants. */
 export async function addWord(
   typed: LookupInput,
-  { profile, llm, pronunciation: deps, terminal, openDeck }: AddWordDeps,
+  { terminal, ...deps }: AddWordDeps,
 ): Promise<AddWordResult> {
-  const deck = await openDeck();
-  if (!deck.ok) {
-    return err(describeDeckError(deck.error));
+  const result = await addToDeck(typed, {
+    ...deps,
+    prompt: analyzePrompt,
+    user: terminalChoice(terminal),
+    progress: (step, task) =>
+      terminal.withProgress(
+        step.kind === "analyzing" ? `Analyzing "${step.text}"` : `Looking up "${step.lemma}"`,
+        task,
+      ),
+  });
+  if (!result.ok) {
+    return err(describeError(result.error, deps.profile.learningLangs));
   }
 
-  const resolved = await resolveAnalysis(typed, profile, llm, terminal);
-  if (!resolved.ok) {
-    return resolved;
-  }
-  const { analysis, input } = resolved.value;
+  const several = result.value.length > 1;
+  return ok(
+    result.value.map((note): AddedNote => {
+      if (note.ok) {
+        return note;
+      }
+      const { analysis, error } = note.error;
+      const { code, message } = describeNoteError(error);
+      const about = formatSenses(analysis.senses.map(({ translations }) => translations));
+      return err({ code, message: several ? `${about}: ${message}` : message });
+    }),
+  );
+}
 
-  const withProgress = <T>(task: () => Promise<T>) =>
-    terminal.withProgress(`Looking up "${analysis.lemma}"`, task);
-  const language = lemmaLanguage(analysis, profile.nativeLang, profile);
-  const readings = await withProgress(() => findReadings(analysis, language, deps));
-  const chosen = await chooseReadings(analysis.lemma, readings ?? [], terminal);
-  if (!chosen.ok) {
-    return chosen;
+function describeNoteError(error: NoteError): CliError {
+  switch (error.code) {
+    case "skipped":
+      return { code: "cancelled", message: "Nothing was changed" };
+    case "cancelled":
+    case "unanswered":
+      return describeRefusal(error);
+    default:
+      return describeDeckError(error);
   }
+}
 
-  const notes: AddedNote[] = [];
-  for (const reading of readings ? chosen.value : [undefined]) {
-    const part = { ...analysis, senses: [...(reading?.senses ?? analysis.senses)] };
-    const pronunciation = reading && (await withProgress(() => loadReading(reading, deps.sources)));
-    const entry = { analysis: part, input, pronunciation };
-    const saved = await saveNote(deck.value, entry, reading, terminal);
-    if (saved.ok) {
-      const { name } = deck.value;
-      const { word, replaced } = saved.value;
-      notes.push(ok({ word, analysis: part, pronunciation, deck: name, replaced }));
-    } else {
-      const { code, message } = saved.error;
-      const about = formatSenses(part.senses.map(({ translations }) => translations));
-      notes.push(
-        err({ code, message: chosen.value.length > 1 ? `${about}: ${message}` : message }),
-      );
-    }
+function describeError(error: AddWordError, learning: readonly string[]): CliError {
+  const name = (code: string) => languageName(code) ?? code;
+  switch (error.code) {
+    case "analyze":
+      return describeAnalyzeError(error.cause);
+    case "deck":
+      return describeDeckError(error.cause);
+    case "not_found":
+      return { code: "not_found", message: `"${error.text}" was not found, check the spelling` };
+    case "wrong_language":
+      return {
+        code: "wrong_language",
+        message: `This looks like ${name(error.detected)}, but you are learning ${learning.map(name).join(", ")}`,
+      };
+    case "unclear":
+      return { code: "unclear", message: `Could not tell what to learn from "${error.text}"` };
+    case "cancelled":
+    case "unanswered":
+      return describeRefusal(error);
   }
-  return ok(notes);
+}
+
+function describeRefusal({ code, message }: Refusal): CliError {
+  return { code: code === "unanswered" ? "no_terminal" : "cancelled", message };
+}
+
+function describeAnalyzeError(error: AnalyzeError): CliError {
+  switch (error.code) {
+    case "empty_input":
+      return { code: "invalid_input", message: "There is no word to analyze" };
+    case "unauthorized":
+      return { code: "ai", message: `The AI provider rejected the API key: ${error.message}` };
+    case "rate_limited":
+      return { code: "ai", message: `The AI limit is reached, try later: ${error.message}` };
+    case "unavailable":
+      return { code: "ai", message: `The AI provider is not available: ${error.message}` };
+    case "invalid_response":
+    case "wrong_answer":
+      return { code: "ai", message: `The AI gave a wrong answer, try again: ${error.message}` };
+  }
 }

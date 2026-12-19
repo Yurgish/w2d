@@ -1,5 +1,5 @@
 import type {
-  Analysis,
+  AddedWord,
   Deck,
   DeckError,
   FindReadingsDeps,
@@ -7,7 +7,6 @@ import type {
   LookupInput,
   Profile,
   Result,
-  WordPronunciation,
 } from "@w2d/core";
 import type { CliError } from "#shared/cli-error.types.ts";
 import type { Terminal } from "#terminal/terminal.types.ts";
@@ -18,18 +17,6 @@ export interface AddWordDeps {
   readonly pronunciation: FindReadingsDeps;
   readonly terminal: Terminal;
   readonly openDeck: () => Promise<Result<Deck, DeckError>>;
-}
-
-export interface AddedWord {
-  /** As written on the card, e.g. with an article. */
-  readonly word: string;
-  /** Only with the meanings that are on this card. */
-  readonly analysis: Analysis;
-  /** `undefined` if nobody looked for it. */
-  readonly pronunciation: WordPronunciation | undefined;
-  readonly deck: string;
-  /** The content went into a note that was already in the deck. */
-  readonly replaced: boolean;
 }
 
 export type AddedNote = Result<AddedWord, CliError>;
