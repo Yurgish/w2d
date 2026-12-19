@@ -1,0 +1,40 @@
+# Architecture of the CLI
+
+The packages around it: [ARCHITECTURE.md](../../ARCHITECTURE.md). In `src/` folders are grouped by role:
+
+| Folder             | What is there                                                                                                    | May import                                                 |
+| ------------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| `index.ts`         | Puts the program together, catches unexpected errors                                                             | everything                                                 |
+| `commands/<name>/` | One command: its flags and its scenario                                                                          | its own files, `adapters/`, `present/`, `shared/`          |
+| `composition/`     | Reads the environment, creates adapters, finds out the cause of an error                                         | everything except `index.ts` and `dev/`                    |
+| `adapters/`        | What only the CLI needs: terminal, log, config file, key lookup                                                  | `present/`, `shared/`                                      |
+| `present/`         | Typed data to text, no I/O: `add-result/` for `w2d add`, `attempt/` for `w2d why`, `errors/`, the rest is shared | `shared/`, `*.schema.ts` and `*.types.ts` from `adapters/` |
+| `shared/`          | Types and small functions for all of them                                                                        | no other folder                                            |
+| `testing/`         | Stubs for tests                                                                                                  | types from any folder                                      |
+| `dev/`             | Scripts behind `pnpm dev` and `pnpm dev:reset`                                                                   | everything                                                 |
+
+## Rules
+
+- **A new command** is a folder in `commands/` and a line in `create-program.ts`. It does not import another command or `composition/`: `index.ts` gives it ready functions.
+- A subfolder of a command does not import from its parent. It declares the types that it needs, like `setup/provider/provider.types.ts`.
+- **Adapters of other packages** are created and called only in `composition/`. Their schemas, ids, constants, and types can be imported anywhere.
+- **`process`** is used only in `composition/`, `index.ts`, `dev/`, `create-terminal.ts`, and `show-output.ts`.
+- **`@clack/prompts`** is used only in `create-terminal.ts` and `show-output.ts`.
+- **Text for the user** lives in `present/`, `commands/setup/`, `adapters/terminal/`, and the descriptions in `*.command.ts`.
+
+`biome.json` checks all of them except the one about text. There an override with `noRestrictedImports` replaces the earlier ones, so each repeats the full list.
+
+## The way of an error
+
+```
+core addWord → diagnose (composition/) → log → text (present/errors/) → show-output.ts
+```
+
+Errors carry data, not text, until they are shown:
+
+- `Diagnosis` (`shared/diagnosis.schema.ts`): why a word was not added. It is made before writing to the log, so `w2d why` shows the cause as it was at that moment.
+- `CliError` (`shared/cli-error.types.ts`): problems of the CLI itself with settings, the key, the log, or the terminal.
+
+## The log
+
+Every attempt to add a word is a line of JSON in `log.jsonl` (`adapters/attempt-log/attempt.schema.ts`). The log watches the dependencies of `addWord` from outside (`watch-deps.ts`), so the core knows nothing about it. Lines of another version are skipped.
