@@ -1,6 +1,9 @@
 import { log } from "@clack/prompts";
-import type { AddedNote, AddWordResult } from "#add/add-word.types.ts";
+import type { AddedWord } from "@w2d/core";
+import type { AddWordResult } from "#add/add-word.types.ts";
+import { formatSenses } from "#add/describe-duplicate.ts";
 import type { Attempt } from "#log/attempt.schema.ts";
+import { describeError } from "#present/describe-error.ts";
 import { formatAttempt } from "./format-attempt.ts";
 import { formatPronunciation } from "./format-pronunciation.ts";
 import { formatSummary } from "./format-summary.ts";
@@ -8,17 +11,26 @@ import { formatWhyHint } from "./format-why-hint.ts";
 
 /** With `logged`, says how to learn more when the pronunciation is not as wanted. */
 export function printResult(result: AddWordResult, logged: boolean): void {
-  for (const note of result.ok ? result.value : [result]) {
-    printNote(note, logged);
+  if (!result.ok) {
+    printFailure(describeError(result.error));
+    return;
+  }
+  for (const note of result.value) {
+    if (note.ok) {
+      printNote(note.value, logged);
+    } else {
+      const { analysis, error } = note.error;
+      const about = formatSenses(analysis.senses.map(({ translations }) => translations));
+      const message = describeError(error);
+      printFailure(result.value.length > 1 ? `${about}: ${message}` : message);
+    }
   }
 }
 
-function printNote(note: AddedNote, logged: boolean): void {
-  if (!note.ok) {
-    printFailure(note.error.message);
-    return;
-  }
-  const { word, analysis, pronunciation, deck, replaced } = note.value;
+function printNote(
+  { word, analysis, pronunciation, deck, replaced }: AddedWord,
+  logged: boolean,
+): void {
   const transcription = pronunciation?.transcription;
   const problems = pronunciation ? formatPronunciation(pronunciation) : [];
   const lines = [

@@ -20,6 +20,8 @@ function print(lemma: string, isMissing: boolean, logged: boolean): string {
 
 it("prints every note, also after a failed one", () => {
   const analysis = { entryType: "word", lemma: "bow", senses: [] } as unknown as Analysis;
+  const weapon = { senses: [{ translations: ["лук"] }] } as unknown as Analysis;
+  const failed = err({ analysis: weapon, error: { code: "rejected" as const, detail: "closed" } });
   const note = {
     word: "bow",
     analysis,
@@ -28,9 +30,12 @@ it("prints every note, also after a failed one", () => {
     replaced: false,
   };
   vi.mocked(log.success).mockClear();
-  printResult(ok([ok(note), err({ code: "anki", message: "closed" }), ok(note)]), true);
+  printResult(ok([ok(note), failed, ok(note)]), true);
   expect(log.success).toHaveBeenCalledTimes(2);
-  expect(log.error).toHaveBeenCalledWith("closed", expect.anything());
+  expect(log.error).toHaveBeenLastCalledWith("лук: closed", expect.anything());
+
+  printResult(ok([failed]), true);
+  expect(log.error).toHaveBeenLastCalledWith("closed", expect.anything());
 });
 
 it("tells about `w2d why` only when it can explain a problem", () => {

@@ -1,31 +1,31 @@
 import type {
   AddedWord,
-  Deck,
+  Analysis,
+  AddWordDeps as CoreDeps,
   DeckError,
-  FindReadingsDeps,
   LlmError,
-  LlmProvider,
   LookupInput,
-  Profile,
   Result,
 } from "@w2d/core";
-import type { CliError } from "#shared/cli-error.types.ts";
+import type { Diagnosis } from "#shared/diagnosis.schema.ts";
 import type { Terminal } from "#terminal/terminal.types.ts";
 
-export interface AddWordDeps {
-  readonly profile: Profile;
-  readonly llm: LlmProvider;
-  readonly pronunciation: FindReadingsDeps;
+export interface AddWordDeps extends Omit<CoreDeps, "user" | "progress"> {
   readonly terminal: Terminal;
-  readonly openDeck: () => Promise<Result<Deck, DeckError>>;
-  /** Both return what went wrong and what to do, ready to show. */
-  readonly explainLlmError: (error: LlmError) => Promise<string>;
-  readonly explainDeckError: (error: DeckError) => string;
+  /** Both find out why it failed, e.g. whether Anki is closed or not installed. */
+  readonly diagnoseLlmError: (error: LlmError) => Promise<Diagnosis>;
+  readonly diagnoseDeckError: (error: DeckError) => Diagnosis;
 }
 
-export type AddedNote = Result<AddedWord, CliError>;
+export interface FailedNote {
+  /** Only with the meanings of this note. */
+  readonly analysis: Analysis;
+  readonly error: Diagnosis;
+}
+
+export type AddedNote = Result<AddedWord, FailedNote>;
 
 /** Fails as a whole only before the first note: a problem with one does not stop the others. */
-export type AddWordResult = Result<readonly AddedNote[], CliError>;
+export type AddWordResult = Result<readonly AddedNote[], Diagnosis>;
 
 export type AddInput = (input: LookupInput) => Promise<AddWordResult>;

@@ -3,11 +3,12 @@ import { ok } from "@w2d/core";
 import { createVocabNoteType, openDeck } from "@w2d/deck-anki-connect";
 import { createOpenAiCompatible, listModels } from "@w2d/llm-openai-compatible";
 import { createKeyringStore } from "@w2d/platform-node";
-import { matchPrompt } from "@w2d/prompts";
+import { analyzePrompt, matchPrompt } from "@w2d/prompts";
 import type { AddWordDeps } from "#add/add-word.types.ts";
 import { currentSystem } from "#anki/current-system.ts";
-import { explainAnkiError } from "#anki/explain-anki-error.ts";
-import { findAnkiProblem } from "#anki/find-anki-problem.ts";
+import { diagnoseDeckError } from "#composition/diagnose-deck-error.ts";
+import { diagnoseLlmError } from "#composition/diagnose-llm-error.ts";
+import { findAnkiProblem } from "#composition/find-anki-problem.ts";
 import type { Config } from "#config/config.schema.ts";
 import { configPath, logPath } from "#config/config-path.ts";
 import { deckName } from "#config/deck-name.ts";
@@ -18,7 +19,6 @@ import { recordAttempt } from "#log/record-attempt.ts";
 import { createSources } from "#pronunciation/create-sources.ts";
 import { chooseProvider } from "#provider/choose-provider.ts";
 import type { ProviderOverrides } from "#provider/choose-provider.types.ts";
-import { explainLlmError } from "#provider/explain-llm-error.ts";
 import { runSetup } from "#setup/run-setup.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { openPage } from "#terminal/open-page.ts";
@@ -51,9 +51,10 @@ export async function prepareAdd(
   const deps: AddWordDeps = {
     profile: learner,
     llm: ai,
-    explainLlmError: (error) =>
+    prompt: analyzePrompt,
+    diagnoseLlmError: (error) =>
       terminal.withProgress("Checking what went wrong", () =>
-        explainLlmError(error, provider.value, listModels),
+        diagnoseLlmError(error, provider.value, listModels),
       ),
     pronunciation: {
       sources,
@@ -67,7 +68,7 @@ export async function prepareAdd(
         { noteType: createVocabNoteType(cards), profile: learner, note },
         { apiKey: env.W2D_ANKI_API_KEY },
       ),
-    explainDeckError: (error) => explainAnkiError(error, anki.url, currentSystem()).message,
+    diagnoseDeckError: (error) => diagnoseDeckError(error, anki.url, currentSystem()),
   };
 
   const settings: AttemptSettings = {

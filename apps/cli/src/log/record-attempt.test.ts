@@ -9,7 +9,7 @@ import type {
   WordSource,
 } from "@w2d/core";
 import { err, ok } from "@w2d/core";
-import { matchPrompt } from "@w2d/prompts";
+import { analyzePrompt, matchPrompt } from "@w2d/prompts";
 import { describe, expect, it, vi } from "vitest";
 import { stubTerminal } from "#terminal/stub-terminal.ts";
 import { Attempt } from "./attempt.schema.ts";
@@ -92,8 +92,16 @@ function setup(answers: (string | boolean | string[])[] = []) {
       { text: "bow", context: "a bow and arrow" },
       {
         profile: { nativeLang: "uk", learningLangs: ["en"] },
-        explainLlmError: async ({ message }: LlmError) => message,
-        explainDeckError: ({ message }: DeckError) => message,
+        diagnoseLlmError: async ({ message }: LlmError) => ({
+          code: "llm_unavailable" as const,
+          provider: "gemini" as const,
+          detail: message,
+        }),
+        diagnoseDeckError: ({ message }: DeckError) => ({
+          code: "anki_connect_missing" as const,
+          detail: message,
+        }),
+        prompt: analyzePrompt,
         llm: { generateStructured },
         pronunciation: {
           sources: [{ name: "wikimedia", findWord, loadRecording }],
@@ -178,7 +186,10 @@ describe("recordAttempt", () => {
     await limited.record();
     expect(limited.logged()).toMatchObject({
       ai: [{ error }],
-      result: { status: "failed", code: "ai" },
+      result: {
+        status: "failed",
+        error: { code: "llm_unavailable", provider: "gemini", detail: "Too many requests" },
+      },
     });
 
     const offline = setup();
@@ -214,6 +225,22 @@ describe("recordAttempt", () => {
     }
   });
 
+  it("writes which note was not added and why", async () => {
+    const { record, logged, add } = setup();
+    add.mockResolvedValue(err({ code: "unavailable", message: "closed" }));
+    await record();
+    expect(logged().result).toEqual({
+      status: "finished",
+      notes: [
+        {
+          status: "failed",
+          translations: [["лук"]],
+          error: { code: "anki_connect_missing", detail: "closed" },
+        },
+      ],
+    });
+  });
+
   it("keeps the old content of a replaced note", async () => {
     const { record, logged, add } = setup(["7"]);
     add.mockResolvedValueOnce(err(duplicate));
@@ -228,6 +255,9 @@ describe("recordAttempt", () => {
     const { record, logged, openDeck } = setup();
     openDeck.mockRejectedValue(new Error("boom"));
     await expect(record()).rejects.toThrow("boom");
-    expect(logged().result).toEqual({ status: "failed", code: "unexpected", message: "boom" });
+    expect(logged().result).toEqual({
+      status: "failed",
+      error: { code: "unexpected", detail: "boom" },
+    });
   });
 });

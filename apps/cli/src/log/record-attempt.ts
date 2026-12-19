@@ -1,4 +1,11 @@
-import type { Chosen, LookupInput, MissingReason, Result, WordPronunciation } from "@w2d/core";
+import type {
+  Analysis,
+  Chosen,
+  LookupInput,
+  MissingReason,
+  Result,
+  WordPronunciation,
+} from "@w2d/core";
 import { addWord } from "#add/add-word.ts";
 import type { AddedNote, AddWordDeps, AddWordResult } from "#add/add-word.types.ts";
 import type { Attempt, AttemptSettings } from "./attempt.schema.ts";
@@ -22,14 +29,14 @@ export async function recordAttempt(
     replaced: [],
   };
   const save = (result: Attempt["result"]) =>
-    log.add({ v: 2, at, text: input.text, context: input.context, settings, ...events, result });
+    log.add({ v: 3, at, text: input.text, context: input.context, settings, ...events, result });
 
   let added: AddWordResult;
   try {
     added = await addWord(input, watchDeps(deps, events));
   } catch (error) {
-    const message = error instanceof Error ? error.message : String(error);
-    await save({ status: "failed", code: "unexpected", message });
+    const detail = error instanceof Error ? error.message : String(error);
+    await save({ status: "failed", error: { code: "unexpected", detail } });
     throw error;
   }
   await save(describeResult(added));
@@ -39,21 +46,26 @@ export async function recordAttempt(
 function describeResult(result: AddWordResult): Attempt["result"] {
   return result.ok
     ? { status: "finished", notes: result.value.map(describeNote) }
-    : { status: "failed", ...result.error };
+    : { status: "failed", error: result.error };
 }
 
 function describeNote(note: AddedNote) {
   if (!note.ok) {
-    return { status: "failed" as const, ...note.error };
+    const { analysis, error } = note.error;
+    return { status: "failed" as const, translations: translationsOf(analysis), error };
   }
   const { word, analysis, deck, replaced, pronunciation } = note.value;
   return {
     status: replaced ? ("replaced" as const) : ("added" as const),
     word,
-    translations: analysis.senses.map(({ translations }) => translations),
+    translations: translationsOf(analysis),
     deck,
     pronunciation: pronunciation ? describePronunciation(pronunciation) : null,
   };
+}
+
+function translationsOf({ senses }: Analysis) {
+  return senses.map(({ translations }) => translations);
 }
 
 function describePronunciation({ transcription, audio }: WordPronunciation) {

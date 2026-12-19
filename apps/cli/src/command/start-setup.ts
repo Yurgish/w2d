@@ -2,7 +2,7 @@ import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { listModels } from "@w2d/llm-openai-compatible";
 import { createKeyringStore } from "@w2d/platform-node";
-import { findAnkiProblem } from "#anki/find-anki-problem.ts";
+import { findAnkiProblem } from "#composition/find-anki-problem.ts";
 import { configPath } from "#config/config-path.ts";
 import { loadConfig } from "#config/load-config.ts";
 import { runSetup } from "#setup/run-setup.ts";

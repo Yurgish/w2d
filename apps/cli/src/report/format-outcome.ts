@@ -1,5 +1,6 @@
 import { formatSenses } from "#add/describe-duplicate.ts";
 import type { Attempt } from "#log/attempt.schema.ts";
+import { describeError } from "#present/describe-error.ts";
 import { formatNote } from "./format-note.ts";
 import { formatSection } from "./format-section.ts";
 
@@ -20,7 +21,9 @@ export function formatOutcome({ result }: Attempt): string {
 export function formatReason({ result }: Attempt): string[] {
   const failure =
     result.status === "finished" && result.notes.length === 1 ? result.notes[0] : result;
-  return failure?.status === "failed" ? formatSection("Reason:", [failure.message]) : [];
+  return failure?.status === "failed"
+    ? formatSection("Reason:", [describeError(failure.error)])
+    : [];
 }
 
 export function formatNotes(attempt: Attempt): string[] {
@@ -29,7 +32,9 @@ export function formatNotes(attempt: Attempt): string[] {
   return notes.flatMap((note) => {
     const isOnly = notes.length === 1;
     if (note.status === "failed") {
-      return isOnly ? [] : [`  Not added: ${note.message}`];
+      return isOnly
+        ? []
+        : [`  Not added: ${formatSenses(note.translations)}: ${describeError(note.error)}`];
     }
     const title = note.status === "replaced" ? "Replaced" : "Added";
     return [

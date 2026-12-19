@@ -6,7 +6,7 @@ import type { SetupDeps } from "./setup.types.ts";
 import { waitForAnki } from "./wait-for-anki.ts";
 
 const { anki } = Config.parse({ profile: { nativeLang: "uk", learningLang: "en" } });
-const page = "https://example.com";
+const closed = { code: "anki_unavailable", url: anki.url, isLocal: true, detail: "" } as const;
 
 function setup(...answers: (string | boolean)[]) {
   const stub = stubTerminal(...answers);
@@ -33,18 +33,21 @@ describe("waitForAnki", () => {
   it("opens the page and checks again until Anki answers", async () => {
     const { deps, findAnkiProblem, openPage, warnings, notes } = setup("page", true, "again");
     findAnkiProblem
-      .mockResolvedValueOnce({ message: "No add-on", page })
-      .mockResolvedValueOnce({ message: "Closed" });
+      .mockResolvedValueOnce({ code: "anki_not_installed", detail: "" })
+      .mockResolvedValueOnce(closed);
     await waitForAnki(anki, deps);
 
-    expect(openPage).toHaveBeenCalledWith(page);
-    expect(warnings).toEqual(["No add-on", "Closed"]);
+    expect(openPage).toHaveBeenCalledWith("https://apps.ankiweb.net");
+    expect(warnings).toEqual([
+      expect.stringContaining("not installed"),
+      expect.stringContaining("open it"),
+    ]);
     expect(notes).toEqual(["Anki is ready"]);
   });
 
   it("stops when the user skips it", async () => {
     const { deps, findAnkiProblem } = setup("skip");
-    findAnkiProblem.mockResolvedValue({ message: "Closed" });
+    findAnkiProblem.mockResolvedValue(closed);
     await waitForAnki(anki, deps);
     expect(findAnkiProblem).toHaveBeenCalledTimes(1);
   });

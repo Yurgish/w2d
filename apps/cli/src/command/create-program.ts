@@ -36,7 +36,8 @@ export function createProgram(): Command {
       const prepared = await prepareAdd(overrides, createTerminal());
       const input = { text: words.join(" "), ...(context && { context: context.join(" ") }) };
       if (!prepared.ok) {
-        finish(prepared, false);
+        printFailure(prepared.error.message);
+        process.exitCode = 1;
         return;
       }
       const { add, config } = prepared.value;

@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { Diagnosis } from "#shared/diagnosis.schema.ts";
 
 const list = <T extends z.ZodType>(item: T) => z.array(item).readonly();
 
@@ -59,7 +60,7 @@ const PronunciationPart = z.union([
   }),
 ]);
 
-const Failed = z.object({ status: z.literal("failed"), ...Failure.shape });
+const Failed = z.object({ status: z.literal("failed"), error: Diagnosis });
 
 const Note = z.discriminatedUnion("status", [
   z.object({
@@ -73,7 +74,8 @@ const Note = z.discriminatedUnion("status", [
       .object({ transcription: PronunciationPart, audio: PronunciationPart })
       .nullable(),
   }),
-  Failed,
+  /** With the translations, because it can be one of several notes. */
+  z.object({ ...Failed.shape, translations: list(list(z.string())) }),
 ]);
 
 const Outcome = z.discriminatedUnion("status", [
@@ -94,7 +96,7 @@ export type AttemptSettings = z.infer<typeof AttemptSettings>;
 
 /** One line of the log: everything that decided what happened to a word. Never has API keys. */
 export const Attempt = z.object({
-  v: z.literal(2),
+  v: z.literal(3),
   at: z.iso.datetime(),
   text: z.string(),
   context: z.string().optional(),

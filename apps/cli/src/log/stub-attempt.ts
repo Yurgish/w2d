@@ -17,7 +17,7 @@ export function stubNote(changes: Partial<SavedNote> = {}): SavedNote {
 /** For tests: a word that was added without any events. */
 export function stubAttempt(changes: Partial<Attempt> = {}): Attempt {
   return {
-    v: 2,
+    v: 3,
     at: "2026-12-16T12:00:00.000Z",
     text: "bow",
     settings: {

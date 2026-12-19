@@ -10,7 +10,7 @@ import type {
   WordSource,
 } from "@w2d/core";
 import { err, ok } from "@w2d/core";
-import { matchPrompt } from "@w2d/prompts";
+import { analyzePrompt, matchPrompt } from "@w2d/prompts";
 import { describe, expect, it, vi } from "vitest";
 import { stubTerminal } from "#terminal/stub-terminal.ts";
 import { addWord } from "./add-word.ts";
@@ -89,8 +89,16 @@ function setup(
       { text: "bow" },
       {
         profile: { nativeLang: "uk", learningLangs: ["en"] },
-        explainLlmError: async ({ message }: LlmError) => message,
-        explainDeckError: ({ message }: DeckError) => message,
+        diagnoseLlmError: async ({ message }: LlmError) => ({
+          code: "llm_unavailable" as const,
+          provider: "gemini" as const,
+          detail: message,
+        }),
+        diagnoseDeckError: ({ message }: DeckError) => ({
+          code: "anki_connect_missing" as const,
+          detail: message,
+        }),
+        prompt: analyzePrompt,
         llm,
         pronunciation: {
           sources: [source],
@@ -141,15 +149,16 @@ describe("addWord with a heteronym", () => {
 
   it("adds nothing when there is nobody to choose", async () => {
     const { add, addNote } = setup([]);
-    expect(await add()).toMatchObject({ error: { code: "no_terminal" } });
+    expect(await add()).toMatchObject({ error: { code: "unanswered" } });
     expect(addNote).not.toHaveBeenCalled();
   });
 
   it("goes on when one card fails, and says which one", async () => {
     const closed = err<DeckError>({ code: "unavailable", message: "closed" });
     const { add } = setup([["0", "1"]], [closed, saved(2)]);
+    const senses = [{ translations: ["лук"] }, { translations: ["бант"] }];
     expect(await add()).toMatchObject({
-      value: [{ error: { message: expect.stringMatching(/^лук; бант: /u) } }, { ok: true }],
+      value: [{ error: { analysis: { senses }, error: { detail: "closed" } } }, { ok: true }],
     });
   });
 
@@ -162,7 +171,7 @@ describe("addWord with a heteronym", () => {
 
   it.each(["/baʊ/", ""])("asks about a note with the pronunciation %j", async (oldReading) => {
     const { add, addNote, questions } = setup([["1"], "skip"], [duplicate], oldReading);
-    expect(await add()).toMatchObject({ value: [{ error: { code: "cancelled" } }] });
+    expect(await add()).toMatchObject({ value: [{ error: { error: { code: "skipped" } } }] });
     expect(addNote).toHaveBeenCalledTimes(1);
     expect(questions).toHaveLength(2);
   });

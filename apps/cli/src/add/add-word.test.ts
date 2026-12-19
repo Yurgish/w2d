@@ -10,6 +10,7 @@ import type {
   WordSource,
 } from "@w2d/core";
 import { err, ok } from "@w2d/core";
+import { analyzePrompt } from "@w2d/prompts";
 import { describe, expect, it, vi } from "vitest";
 import { stubTerminal } from "#terminal/stub-terminal.ts";
 import { addWord } from "./add-word.ts";
@@ -88,8 +89,16 @@ function setup(
   const { terminal, warnings } = stubTerminal(...answers);
   const deps = {
     profile: { nativeLang: "uk", learningLangs: ["en-GB"] },
-    explainLlmError: async ({ message }: LlmError) => message,
-    explainDeckError: ({ message }: DeckError) => message,
+    diagnoseLlmError: async ({ message }: LlmError) => ({
+      code: "llm_unavailable" as const,
+      provider: "gemini" as const,
+      detail: message,
+    }),
+    diagnoseDeckError: ({ message }: DeckError) => ({
+      code: "anki_connect_missing" as const,
+      detail: message,
+    }),
+    prompt: analyzePrompt,
     llm: { generateStructured },
     pronunciation: { sources: [source], style: "simple" as const },
     terminal,
@@ -142,8 +151,25 @@ describe("addWord", () => {
   it("does not ask the AI when Anki is closed", async () => {
     const { deps, openDeck, generateStructured } = setup([ordeal]);
     openDeck.mockResolvedValue(err({ code: "unavailable", message: "No answer" }));
-    expect(await addWord({ text: "ordeal" }, deps)).toMatchObject({ error: { code: "anki" } });
+    expect(await addWord({ text: "ordeal" }, deps)).toEqual(
+      err({ code: "anki_connect_missing", detail: "No answer" }),
+    );
     expect(generateStructured).not.toHaveBeenCalled();
+  });
+
+  it("finds out why Anki does not answer also when it is closed before the note is added", async () => {
+    const { deps } = setup([ordeal], [], [err({ code: "unavailable", message: "No answer" })]);
+    expect(await addWord({ text: "ordeal" }, deps)).toEqual(
+      ok([err({ analysis: ordeal, error: { code: "anki_connect_missing", detail: "No answer" } })]),
+    );
+  });
+
+  it("finds out why the AI does not answer", async () => {
+    const { deps, generateStructured } = setup([]);
+    generateStructured.mockResolvedValue(err({ code: "unavailable", message: "timeout" }));
+    expect(await addWord({ text: "ordeal" }, deps)).toEqual(
+      err({ code: "llm_unavailable", provider: "gemini", detail: "timeout" }),
+    );
   });
 
   it("analyzes the corrected spelling again with the same context", async () => {
@@ -180,7 +206,7 @@ describe("addWord", () => {
 
     const third = setup([{ ...ordeal, detectedLanguage: "de" }]);
     const result = await addWord({ text: "Häuser" }, third.deps);
-    expect(result).toMatchObject({ error: { code: "wrong_language" } });
+    expect(result).toEqual(err({ code: "wrong_language", detected: "de", learning: ["en-GB"] }));
     expect(third.add).not.toHaveBeenCalled();
   });
 
@@ -200,12 +226,12 @@ describe("addWord", () => {
     expect(allowed.add.mock.calls[1]?.[1]).toEqual({ allowDuplicate: true });
 
     for (const [answers, code] of [
-      [["skip"], "cancelled"],
-      [[], "no_terminal"],
+      [["skip"], "skipped"],
+      [[], "unanswered"],
     ] as const) {
       const refused = setup([ordeal], [...answers], [err(duplicate)]);
       expect(await addWord({ text: "ordeal" }, refused.deps)).toMatchObject({
-        value: [{ error: { code } }],
+        value: [{ error: { error: { code } } }],
       });
       expect(refused.add).toHaveBeenCalledTimes(1);
       expect(refused.replace).not.toHaveBeenCalled();

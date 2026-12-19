@@ -59,8 +59,18 @@ it("explains an attempt without reading the settings", async () => {
 
 it("exits with an error if one of the cards was not added", async () => {
   const exitCode = process.exitCode;
-  add.mockResolvedValue(ok([ok({} as never), err({ code: "anki", message: "closed" })]));
+  add.mockResolvedValue(ok([ok({} as never), err({} as never)]));
   await createProgram().parseAsync(["add", "bow"], { from: "user" });
+  expect(process.exitCode).toBe(1);
+  process.exitCode = exitCode;
+});
+
+it("does not look for the word when the settings are wrong", async () => {
+  const exitCode = process.exitCode;
+  vi.mocked(prepareAdd).mockResolvedValue(err({ code: "config", message: "Wrong settings" }));
+  await createProgram().parseAsync(["add", "bow"], { from: "user" });
+  expect(add).not.toHaveBeenCalled();
+  expect(printFailure).toHaveBeenCalledWith("Wrong settings");
   expect(process.exitCode).toBe(1);
   process.exitCode = exitCode;
 });

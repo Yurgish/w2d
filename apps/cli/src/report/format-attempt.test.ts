@@ -66,7 +66,10 @@ it("shows why the word was not added", () => {
     ],
     questions: [{ question: "Add one more note?", answer: "cancelled" }],
     duplicates: [[["лук"], ["уклін", "поклін"]]],
-    result: { status: "failed", code: "cancelled", message: "Cancelled, nothing was added" },
+    result: {
+      status: "failed",
+      error: { code: "cancelled", detail: "Cancelled, nothing was added" },
+    },
   });
   expect(lines[0]).toContain("not added");
   expect(lines.slice(1)).toEqual([
@@ -99,7 +102,7 @@ it("shows every card and how the AI told their pronunciations apart", () => {
       status: "finished",
       notes: [
         stubNote({ pronunciation: { transcription: { ...part, ipa: "/boʊ/" }, audio: part } }),
-        { status: "failed", code: "cancelled", message: "уклін: Nothing was changed" },
+        { status: "failed", translations: [["уклін"]], error: { code: "skipped" } },
       ],
     },
   });
@@ -115,7 +118,11 @@ it("shows every card and how the AI told their pronunciations apart", () => {
 });
 
 it("gives the reason if the only card was not added", () => {
-  const failed = { status: "failed" as const, code: "cancelled", message: "Nothing was changed" };
+  const failed = {
+    status: "failed" as const,
+    translations: [["лук"]],
+    error: { code: "skipped" as const },
+  };
   const lines = format({ result: { status: "finished", notes: [failed] } });
   expect(lines[0]).toContain("not added");
   expect(lines.slice(1, 3)).toEqual(["  Reason:", "      Nothing was changed"]);

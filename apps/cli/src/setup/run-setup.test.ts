@@ -96,7 +96,7 @@ describe("runSetup", () => {
     const { deps, findAnkiProblem } = setup({
       answers: ["uk", "en", "gemini", "my-key", DEFAULT_MODEL, "skip"],
     });
-    findAnkiProblem.mockResolvedValue({ message: "Closed" });
+    findAnkiProblem.mockResolvedValue({ code: "anki_not_installed", detail: "Closed" });
 
     expect((await runSetup(path, undefined, deps)).ok).toBe(true);
     expect(JSON.parse(await readSettings())).toMatchObject({ profile });

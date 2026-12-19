@@ -1,4 +1,6 @@
 import type { Config } from "#config/config.schema.ts";
+import { ankiHelpPage } from "#present/anki-help-page.ts";
+import { describeError } from "#present/describe-error.ts";
 import type { SetupDeps } from "./setup.types.ts";
 
 const AGAIN = "again";
@@ -15,9 +17,9 @@ export async function waitForAnki(
       terminal.info("Anki is ready");
       return;
     }
-    terminal.warn(problem.message);
+    terminal.warn(describeError(problem));
 
-    const { page } = problem;
+    const page = ankiHelpPage(problem);
     const choice = await terminal.select("What to do with Anki?", [
       ...(page ? [{ value: PAGE, label: `Open ${page}` }] : []),
       { value: AGAIN, label: "Check again" },
