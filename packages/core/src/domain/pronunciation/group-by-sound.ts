@@ -1,4 +1,4 @@
-import type { Pronunciation } from "../ports/word-source.port.ts";
+import type { Pronunciation } from "./word-entry.types.ts";
 
 /** Syllable breaks, the mark under a glide, and the stress at the start: authors often omit them. */
 const OPTIONAL_MARKS = /\.|̯|(?<=^[/[])ˈ/gu;

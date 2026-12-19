@@ -1,5 +1,5 @@
 import type { z } from "zod";
-import type { NoteField } from "../note/note-fields.ts";
+import type { NoteField } from "#note/note-fields.ts";
 import type { CardOptions } from "./card-options.schema.ts";
 import type { CardTemplate } from "./note-type.types.ts";
 

@@ -1,7 +1,7 @@
-import type { Sense } from "../analysis/sense.schema.ts";
-import type { LlmProvider } from "../ports/llm-provider.port.ts";
-import type { MatchPrompt } from "../ports/prompts.port.ts";
-import type { Pronunciation } from "../ports/word-source.port.ts";
+import type { Sense } from "#domain/analysis/sense.schema.ts";
+import type { Pronunciation } from "#domain/pronunciation/word-entry.types.ts";
+import type { LlmProvider } from "#ports/llm-provider.port.ts";
+import type { MatchPrompt } from "#ports/prompts.port.ts";
 
 /** What tells one meaning from another. */
 export type SenseToPronounce = Pick<

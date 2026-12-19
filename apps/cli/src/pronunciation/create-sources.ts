@@ -1,7 +1,7 @@
 import type { WordSource } from "@w2d/core";
 import { primaryLanguage } from "@w2d/core";
 import { createWikimediaSource } from "@w2d/source-wikimedia";
-import type { Config } from "../config/config.schema.ts";
+import type { Config } from "#config/config.schema.ts";
 import type { SourceName } from "./source-name.schema.ts";
 
 /** Wikimedia blocks programs that do not say how to contact their authors. */

@@ -3,6 +3,13 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#*.ts": {
+      "types": "./src/*.ts",
+      "default": "./dist/*.js"
+    },
+    "#*.json": "./src/*.json"
+  },
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",

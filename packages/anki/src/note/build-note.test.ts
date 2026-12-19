@@ -1,9 +1,9 @@
 import type { AudioFile, Chosen, LookupInput, Profile, Sense, WordPronunciation } from "@w2d/core";
 import { Analysis, err, ok } from "@w2d/core";
 import { describe, expect, it } from "vitest";
+import haeuser from "#note/fixtures/haeuser-inflected.json" with { type: "json" };
+import ordealJson from "#note/fixtures/ordeal.json" with { type: "json" };
 import { buildNote } from "./build-note.ts";
-import haeuser from "./fixtures/haeuser-inflected.json" with { type: "json" };
-import ordealJson from "./fixtures/ordeal.json" with { type: "json" };
 import type { NoteOptions } from "./note-options.schema.ts";
 
 const profile: Profile = { nativeLang: "uk", learningLangs: ["en", "de"] };

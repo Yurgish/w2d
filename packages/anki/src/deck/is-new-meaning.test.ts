@@ -1,6 +1,6 @@
 import type { Analysis } from "@w2d/core";
 import { expect, it } from "vitest";
-import ordeal from "../note/fixtures/ordeal.json" with { type: "json" };
+import ordeal from "#note/fixtures/ordeal.json" with { type: "json" };
 import { isNewMeaning } from "./is-new-meaning.ts";
 
 const analysis = ordeal as Analysis;

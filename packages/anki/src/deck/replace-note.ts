@@ -1,9 +1,9 @@
 import type { Result } from "@w2d/core";
 import { z } from "zod";
-import { callAnki } from "../connection/call-anki.ts";
-import type { AnkiConnection, AnkiError } from "../connection/call-anki.types.ts";
-import type { NoteDraft } from "../note/build-note.types.ts";
-import { isOwnTag } from "../note/build-tags.ts";
+import { callAnki } from "#connection/call-anki.ts";
+import type { AnkiConnection, AnkiError } from "#connection/call-anki.types.ts";
+import type { NoteDraft } from "#note/build-note.types.ts";
+import { isOwnTag } from "#note/build-tags.ts";
 import type { ExistingNote } from "./open-deck.types.ts";
 import { storeFile } from "./store-media.ts";
 

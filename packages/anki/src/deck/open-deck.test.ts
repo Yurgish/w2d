@@ -1,8 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
-import type { NoteDraft } from "../note/build-note.types.ts";
-import type { NoteField } from "../note/note-fields.ts";
-import { NOTE_FIELDS } from "../note/note-fields.ts";
-import { createVocabNoteType } from "../note-type/create-vocab-note-type.ts";
+import type { NoteDraft } from "#note/build-note.types.ts";
+import type { NoteField } from "#note/note-fields.ts";
+import { NOTE_FIELDS } from "#note/note-fields.ts";
+import { createVocabNoteType } from "#note-type/create-vocab-note-type.ts";
 import { openDeck } from "./open-deck.ts";
 
 const noteType = createVocabNoteType();

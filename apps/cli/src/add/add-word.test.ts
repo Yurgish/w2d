@@ -2,7 +2,7 @@ import type { AnkiDeck, AnkiError } from "@w2d/anki";
 import type { Analysis, LlmProvider, LookupInput, Result, WordSource } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { describe, expect, it, vi } from "vitest";
-import { stubTerminal } from "../terminal/stub-terminal.ts";
+import { stubTerminal } from "#terminal/stub-terminal.ts";
 import { addWord } from "./add-word.ts";
 
 const ordeal: Analysis = {

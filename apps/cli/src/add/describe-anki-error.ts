@@ -1,5 +1,5 @@
 import type { AnkiError } from "@w2d/anki";
-import type { CliError } from "../shared/cli-error.types.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
 
 export function describeAnkiError({ code, message }: AnkiError): CliError {
   const hints: Partial<Record<AnkiError["code"], string>> = {

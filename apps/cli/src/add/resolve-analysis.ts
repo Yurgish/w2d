@@ -9,9 +9,9 @@ import type {
 } from "@w2d/core";
 import { analyzeInput, err, ok, primaryLanguage } from "@w2d/core";
 import { analyzePrompt } from "@w2d/prompts";
-import { languageName } from "../language/language-name.ts";
-import type { CliError } from "../shared/cli-error.types.ts";
-import type { Terminal } from "../terminal/terminal.types.ts";
+import { languageName } from "#language/language-name.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
+import type { Terminal } from "#terminal/terminal.types.ts";
 
 /** Enough for a sentence with a typo: fix it, choose a phrase, analyze the phrase. */
 const MAX_ROUNDS = 3;

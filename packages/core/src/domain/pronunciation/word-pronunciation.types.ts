@@ -1,5 +1,5 @@
-import type { AudioFile } from "../ports/word-source.port.ts";
-import type { Result } from "../shared/result.ts";
+import type { Result } from "#domain/shared/result.ts";
+import type { AudioFile } from "./word-entry.types.ts";
 
 /** The wanted one was not found, so another one was taken. */
 export type Substitution = "other_accent" | "other_transcription";

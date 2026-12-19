@@ -1,5 +1,5 @@
-import type { Result } from "../shared/result.ts";
-import { err, ok } from "../shared/result.ts";
+import type { Result } from "#domain/shared/result.ts";
+import { err, ok } from "#domain/shared/result.ts";
 import { cleanSpaces, cleanTerm } from "./clean-text.ts";
 import type { LookupInput } from "./lookup-input.schema.ts";
 import type { InputError } from "./normalize-input.types.ts";

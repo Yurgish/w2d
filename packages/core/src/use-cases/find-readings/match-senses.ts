@@ -1,5 +1,5 @@
-import type { MatchRequest } from "../ports/prompts.port.ts";
-import { askStructured } from "../shared/ask-structured.ts";
+import type { MatchRequest } from "#ports/prompts.port.ts";
+import { askStructured } from "#use-cases/shared/ask-structured.ts";
 import type { MatchDeps, SenseToPronounce, Variants } from "./match-senses.types.ts";
 import { PronunciationMatch } from "./pronunciation-match.schema.ts";
 

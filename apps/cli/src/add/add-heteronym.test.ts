@@ -3,7 +3,7 @@ import type { Analysis, LlmProvider, Pronunciation, Result, WordSource } from "@
 import { err, ok } from "@w2d/core";
 import { matchPrompt } from "@w2d/prompts";
 import { describe, expect, it, vi } from "vitest";
-import { stubTerminal } from "../terminal/stub-terminal.ts";
+import { stubTerminal } from "#terminal/stub-terminal.ts";
 import { addWord } from "./add-word.ts";
 
 const sense = (translation: string): Analysis["senses"][number] => ({

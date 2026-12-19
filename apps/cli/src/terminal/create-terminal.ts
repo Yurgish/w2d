@@ -1,7 +1,7 @@
 import { confirm, log, multiselect, select, spinner, text } from "@clack/prompts";
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
-import type { CliError } from "../shared/cli-error.types.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
 import type { Terminal } from "./terminal.types.ts";
 
 const CANCELLED = "Cancelled, nothing was added";

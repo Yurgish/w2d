@@ -1,9 +1,9 @@
 import type { Pronunciation, WordSource } from "@w2d/core";
 import { ok } from "@w2d/core";
-import { createWikimediaClient } from "../api/create-wikimedia-client.ts";
-import { findOnCommons } from "../commons/find-on-commons.ts";
-import { loadFromCommons } from "../commons/load-from-commons.ts";
-import { findOnWiktionary } from "../wiktionary/find-on-wiktionary.ts";
+import { createWikimediaClient } from "#api/create-wikimedia-client.ts";
+import { findOnCommons } from "#commons/find-on-commons.ts";
+import { loadFromCommons } from "#commons/load-from-commons.ts";
+import { findOnWiktionary } from "#wiktionary/find-on-wiktionary.ts";
 import type { WikimediaDeps } from "./create-wikimedia-source.types.ts";
 import { WikimediaOptions } from "./wikimedia-options.schema.ts";
 

@@ -1,9 +1,9 @@
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { z } from "zod";
-import { callAnki } from "../connection/call-anki.ts";
-import type { AnkiConnection, AnkiError } from "../connection/call-anki.types.ts";
-import type { NoteMedia } from "../note/note-media.types.ts";
+import { callAnki } from "#connection/call-anki.ts";
+import type { AnkiConnection, AnkiError } from "#connection/call-anki.types.ts";
+import type { NoteMedia } from "#note/note-media.types.ts";
 
 /**
  * Stores nothing if Anki will refuse the note, e.g. a duplicate: the file would be left unused.

@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { z } from "zod";
+import bank from "#domain/analysis/fixtures/bank-context.json" with { type: "json" };
+import blorft from "#domain/analysis/fixtures/blorft-not-found.json" with { type: "json" };
+import breakTheIce from "#domain/analysis/fixtures/break-the-ice-idiom.json" with { type: "json" };
+import haeuser from "#domain/analysis/fixtures/haeuser-inflected.json" with { type: "json" };
+import recieve from "#domain/analysis/fixtures/recieve-typo.json" with { type: "json" };
 import { Analysis } from "./analysis.schema.ts";
-import bank from "./fixtures/bank-context.json" with { type: "json" };
-import blorft from "./fixtures/blorft-not-found.json" with { type: "json" };
-import breakTheIce from "./fixtures/break-the-ice-idiom.json" with { type: "json" };
-import haeuser from "./fixtures/haeuser-inflected.json" with { type: "json" };
-import recieve from "./fixtures/recieve-typo.json" with { type: "json" };
 
 function issuePaths(value: unknown): string[] {
   const result = Analysis.safeParse(value);

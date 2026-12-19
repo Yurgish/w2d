@@ -1,9 +1,9 @@
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { z } from "zod";
-import { callAnki } from "../connection/call-anki.ts";
-import type { AnkiConnection, AnkiError } from "../connection/call-anki.types.ts";
-import type { NoteType } from "../note-type/note-type.types.ts";
+import { callAnki } from "#connection/call-anki.ts";
+import type { AnkiConnection, AnkiError } from "#connection/call-anki.types.ts";
+import type { NoteType } from "#note-type/note-type.types.ts";
 
 /** An existing note type is never changed: the user may have edited its templates. */
 export async function ensureNoteType(

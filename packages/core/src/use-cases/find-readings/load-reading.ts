@@ -1,8 +1,8 @@
-import type { WordSource } from "../ports/word-source.port.ts";
-import { err, ok } from "../shared/result.ts";
+import type { WordPronunciation } from "#domain/pronunciation/word-pronunciation.types.ts";
+import { err, ok } from "#domain/shared/result.ts";
+import type { WordSource } from "#ports/word-source.port.ts";
 import type { SenseToPronounce } from "./match-senses.types.ts";
 import type { Reading } from "./reading.types.ts";
-import type { WordPronunciation } from "./word-pronunciation.types.ts";
 
 /** Loads the audio. Apart from the search, because the user may not want every reading. */
 export async function loadReading(

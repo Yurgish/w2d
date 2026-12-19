@@ -1,13 +1,18 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Analysis } from "../analysis/analysis.schema.ts";
-import bank from "../analysis/fixtures/bank-context.json" with { type: "json" };
-import type { PartOfSpeech } from "../analysis/sense.schema.ts";
-import type { MatchPrompt } from "../ports/prompts.port.ts";
-import type { AudioFile, Pronunciation, WordEntry, WordSource } from "../ports/word-source.port.ts";
-import { err, ok } from "../shared/result.ts";
+import type { Analysis } from "#domain/analysis/analysis.schema.ts";
+import bank from "#domain/analysis/fixtures/bank-context.json" with { type: "json" };
+import type { PartOfSpeech } from "#domain/analysis/sense.schema.ts";
+import type { TranscriptionStyle } from "#domain/pronunciation/transcription-style.schema.ts";
+import type {
+  AudioFile,
+  Pronunciation,
+  WordEntry,
+} from "#domain/pronunciation/word-entry.types.ts";
+import { err, ok } from "#domain/shared/result.ts";
+import type { MatchPrompt } from "#ports/prompts.port.ts";
+import type { WordSource } from "#ports/word-source.port.ts";
 import { findReadings } from "./find-readings.ts";
 import { loadReading } from "./load-reading.ts";
-import type { TranscriptionStyle } from "./transcription-style.schema.ts";
 
 const US = { label: "General American", regions: ["US"] };
 const UK = { label: "UK", regions: ["GB"] };

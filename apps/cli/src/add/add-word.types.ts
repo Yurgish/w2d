@@ -8,8 +8,8 @@ import type {
   Result,
   WordPronunciation,
 } from "@w2d/core";
-import type { CliError } from "../shared/cli-error.types.ts";
-import type { Terminal } from "../terminal/terminal.types.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
+import type { Terminal } from "#terminal/terminal.types.ts";
 
 export interface AddWordDeps {
   readonly profile: Profile;

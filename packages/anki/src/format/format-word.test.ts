@@ -1,7 +1,7 @@
 import type { PartOfSpeech } from "@w2d/core";
 import { Analysis } from "@w2d/core";
 import { describe, expect, it } from "vitest";
-import ordealJson from "../note/fixtures/ordeal.json" with { type: "json" };
+import ordealJson from "#note/fixtures/ordeal.json" with { type: "json" };
 import { formatWord } from "./format-word.ts";
 
 const ordeal = Analysis.parse(ordealJson);

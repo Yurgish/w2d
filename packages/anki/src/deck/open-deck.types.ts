@@ -1,6 +1,6 @@
 import type { Result } from "@w2d/core";
-import type { AnkiError } from "../connection/call-anki.types.ts";
-import type { NoteDraft } from "../note/build-note.types.ts";
+import type { AnkiError } from "#connection/call-anki.types.ts";
+import type { NoteDraft } from "#note/build-note.types.ts";
 
 export interface AnkiDeps {
   readonly apiKey?: string | undefined;

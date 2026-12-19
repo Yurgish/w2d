@@ -1,5 +1,5 @@
 import type { Analysis } from "@w2d/core";
-import { splitTranslations } from "../format/split-translations.ts";
+import { splitTranslations } from "#format/split-translations.ts";
 import type { ExistingNote } from "./open-deck.types.ts";
 
 /** False also when the notes have no translations to compare with: then nothing proves it is new. */

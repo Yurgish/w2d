@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
-import type { LlmError, LlmProvider } from "../ports/llm-provider.port.ts";
-import type { AnalyzePrompt, AnalyzeRequest } from "../ports/prompts.port.ts";
-import type { Profile } from "../profile/profile.schema.ts";
-import type { Result } from "../shared/result.ts";
-import { err, ok } from "../shared/result.ts";
+import bank from "#domain/analysis/fixtures/bank-context.json" with { type: "json" };
+import type { Profile } from "#domain/profile/profile.schema.ts";
+import type { Result } from "#domain/shared/result.ts";
+import { err, ok } from "#domain/shared/result.ts";
+import type { LlmError, LlmProvider } from "#ports/llm-provider.port.ts";
+import type { AnalyzePrompt, AnalyzeRequest } from "#ports/prompts.port.ts";
 import { analyzeInput } from "./analyze-input.ts";
-import bank from "./fixtures/bank-context.json" with { type: "json" };
 
 const profile: Profile = { nativeLang: "uk", learningLangs: ["en", "de"] };
 const analyzed = ok({ analysis: bank, input: { text: "bank" } });

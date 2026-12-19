@@ -2,8 +2,8 @@ import type { AnkiDeck } from "@w2d/anki";
 import type { LlmProvider, WordSource } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { z } from "zod";
-import type { AddWordDeps } from "../add/add-word.types.ts";
-import type { Terminal } from "../terminal/terminal.types.ts";
+import type { AddWordDeps } from "#add/add-word.types.ts";
+import type { Terminal } from "#terminal/terminal.types.ts";
 import type { AttemptEvents } from "./log.types.ts";
 
 /** The same dependencies, but everything that goes through them is also added to `events`. */

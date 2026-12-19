@@ -1,5 +1,5 @@
 import type { Analysis } from "@w2d/core";
-import { uniqueNonEmpty } from "../format/unique-non-empty.ts";
+import { uniqueNonEmpty } from "#format/unique-non-empty.ts";
 
 export function buildTags({ senses }: Analysis, language: string): string[] {
   return uniqueNonEmpty([

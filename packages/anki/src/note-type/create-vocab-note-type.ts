@@ -1,4 +1,4 @@
-import { NOTE_FIELDS } from "../note/note-fields.ts";
+import { NOTE_FIELDS } from "#note/note-fields.ts";
 import { CardOptions } from "./card-options.schema.ts";
 import { createVocabTemplates } from "./create-vocab-templates.ts";
 import type { NoteType } from "./note-type.types.ts";

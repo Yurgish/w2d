@@ -1,6 +1,6 @@
-import type { Recording, WordEntry } from "../ports/word-source.port.ts";
-import type { Result } from "../shared/result.ts";
+import type { Result } from "#domain/shared/result.ts";
 import type { TranscriptionStyle } from "./transcription-style.schema.ts";
+import type { Recording, WordEntry } from "./word-entry.types.ts";
 import type { Chosen, MissingReason } from "./word-pronunciation.types.ts";
 
 export interface SourceAnswer {

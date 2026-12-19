@@ -2,10 +2,10 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import type { Result } from "@w2d/core";
 import { ok, primaryLanguage } from "@w2d/core";
-import { languageName } from "../language/language-name.ts";
-import { COMMON_LANGUAGES } from "../language/languages.ts";
-import type { CliError } from "../shared/cli-error.types.ts";
-import type { Terminal } from "../terminal/terminal.types.ts";
+import { languageName } from "#language/language-name.ts";
+import { COMMON_LANGUAGES } from "#language/languages.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
+import type { Terminal } from "#terminal/terminal.types.ts";
 import { Config } from "./config.schema.ts";
 
 const OTHER = "other";

@@ -1,7 +1,7 @@
 import type { Recording, Result, WordQuery, WordSourceError } from "@w2d/core";
 import { ok, primaryLanguage } from "@w2d/core";
 import { z } from "zod";
-import type { WikimediaClient } from "../api/wikimedia-client.types.ts";
+import type { WikimediaClient } from "#api/wikimedia-client.types.ts";
 import { LANGUAGE_CODES } from "./language-codes.ts";
 
 const COMMONS = "commons.wikimedia.org";

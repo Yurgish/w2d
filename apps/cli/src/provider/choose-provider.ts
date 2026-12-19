@@ -2,8 +2,8 @@ import type { Result } from "@w2d/core";
 import { err } from "@w2d/core";
 import type { ResolvedPreset } from "@w2d/llm-openai-compatible";
 import { resolvePreset } from "@w2d/llm-openai-compatible";
-import type { Config } from "../config/config.schema.ts";
-import type { CliError } from "../shared/cli-error.types.ts";
+import type { Config } from "#config/config.schema.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
 import type { ProviderOverrides } from "./choose-provider.types.ts";
 
 export function chooseProvider(

@@ -1,8 +1,8 @@
 import { err, ok } from "@w2d/core";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AddInput } from "../add/add-word.types.ts";
-import { Config } from "../config/config.schema.ts";
-import { findAttempts } from "../log/find-attempts.ts";
+import type { AddInput } from "#add/add-word.types.ts";
+import { Config } from "#config/config.schema.ts";
+import { findAttempts } from "#log/find-attempts.ts";
 import { createProgram } from "./create-program.ts";
 import { prepareAdd } from "./prepare-add.ts";
 

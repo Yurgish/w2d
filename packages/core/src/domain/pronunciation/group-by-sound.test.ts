@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import type { Pronunciation } from "../ports/word-source.port.ts";
 import { groupBySound } from "./group-by-sound.ts";
+import type { Pronunciation } from "./word-entry.types.ts";
 
 function say(
   transcriptions: readonly [string, string?][],

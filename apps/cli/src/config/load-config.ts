@@ -2,7 +2,7 @@ import { readFile } from "node:fs/promises";
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { z } from "zod";
-import type { CliError } from "../shared/cli-error.types.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
 import { Config } from "./config.schema.ts";
 
 /** Returns `undefined` if there is no file yet. */

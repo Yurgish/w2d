@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
-import neko from "../wiktionary/fixtures/neko.json" with { type: "json" };
-import record from "../wiktionary/fixtures/record.json" with { type: "json" };
+import neko from "#wiktionary/fixtures/neko.json" with { type: "json" };
+import record from "#wiktionary/fixtures/record.json" with { type: "json" };
 import { createWikimediaSource } from "./create-wikimedia-source.ts";
 
 const noPage = { error: { code: "missingtitle", info: "The page does not exist." } };

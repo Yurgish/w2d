@@ -2,7 +2,7 @@ import type { AudioFile, Result, WordSourceError } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { DomUtils, parseDocument } from "htmlparser2";
 import { z } from "zod";
-import type { WikimediaClient } from "../api/wikimedia-client.types.ts";
+import type { WikimediaClient } from "#api/wikimedia-client.types.ts";
 
 const MetadataValue = z.object({ value: z.string() }).optional();
 

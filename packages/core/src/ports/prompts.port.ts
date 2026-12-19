@@ -1,4 +1,4 @@
-import type { Sense } from "../analysis/sense.schema.ts";
+import type { Sense } from "#domain/analysis/sense.schema.ts";
 
 /** What an AI gets: instructions and the request. */
 export interface Prompt {

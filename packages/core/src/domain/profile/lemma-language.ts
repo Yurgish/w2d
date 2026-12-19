@@ -1,5 +1,5 @@
-import type { Analysis } from "../analysis/analysis.schema.ts";
-import { primaryLanguage } from "../shared/primary-language.ts";
+import type { Analysis } from "#domain/analysis/analysis.schema.ts";
+import { primaryLanguage } from "#domain/shared/primary-language.ts";
 import type { Profile } from "./profile.schema.ts";
 
 /**

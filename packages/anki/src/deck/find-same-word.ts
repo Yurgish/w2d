@@ -1,11 +1,11 @@
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { z } from "zod";
-import { callAnki } from "../connection/call-anki.ts";
-import type { AnkiConnection, AnkiError } from "../connection/call-anki.types.ts";
-import { htmlToLines } from "../format/html-to-lines.ts";
-import { splitTranslations } from "../format/split-translations.ts";
-import type { NoteDraft } from "../note/build-note.types.ts";
+import { callAnki } from "#connection/call-anki.ts";
+import type { AnkiConnection, AnkiError } from "#connection/call-anki.types.ts";
+import { htmlToLines } from "#format/html-to-lines.ts";
+import { splitTranslations } from "#format/split-translations.ts";
+import type { NoteDraft } from "#note/build-note.types.ts";
 import type { ExistingNote } from "./open-deck.types.ts";
 
 const Field = z.object({ value: z.string() });

@@ -1,7 +1,7 @@
 import type { Reading, Result, Sense } from "@w2d/core";
 import { ok } from "@w2d/core";
-import type { CliError } from "../shared/cli-error.types.ts";
-import type { Terminal } from "../terminal/terminal.types.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
+import type { Terminal } from "#terminal/terminal.types.ts";
 import { formatSenses } from "./describe-duplicate.ts";
 
 /** Each reading becomes a card, so the user decides only when there are several. */

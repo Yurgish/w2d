@@ -1,11 +1,11 @@
-import type { Accent, Pronunciation, Transcription } from "../ports/word-source.port.ts";
-import { err, ok } from "../shared/result.ts";
+import { err, ok } from "#domain/shared/result.ts";
 import type {
   PronunciationChoice,
   PronunciationWish,
   SourceAnswer,
 } from "./choose-pronunciation.types.ts";
 import type { TranscriptionStyle } from "./transcription-style.schema.ts";
+import type { Accent, Pronunciation, Transcription } from "./word-entry.types.ts";
 import type { MissingReason, Substitution } from "./word-pronunciation.types.ts";
 
 type Candidate<T> = T & { readonly accent: Accent | null; readonly source: string };

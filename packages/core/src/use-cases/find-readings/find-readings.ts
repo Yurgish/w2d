@@ -1,12 +1,12 @@
-import type { Pronunciation } from "../ports/word-source.port.ts";
-import { err } from "../shared/result.ts";
-import { choosePronunciation } from "./choose-pronunciation.ts";
+import { choosePronunciation } from "#domain/pronunciation/choose-pronunciation.ts";
 import type {
   PronunciationChoice,
   PronunciationWish,
   SourceAnswer,
-} from "./choose-pronunciation.types.ts";
-import { groupBySound } from "./group-by-sound.ts";
+} from "#domain/pronunciation/choose-pronunciation.types.ts";
+import { groupBySound } from "#domain/pronunciation/group-by-sound.ts";
+import type { Pronunciation } from "#domain/pronunciation/word-entry.types.ts";
+import { err } from "#domain/shared/result.ts";
 import { matchSenses } from "./match-senses.ts";
 import type { SenseToPronounce } from "./match-senses.types.ts";
 import type { FindReadingsDeps, Reading, WordToPronounce } from "./reading.types.ts";

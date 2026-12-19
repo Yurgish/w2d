@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
-import type { Analysis } from "../analysis/analysis.schema.ts";
-import bank from "../analysis/fixtures/bank-context.json" with { type: "json" };
+import type { Analysis } from "#domain/analysis/analysis.schema.ts";
+import bank from "#domain/analysis/fixtures/bank-context.json" with { type: "json" };
 import { lemmaLanguage } from "./lemma-language.ts";
 
 const profile = { nativeLang: "uk", learningLangs: ["en-GB", "de"] };

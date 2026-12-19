@@ -2,8 +2,8 @@ import type { AnkiDeck, ExistingNote, NoteDraft } from "@w2d/anki";
 import { hasOtherPronunciation, isNewMeaning } from "@w2d/anki";
 import type { Analysis, Reading, Result, Sense } from "@w2d/core";
 import { err, ok } from "@w2d/core";
-import type { CliError } from "../shared/cli-error.types.ts";
-import type { Choice, Terminal } from "../terminal/terminal.types.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
+import type { Choice, Terminal } from "#terminal/terminal.types.ts";
 import { describeAnkiError } from "./describe-anki-error.ts";
 import { describeDuplicate, formatSenses } from "./describe-duplicate.ts";
 

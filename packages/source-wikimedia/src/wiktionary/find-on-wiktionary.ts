@@ -1,7 +1,7 @@
 import type { Pronunciation, Result, WordQuery, WordSourceError } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { z } from "zod";
-import type { WikimediaClient } from "../api/wikimedia-client.types.ts";
+import type { WikimediaClient } from "#api/wikimedia-client.types.ts";
 import { languageHeading } from "./language-heading.ts";
 import { parsePronunciations } from "./parse-pronunciations.ts";
 import { splitSections } from "./split-sections.ts";

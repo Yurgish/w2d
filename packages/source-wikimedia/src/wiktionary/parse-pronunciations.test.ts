@@ -1,10 +1,10 @@
 import type { Accent } from "@w2d/core";
 import { describe, expect, it } from "vitest";
-import agua from "./fixtures/agua.json" with { type: "json" };
-import jablko from "./fixtures/jablko.json" with { type: "json" };
-import manzana from "./fixtures/manzana.json" with { type: "json" };
-import neko from "./fixtures/neko.json" with { type: "json" };
-import record from "./fixtures/record.json" with { type: "json" };
+import agua from "#wiktionary/fixtures/agua.json" with { type: "json" };
+import jablko from "#wiktionary/fixtures/jablko.json" with { type: "json" };
+import manzana from "#wiktionary/fixtures/manzana.json" with { type: "json" };
+import neko from "#wiktionary/fixtures/neko.json" with { type: "json" };
+import record from "#wiktionary/fixtures/record.json" with { type: "json" };
 import { languageHeading } from "./language-heading.ts";
 import { parsePronunciations } from "./parse-pronunciations.ts";
 import { splitSections } from "./split-sections.ts";

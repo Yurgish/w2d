@@ -2,7 +2,7 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { stubTerminal } from "../terminal/stub-terminal.ts";
+import { stubTerminal } from "#terminal/stub-terminal.ts";
 import { Config } from "./config.schema.ts";
 import { configPath, logPath } from "./config-path.ts";
 import { createConfig } from "./create-config.ts";

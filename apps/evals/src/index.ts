@@ -1,23 +1,23 @@
 import { basename } from "node:path";
 import { ANALYZE_PROMPT_VERSION, MATCH_PROMPT_VERSION } from "@w2d/prompts";
 import { createWikimediaSource } from "@w2d/source-wikimedia";
-import { EvalSet } from "./cases/eval-set.schema.ts";
-import { loadEvalSet } from "./cases/load-eval-set.ts";
-import { HeteronymSet } from "./heteronyms/heteronym-set.schema.ts";
-import { runHeteronyms } from "./heteronyms/run-heteronyms.ts";
-import { readOptions } from "./options/read-options.ts";
-import type { Options } from "./options/read-options.types.ts";
-import { PronunciationSet } from "./pronunciation/pronunciation-set.schema.ts";
-import { runPronunciation } from "./pronunciation/run-pronunciation.ts";
-import { chooseProvider } from "./provider/choose-provider.ts";
+import { EvalSet } from "#cases/eval-set.schema.ts";
+import { loadEvalSet } from "#cases/load-eval-set.ts";
+import { HeteronymSet } from "#heteronyms/heteronym-set.schema.ts";
+import { runHeteronyms } from "#heteronyms/run-heteronyms.ts";
+import { readOptions } from "#options/read-options.ts";
+import type { Options } from "#options/read-options.types.ts";
+import { PronunciationSet } from "#pronunciation/pronunciation-set.schema.ts";
+import { runPronunciation } from "#pronunciation/run-pronunciation.ts";
+import { chooseProvider } from "#provider/choose-provider.ts";
 import {
   printHeteronym,
   printPronunciation,
   printResult,
   printSummary,
-} from "./report/print-report.ts";
-import { saveResults } from "./report/save-results.ts";
-import { runCases } from "./run/run-cases.ts";
+} from "#report/print-report.ts";
+import { saveResults } from "#report/save-results.ts";
+import { runCases } from "#run/run-cases.ts";
 
 /** Wikimedia blocks programs that do not say how to contact their authors. */
 const USER_AGENT = "words2deck evals (https://github.com/Yurgish/w2d)";

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NOTE_FIELDS } from "../note/note-fields.ts";
+import { NOTE_FIELDS } from "#note/note-fields.ts";
 import type { CardOptions } from "./card-options.schema.ts";
 import { createVocabNoteType } from "./create-vocab-note-type.ts";
 

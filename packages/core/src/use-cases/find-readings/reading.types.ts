@@ -1,9 +1,10 @@
-import type { EntryType } from "../analysis/analysis.schema.ts";
-import type { Recording, WordSource } from "../ports/word-source.port.ts";
-import type { Result } from "../shared/result.ts";
+import type { EntryType } from "#domain/analysis/analysis.schema.ts";
+import type { TranscriptionStyle } from "#domain/pronunciation/transcription-style.schema.ts";
+import type { Recording } from "#domain/pronunciation/word-entry.types.ts";
+import type { Chosen, MissingReason } from "#domain/pronunciation/word-pronunciation.types.ts";
+import type { Result } from "#domain/shared/result.ts";
+import type { WordSource } from "#ports/word-source.port.ts";
 import type { MatchDeps, SenseToPronounce } from "./match-senses.types.ts";
-import type { TranscriptionStyle } from "./transcription-style.schema.ts";
-import type { Chosen, MissingReason } from "./word-pronunciation.types.ts";
 
 /** The part of an analysis that the search needs. */
 export interface WordToPronounce<S extends SenseToPronounce> {

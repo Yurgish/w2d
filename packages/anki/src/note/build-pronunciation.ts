@@ -1,5 +1,5 @@
 import type { WordPronunciation } from "@w2d/core";
-import { formatAudioSource } from "../format/format-audio-source.ts";
+import { formatAudioSource } from "#format/format-audio-source.ts";
 import type { PronunciationPart } from "./build-pronunciation.types.ts";
 import { describeOrigin } from "./describe-origin.ts";
 import { nameAudioFile } from "./name-audio-file.ts";

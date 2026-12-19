@@ -1,10 +1,10 @@
 import { ProviderId } from "@w2d/llm-openai-compatible";
 import { Command, Option } from "commander";
-import type { AddWordResult } from "../add/add-word.types.ts";
-import { logPath } from "../config/config-path.ts";
-import { findAttempts } from "../log/find-attempts.ts";
-import { printAttempts, printFailure, printResult } from "../report/print-report.ts";
-import { createTerminal } from "../terminal/create-terminal.ts";
+import type { AddWordResult } from "#add/add-word.types.ts";
+import { logPath } from "#config/config-path.ts";
+import { findAttempts } from "#log/find-attempts.ts";
+import { printAttempts, printFailure, printResult } from "#report/print-report.ts";
+import { createTerminal } from "#terminal/create-terminal.ts";
 import type { AddFlags } from "./command.types.ts";
 import { prepareAdd } from "./prepare-add.ts";
 

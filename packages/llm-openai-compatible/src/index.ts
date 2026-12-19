@@ -1,5 +1,5 @@
-export { ProviderId } from "./presets/provider-id.schema.ts";
-export { resolvePreset } from "./presets/resolve-preset.ts";
-export type { MissingKeyError, ResolvedPreset } from "./presets/resolve-preset.types.ts";
-export { createOpenAiCompatible } from "./provider/create-openai-compatible.ts";
-export { OpenAiCompatibleOptions } from "./provider/openai-compatible-options.schema.ts";
+export { ProviderId } from "#presets/provider-id.schema.ts";
+export { resolvePreset } from "#presets/resolve-preset.ts";
+export type { MissingKeyError, ResolvedPreset } from "#presets/resolve-preset.types.ts";
+export { createOpenAiCompatible } from "#provider/create-openai-compatible.ts";
+export { OpenAiCompatibleOptions } from "#provider/openai-compatible-options.schema.ts";
