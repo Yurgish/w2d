@@ -1,12 +1,12 @@
 import { createVocabNoteType, openDeck } from "@w2d/anki";
-import type { Result } from "@w2d/core";
+import type { Result, SecretStore } from "@w2d/core";
 import { ok } from "@w2d/core";
-import { createOpenAiCompatible } from "@w2d/llm-openai-compatible";
+import { createOpenAiCompatible, listModels } from "@w2d/llm-openai-compatible";
+import { createKeyringStore } from "@w2d/platform-node";
 import { matchPrompt } from "@w2d/prompts";
 import type { AddWordDeps } from "../add/add-word.types.ts";
 import type { Config } from "../config/config.schema.ts";
 import { configPath, logPath } from "../config/config-path.ts";
-import { createConfig } from "../config/create-config.ts";
 import { deckName } from "../config/deck-name.ts";
 import { loadConfig } from "../config/load-config.ts";
 import type { AttemptSettings } from "../log/attempt.schema.ts";
@@ -15,6 +15,7 @@ import { recordAttempt } from "../log/record-attempt.ts";
 import { createSources } from "../pronunciation/create-sources.ts";
 import { chooseProvider } from "../provider/choose-provider.ts";
 import type { ProviderOverrides } from "../provider/choose-provider.types.ts";
+import { runSetup } from "../setup/run-setup.ts";
 import type { CliError } from "../shared/cli-error.types.ts";
 import type { Terminal } from "../terminal/terminal.types.ts";
 import type { PreparedAdd } from "./command.types.ts";
@@ -25,13 +26,14 @@ export async function prepareAdd(
   terminal: Terminal,
 ): Promise<Result<PreparedAdd, CliError>> {
   const { env, platform } = process;
-  const config = await readConfig(configPath(env, platform), terminal);
+  const secrets = createKeyringStore();
+  const config = await readConfig(configPath(env, platform), terminal, secrets);
   if (!config.ok) {
     return config;
   }
   const { profile, llm, anki, note, cards, pronunciation } = config.value;
 
-  const provider = chooseProvider(llm, overrides, env);
+  const provider = await chooseProvider(llm, overrides, env, secrets);
   if (!provider.ok) {
     return provider;
   }
@@ -71,10 +73,18 @@ export async function prepareAdd(
   });
 }
 
-async function readConfig(path: string, terminal: Terminal): Promise<Result<Config, CliError>> {
+async function readConfig(
+  path: string,
+  terminal: Terminal,
+  secrets: SecretStore,
+): Promise<Result<Config, CliError>> {
   const loaded = await loadConfig(path);
   if (!loaded.ok) {
     return loaded;
   }
-  return loaded.value ? ok(loaded.value) : createConfig(path, terminal);
+  if (loaded.value) {
+    return ok(loaded.value);
+  }
+  terminal.info("First run: a few questions, then the word is added");
+  return runSetup(path, undefined, { terminal, secrets, env: process.env, listModels });
 }

@@ -7,6 +7,7 @@ import { printAttempts, printFailure, printResult } from "../report/print-report
 import { createTerminal } from "../terminal/create-terminal.ts";
 import type { AddFlags } from "./command.types.ts";
 import { prepareAdd } from "./prepare-add.ts";
+import { startSetup } from "./start-setup.ts";
 
 export function createProgram(): Command {
   const program = new Command("w2d")
@@ -34,6 +35,20 @@ export function createProgram(): Command {
       }
       const { add, config } = prepared.value;
       finish(await add(input), config.log.limit > 0);
+    });
+
+  program
+    .command("setup")
+    .description("Choose your languages, the AI, its model, and its API key")
+    .action(async () => {
+      const terminal = createTerminal();
+      const saved = await startSetup(terminal);
+      if (saved.ok) {
+        terminal.info(`Settings saved in ${saved.value}`);
+      } else {
+        printFailure(saved.error.message);
+        process.exitCode = 1;
+      }
     });
 
   program

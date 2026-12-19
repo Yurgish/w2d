@@ -3,12 +3,19 @@ import { beforeEach, expect, it, vi } from "vitest";
 import type { AddInput } from "../add/add-word.types.ts";
 import { Config } from "../config/config.schema.ts";
 import { findAttempts } from "../log/find-attempts.ts";
+import { printFailure } from "../report/print-report.ts";
 import { createProgram } from "./create-program.ts";
 import { prepareAdd } from "./prepare-add.ts";
+import { startSetup } from "./start-setup.ts";
 
 vi.mock("./prepare-add.ts", () => ({ prepareAdd: vi.fn() }));
+vi.mock("./start-setup.ts", () => ({ startSetup: vi.fn() }));
 vi.mock("../log/find-attempts.ts", () => ({ findAttempts: vi.fn() }));
-vi.mock("../report/print-report.ts", () => ({ printAttempts: vi.fn(), printResult: vi.fn() }));
+vi.mock("../report/print-report.ts", () => ({
+  printAttempts: vi.fn(),
+  printFailure: vi.fn(),
+  printResult: vi.fn(),
+}));
 
 const config = Config.parse({ profile: { nativeLang: "uk", learningLang: "en" } });
 const add = vi.fn<AddInput>();
@@ -45,4 +52,12 @@ it("exits with an error if one of the cards was not added", async () => {
   await createProgram().parseAsync(["add", "bow"], { from: "user" });
   expect(process.exitCode).toBe(1);
   process.exitCode = exitCode;
+});
+
+it("fails when the setup is not finished", async () => {
+  vi.mocked(startSetup).mockResolvedValue(err({ code: "cancelled", message: "Cancelled" }));
+  await createProgram().parseAsync(["setup"], { from: "user" });
+  expect(printFailure).toHaveBeenCalledWith("Cancelled");
+  expect(process.exitCode).toBe(1);
+  process.exitCode = undefined;
 });

@@ -2,12 +2,11 @@ import { mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
-import { stubTerminal } from "../terminal/stub-terminal.ts";
 import { Config } from "./config.schema.ts";
 import { configPath, logPath } from "./config-path.ts";
-import { createConfig } from "./create-config.ts";
 import { deckName } from "./deck-name.ts";
 import { loadConfig } from "./load-config.ts";
+import { updateConfigFile } from "./update-config-file.ts";
 
 const profile = { nativeLang: "uk", learningLang: "en-GB" };
 
@@ -20,16 +19,20 @@ beforeEach(async () => {
 afterEach(() => rm(folder, { recursive: true }));
 
 describe("config file", () => {
-  it("is created from the answers and can be loaded again", async () => {
-    const { terminal } = stubTerminal("uk", "other", "en-GB");
-    const created = await createConfig(path, terminal);
-    expect(JSON.parse(await readFile(path, "utf8"))).toEqual({ profile });
-    expect(await loadConfig(path)).toEqual(created);
+  it("keeps the settings that an update does not touch", async () => {
+    await updateConfigFile(path, () => ({ profile, log: { limit: 10 } }));
+    const updated = await updateConfigFile(path, (file) => ({ ...file, cards: {} }));
+
+    expect(JSON.parse(await readFile(path, "utf8"))).toEqual({
+      profile,
+      log: { limit: 10 },
+      cards: {},
+    });
+    expect(await loadConfig(path)).toEqual(updated);
   });
 
-  it("is not created without answers", async () => {
-    const { terminal } = stubTerminal("uk");
-    expect(await createConfig(path, terminal)).toMatchObject({ error: { code: "no_terminal" } });
+  it("is not written with wrong settings", async () => {
+    expect(await updateConfigFile(path, () => ({}))).toMatchObject({ error: { code: "config" } });
     expect(await loadConfig(path)).toEqual({ ok: true, value: undefined });
   });
 

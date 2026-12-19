@@ -1,21 +1,25 @@
 import { describe, expect, it } from "vitest";
+import { apiKeyVariable } from "./api-key-variable.ts";
 import { resolvePreset } from "./resolve-preset.ts";
 
 describe("resolvePreset", () => {
-  it("takes the key of the provider from the environment", () => {
-    expect(resolvePreset("gemini", "my-gemini", { W2D_GEMINI_API_KEY: "secret" })).toMatchObject({
-      value: { options: { model: "my-gemini" }, apiKey: "secret" },
+  it("keeps the chosen model and says that a cloud provider needs a key", () => {
+    expect(resolvePreset("gemini", "my-gemini")).toMatchObject({
+      options: { model: "my-gemini" },
+      needsKey: true,
     });
   });
 
   it("uses the default model and no key for a local provider", () => {
-    expect(resolvePreset("ollama", undefined, {})).toMatchObject({
-      value: { options: { model: "gemma3" }, apiKey: undefined },
+    expect(resolvePreset("ollama", undefined)).toMatchObject({
+      options: { model: "gemma3" },
+      needsKey: false,
     });
   });
+});
 
-  it("names the missing variable", () => {
-    const result = resolvePreset("gemini", undefined, {});
-    expect(result.ok || result.error.message).toContain("W2D_GEMINI_API_KEY");
+describe("apiKeyVariable", () => {
+  it("names the variable after the provider", () => {
+    expect(apiKeyVariable("gemini")).toBe("W2D_GEMINI_API_KEY");
   });
 });

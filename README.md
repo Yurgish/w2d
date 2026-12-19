@@ -40,7 +40,7 @@ In evals, `--only <text>` runs some of the words. `known` marks a problem that w
 The AI key, the Anki collection, the note type, and the media folder are the same for both.
 
 ```bash
-pnpm dev add bow             # any arguments of w2d; the first run asks for languages
+pnpm dev add bow             # any arguments of w2d; the first run starts setup
 pnpm dev why bow             # reads the log of the sandbox; `w2d why` reads your own
 pnpm dev:reset               # delete config, log, and deck, without asking
 pnpm dev:reset log deck      # only the named parts
@@ -52,12 +52,13 @@ pnpm dev:reset log deck      # only the named parts
 
 ## CLI
 
-Needs Anki running with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on, and `W2D_GEMINI_API_KEY` in the environment or in `.env` at the root of this repo.
+Needs Anki running with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on, and a Gemini API key or [Ollama](https://ollama.com).
 
 ```bash
 pnpm install && pnpm build
 npm install --global ./apps/cli     # once; `pnpm link --global` fails on Windows across drives
 
+w2d setup                           # languages, AI, model, and API key; run it again to change them
 w2d add ordeal                      # one word
 w2d add bank --context "We sat on the river bank"
 w2d add give up --provider ollama --model gemma3
@@ -66,7 +67,9 @@ w2d why bow                         # how the word was added, or why it was not
 
 `--provider` and `--model` can stand before or after `add`. Without linking: `node apps/cli/src/index.ts`. Run `pnpm build` again after a change in `packages/`.
 
-The first run asks for your languages and saves them to `%APPDATA%\w2d\config.json` on Windows, or `~/.config/w2d/config.json` (`$XDG_CONFIG_HOME`) elsewhere. Only `profile` is required:
+`w2d setup` checks the API key and saves it in the keychain of the system: Windows Credential Manager, macOS Keychain, or Secret Service on Linux (GNOME Keyring, KWallet). The variable `W2D_GEMINI_API_KEY`, in the environment or in `.env` at the root of this repo, wins over the saved key; use it where there is no keychain.
+
+If there are no settings yet, `w2d add` starts the setup itself. The settings are in `%APPDATA%\w2d\config.json` on Windows, or `~/.config/w2d/config.json` (`$XDG_CONFIG_HOME`) elsewhere; setup changes only what it asks about and keeps the rest of the file. Only `profile` is required:
 
 ```json
 {
