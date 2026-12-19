@@ -1,19 +1,33 @@
-import type { Result } from "@w2d/core";
-import { err } from "@w2d/core";
-import type { ResolvedPreset } from "@w2d/llm-openai-compatible";
-import { resolvePreset } from "@w2d/llm-openai-compatible";
+import type { Result, SecretStore } from "@w2d/core";
+import { err, ok } from "@w2d/core";
+import { apiKeyVariable, resolvePreset } from "@w2d/llm-openai-compatible";
 import type { Config } from "../config/config.schema.ts";
+import { findApiKey } from "../secret/find-api-key.ts";
 import type { CliError } from "../shared/cli-error.types.ts";
-import type { ProviderOverrides } from "./choose-provider.types.ts";
+import type { ChosenProvider, ProviderOverrides } from "./choose-provider.types.ts";
 
-export function chooseProvider(
+export async function chooseProvider(
   config: Config["llm"],
   overrides: ProviderOverrides,
-  env: NodeJS.ProcessEnv,
-): Result<ResolvedPreset, CliError> {
+  env: Readonly<Record<string, string | undefined>>,
+  secrets: SecretStore,
+): Promise<Result<ChosenProvider, CliError>> {
   const provider = overrides.provider ?? config.provider;
   // The model in the file belongs to the provider in the file.
   const configModel = provider === config.provider ? config.model : undefined;
-  const preset = resolvePreset(provider, overrides.model ?? configModel, env);
-  return preset.ok ? preset : err({ code: "config", message: preset.error.message });
+  const { options, needsKey } = resolvePreset(provider, overrides.model ?? configModel);
+  if (!needsKey) {
+    return ok({ options, apiKey: undefined });
+  }
+
+  const found = await findApiKey(provider, options.baseUrl, env, secrets);
+  if (!found.ok) {
+    return found;
+  }
+  return found.value
+    ? ok({ options, apiKey: found.value.value })
+    : err({
+        code: "config",
+        message: `No API key for ${provider}: run "w2d setup", or set ${apiKeyVariable(provider)}`,
+      });
 }

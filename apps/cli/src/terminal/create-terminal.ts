@@ -1,10 +1,10 @@
-import { confirm, log, multiselect, select, spinner, text } from "@clack/prompts";
+import { confirm, log, multiselect, password, select, spinner, text } from "@clack/prompts";
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import type { CliError } from "../shared/cli-error.types.ts";
 import type { Terminal } from "./terminal.types.ts";
 
-const CANCELLED = "Cancelled, nothing was added";
+const CANCELLED = "Cancelled, nothing was changed";
 
 export function createTerminal(
   interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY),
@@ -22,6 +22,7 @@ export function createTerminal(
   }
 
   return {
+    info: (message) => log.info(message),
     warn: (message) => log.warn(message),
     async confirm(message, suggested = true) {
       const answer = await prompt<boolean>(message, () =>
@@ -54,6 +55,10 @@ export function createTerminal(
     ask: (message, validate) =>
       prompt<string>(message, () =>
         text({ message, defaultValue: "", validate: (value) => validate?.(value ?? "") }),
+      ),
+    secret: (message, validate) =>
+      prompt<string>(message, () =>
+        password({ message, validate: (value) => validate?.(value ?? "") }),
       ),
     withProgress: (message, task) => (interactive ? showSpinner(message, task) : task()),
   };

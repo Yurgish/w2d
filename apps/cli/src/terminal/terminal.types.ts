@@ -8,6 +8,7 @@ export interface Choice {
 
 /** A question fails when the user cancels it or there is nobody to ask. */
 export interface Terminal {
+  info(message: string): void;
   warn(message: string): void;
   /** "No" is the same as cancelling. `suggested` is the answer for a plain Enter. */
   confirm(message: string, suggested?: boolean): Promise<Result<undefined, CliError>>;
@@ -25,6 +26,11 @@ export interface Terminal {
   ): Promise<Result<readonly string[], CliError>>;
   /** `validate` returns what is wrong with the value. */
   ask(
+    message: string,
+    validate?: (value: string) => string | undefined,
+  ): Promise<Result<string, CliError>>;
+  /** Hidden input, for API keys. */
+  secret(
     message: string,
     validate?: (value: string) => string | undefined,
   ): Promise<Result<string, CliError>>;

@@ -14,6 +14,7 @@ export { LookupInput } from "./input/lookup-input.schema.ts";
 export { normalizeInput } from "./input/normalize-input.ts";
 export type { InputError } from "./input/normalize-input.types.ts";
 export type { LlmError, LlmProvider, StructuredRequest } from "./ports/llm-provider.port.ts";
+export type { SecretError, SecretStore } from "./ports/secret-store.port.ts";
 export type {
   Accent,
   AudioFile,

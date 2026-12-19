@@ -1,4 +1,9 @@
-import { createOpenAiCompatible, ProviderId, resolvePreset } from "@w2d/llm-openai-compatible";
+import {
+  apiKeyVariable,
+  createOpenAiCompatible,
+  ProviderId,
+  resolvePreset,
+} from "@w2d/llm-openai-compatible";
 import type { ChosenProvider } from "./choose-provider.types.ts";
 
 /** Keeps cloud runs within the free limit of 15 requests per minute. */
@@ -10,11 +15,12 @@ export function chooseProvider(id: string, model?: string): ChosenProvider {
     throw new Error(`Unknown provider "${id}", use: ${ProviderId.options.join(", ")}`);
   }
 
-  const preset = resolvePreset(provider.data, model, process.env);
-  if (!preset.ok) {
-    throw new Error(preset.error.message);
+  const { options, needsKey } = resolvePreset(provider.data, model);
+  const variable = apiKeyVariable(provider.data);
+  const apiKey = needsKey ? process.env[variable] : undefined;
+  if (needsKey && !apiKey) {
+    throw new Error(`No API key for ${provider.data}: set ${variable} in .env`);
   }
-  const { options, apiKey } = preset.value;
   return {
     llm: createOpenAiCompatible(options, { apiKey }),
     model: options.model,

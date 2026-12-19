@@ -6,6 +6,7 @@ import type { Terminal } from "./terminal.types.ts";
 export function stubTerminal(...answers: (string | boolean | string[])[]) {
   const questions: string[] = [];
   const warnings: string[] = [];
+  const notes: string[] = [];
   const reply = (message: string) => {
     questions.push(message);
     const answer = answers.shift();
@@ -14,6 +15,7 @@ export function stubTerminal(...answers: (string | boolean | string[])[]) {
       : ok(answer as never);
   };
   const terminal: Terminal = {
+    info: (message) => void notes.push(message),
     warn: (message) => void warnings.push(message),
     confirm: vi.fn(async (message) => {
       const answer = reply(message);
@@ -25,7 +27,8 @@ export function stubTerminal(...answers: (string | boolean | string[])[]) {
     select: vi.fn(async (message) => reply(message)),
     selectMany: vi.fn(async (message) => reply(message)),
     ask: vi.fn(async (message) => reply(message)),
+    secret: vi.fn(async (message) => reply(message)),
     withProgress: (_message, task) => task(),
   };
-  return { terminal, questions, warnings };
+  return { terminal, questions, warnings, notes };
 }
