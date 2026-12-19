@@ -6,6 +6,7 @@ Examples:
   w2d add bank --context We sat on the river bank
   w2d add ordeal --provider ollama --model gemma3
   w2d why ordeal
+  w2d why ordeal --details
 
 Environment variables, none of them is required:
   W2D_GEMINI_API_KEY  key of Gemini, used instead of the one saved by setup

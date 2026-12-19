@@ -31,6 +31,18 @@ it("explains the word, or the last attempt", async () => {
   expect(shown()).toMatch(/^bank · /u);
 });
 
+it("shows the full answers of the AI only with --details", async () => {
+  const log = await openLog(logPath, 10, vi.fn());
+  await log.add(
+    stubAttempt({ text: "bow", ai: [{ purpose: "analysis", answer: { lemma: "bow" } }] }),
+  );
+  await run();
+  expect(shown()).not.toContain('"lemma": "bow"');
+  await run("--details");
+  expect(shown()).toMatch(/^bow · /u);
+  expect(shown()).toContain('"lemma": "bow"');
+});
+
 it("fails when the word is not in the log", async () => {
   await run("ordeal");
   expect(show).toHaveBeenCalledWith({
