@@ -1,16 +1,12 @@
 import type { LookupInput } from "../input/lookup-input.schema.ts";
 import { normalizeInput } from "../input/normalize-input.ts";
+import type { AnalyzeRequest } from "../ports/prompts.port.ts";
 import type { Profile } from "../profile/profile.schema.ts";
 import { askStructured } from "../shared/ask-structured.ts";
 import type { Result } from "../shared/result.ts";
 import { ok } from "../shared/result.ts";
 import { Analysis } from "./analysis.schema.ts";
-import type {
-  AnalyzeDeps,
-  AnalyzedInput,
-  AnalyzeError,
-  AnalyzeRequest,
-} from "./analyze-input.types.ts";
+import type { AnalyzeDeps, AnalyzedInput, AnalyzeError } from "./analyze-input.types.ts";
 
 export async function analyzeInput(
   input: LookupInput,

@@ -1,6 +1,7 @@
 import { z } from "zod";
 import type { LlmError, LlmProvider } from "../ports/llm-provider.port.ts";
-import type { Prompt, WrongAnswer } from "./ask-structured.types.ts";
+import type { Prompt } from "../ports/prompts.port.ts";
+import type { WrongAnswer } from "./ask-structured.types.ts";
 import type { Result } from "./result.ts";
 import { err, ok } from "./result.ts";
 

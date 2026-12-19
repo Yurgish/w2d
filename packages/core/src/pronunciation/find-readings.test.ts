@@ -2,11 +2,11 @@ import { describe, expect, it, vi } from "vitest";
 import type { Analysis } from "../analysis/analysis.schema.ts";
 import bank from "../analysis/fixtures/bank-context.json" with { type: "json" };
 import type { PartOfSpeech } from "../analysis/sense.schema.ts";
+import type { MatchPrompt } from "../ports/prompts.port.ts";
 import type { AudioFile, Pronunciation, WordEntry, WordSource } from "../ports/word-source.port.ts";
 import { err, ok } from "../shared/result.ts";
 import { findReadings } from "./find-readings.ts";
 import { loadReading } from "./load-reading.ts";
-import type { MatchPrompt } from "./match-senses.types.ts";
 import type { TranscriptionStyle } from "./transcription-style.schema.ts";
 
 const US = { label: "General American", regions: ["US"] };

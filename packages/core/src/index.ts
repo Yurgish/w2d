@@ -4,8 +4,6 @@ export type {
   AnalyzeDeps,
   AnalyzedInput,
   AnalyzeError,
-  AnalyzePrompt,
-  AnalyzeRequest,
 } from "./analysis/analyze-input.types.ts";
 export { PartOfSpeech, Register, Sense } from "./analysis/sense.schema.ts";
 export { splitByTarget } from "./analysis/split-by-target.ts";
@@ -14,6 +12,13 @@ export { LookupInput } from "./input/lookup-input.schema.ts";
 export { normalizeInput } from "./input/normalize-input.ts";
 export type { InputError } from "./input/normalize-input.types.ts";
 export type { LlmError, LlmProvider, StructuredRequest } from "./ports/llm-provider.port.ts";
+export type {
+  AnalyzePrompt,
+  AnalyzeRequest,
+  MatchPrompt,
+  MatchRequest,
+  Prompt,
+} from "./ports/prompts.port.ts";
 export type {
   Accent,
   AudioFile,
@@ -31,8 +36,6 @@ export { findReadings } from "./pronunciation/find-readings.ts";
 export { loadReading } from "./pronunciation/load-reading.ts";
 export type {
   MatchDeps,
-  MatchPrompt,
-  MatchRequest,
   SenseToPronounce,
 } from "./pronunciation/match-senses.types.ts";
 export { PronunciationMatch } from "./pronunciation/pronunciation-match.schema.ts";
