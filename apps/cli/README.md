@@ -13,6 +13,7 @@ w2d add ordeal                      # one word
 w2d add bank --context We sat on the river bank
 w2d add give up --provider ollama --model gemma3
 w2d why bow                         # how the word was added, or why it was not
+w2d why bow --details               # with the original errors and the full answers of the AI
 ```
 
 `--context` takes everything up to the next flag, so put it after the word. Quotes are needed only if the sentence has characters that are special in your shell: `'`, `"`, `&`, `|`, `>`, `$`, `;`.
