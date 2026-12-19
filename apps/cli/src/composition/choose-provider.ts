@@ -1,6 +1,6 @@
 import type { Result, SecretStore } from "@w2d/core";
 import { err, ok } from "@w2d/core";
-import { apiKeyVariable, resolvePreset } from "@w2d/llm-openai-compatible";
+import { resolvePreset } from "@w2d/llm-openai-compatible";
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import { findApiKey } from "#adapters/secrets/find-api-key.ts";
 import type { ProviderOverrides } from "#commands/add/add-word.types.ts";
@@ -27,8 +27,5 @@ export async function chooseProvider(
   }
   return found.value
     ? ok({ provider, options, apiKey: found.value.value, keyFrom: found.value.from })
-    : err({
-        code: "config",
-        message: `No API key for ${provider}: run "w2d setup", or set ${apiKeyVariable(provider)}`,
-      });
+    : err({ code: "api_key_missing", provider });
 }

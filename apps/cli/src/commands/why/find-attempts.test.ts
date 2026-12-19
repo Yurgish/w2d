@@ -39,9 +39,9 @@ describe("findAttempts", () => {
   });
 
   it("says that there is nothing", async () => {
-    expect(await findAttempts(path)).toMatchObject({ error: { code: "log" } });
+    expect(await findAttempts(path)).toMatchObject({ error: { code: "log_empty" } });
     expect(await findAttempts(path, "bow")).toMatchObject({
-      error: { message: '"bow" is not in the log' },
+      error: { code: "word_not_in_log", word: "bow" },
     });
   });
 });

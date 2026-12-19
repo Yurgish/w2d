@@ -57,7 +57,7 @@ const PronunciationPart = z.union([
 
 const Failed = z.object({ status: z.literal("failed"), error: Diagnosis });
 
-const Note = z.discriminatedUnion("status", [
+const AttemptNote = z.discriminatedUnion("status", [
   z.object({
     status: z.enum(["added", "replaced"]),
     word: z.string(),
@@ -72,10 +72,12 @@ const Note = z.discriminatedUnion("status", [
   /** With the translations, because it can be one of several notes. */
   z.object({ ...Failed.shape, translations: list(list(z.string())) }),
 ]);
+export type AttemptNote = z.infer<typeof AttemptNote>;
+export type SavedNote = Exclude<AttemptNote, { status: "failed" }>;
 
 const Outcome = z.discriminatedUnion("status", [
   /** One note for each pronunciation that the user wanted. */
-  z.object({ status: z.literal("finished"), notes: list(Note) }),
+  z.object({ status: z.literal("finished"), notes: list(AttemptNote) }),
   Failed,
 ]);
 

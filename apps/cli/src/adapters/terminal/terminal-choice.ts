@@ -8,10 +8,10 @@ import type {
   UserChoice,
 } from "@w2d/core";
 import { err, ok } from "@w2d/core";
+import { describeCliError } from "#present/describe-cli-error.ts";
 import { describeDuplicate } from "#present/describe-duplicate.ts";
 import { formatSenses, formatTranslations } from "#present/format-senses.ts";
-import type { CliError } from "#shared/cli-error.types.ts";
-import type { Choice, Terminal } from "./terminal.types.ts";
+import type { Choice, Terminal, TerminalError } from "./terminal.types.ts";
 
 const ADD = "add";
 const SKIP = "skip";
@@ -87,11 +87,10 @@ function describeReading({ senses, transcription }: Reading<Sense>): string {
     .join("  ");
 }
 
-/** A terminal question fails only when it was cancelled or there is nobody to ask. */
-function asRefusal<T>(answer: Result<T, CliError>): Result<T, Refusal> {
+function asRefusal<T>(answer: Result<T, TerminalError>): Result<T, Refusal> {
   if (answer.ok) {
     return answer;
   }
-  const { code, message } = answer.error;
-  return err({ code: code === "no_terminal" ? "unanswered" : "cancelled", message });
+  const code = answer.error.code === "no_terminal" ? "unanswered" : "cancelled";
+  return err({ code, message: describeCliError(answer.error) });
 }

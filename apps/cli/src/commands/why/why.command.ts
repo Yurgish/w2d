@@ -1,7 +1,8 @@
 import { Command } from "commander";
 import type { CommandDeps } from "#commands/commands.types.ts";
+import { formatAttempt } from "#present/attempt/format-attempt.ts";
+import { describeCliError } from "#present/describe-cli-error.ts";
 import { describeFailure } from "#present/describe-failure.ts";
-import { formatAttempt } from "#report/format-attempt.ts";
 import { findAttempts } from "./find-attempts.ts";
 
 export function whyCommand({ logPath, show }: Pick<CommandDeps, "logPath" | "show">): Command {
@@ -11,7 +12,7 @@ export function whyCommand({ logPath, show }: Pick<CommandDeps, "logPath" | "sho
     .action(async (words: string[]) => {
       const found = await findAttempts(logPath, words.length > 0 ? words.join(" ") : undefined);
       if (!found.ok) {
-        show(describeFailure(found.error.message));
+        show(describeFailure(describeCliError(found.error)));
         return;
       }
       const text = found.value.map(formatAttempt).join("\n\n");

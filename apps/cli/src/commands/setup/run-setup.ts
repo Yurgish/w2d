@@ -4,7 +4,6 @@ import { ProviderId, resolvePreset } from "@w2d/llm-openai-compatible";
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import { updateConfigFile } from "#adapters/config-file/update-config-file.ts";
 import { apiKeySecretName } from "#adapters/secrets/api-key-secret-name.ts";
-import { describeSecretError } from "#present/describe-secret-error.ts";
 import { providerLabels } from "#present/provider-labels.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { askApiKey } from "./ask-api-key.ts";
@@ -67,7 +66,7 @@ export async function runSetup(
   if (newKey !== undefined) {
     const saved = await deps.secrets.set(apiKeySecretName(options.baseUrl), newKey);
     if (!saved.ok) {
-      return err(describeSecretError(saved.error, provider));
+      return err({ code: "keychain_failed", provider, reason: saved.error });
     }
   }
 

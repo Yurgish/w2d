@@ -1,7 +1,4 @@
-import type { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
-
-type Note = Extract<Attempt["result"], { status: "finished" }>["notes"][number];
-type SavedNote = Exclude<Note, { status: "failed" }>;
+import type { Attempt, SavedNote } from "#adapters/attempt-log/attempt.schema.ts";
 
 export function stubNote(changes: Partial<SavedNote> = {}): SavedNote {
   return {

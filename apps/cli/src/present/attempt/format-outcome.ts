@@ -1,10 +1,8 @@
-import type { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
-import { describeError } from "#present/describe-error.ts";
+import type { Attempt, AttemptNote } from "#adapters/attempt-log/attempt.schema.ts";
+import { describeDiagnosis } from "#present/describe-diagnosis.ts";
 import { formatTranslations } from "#present/format-senses.ts";
 import { formatNote } from "./format-note.ts";
 import { formatSection } from "./format-section.ts";
-
-type Note = Extract<Attempt["result"], { status: "finished" }>["notes"][number];
 
 /** What the word became, in a few words. */
 export function formatOutcome(attempt: Attempt): string {
@@ -24,7 +22,9 @@ export function formatOutcome(attempt: Attempt): string {
 export function formatReason(attempt: Attempt): string[] {
   const notes = notesOf(attempt);
   const [result] = notes.length === 1 ? notes : [attempt.result];
-  return result?.status === "failed" ? formatSection("Reason:", [describeError(result.error)]) : [];
+  return result?.status === "failed"
+    ? formatSection("Reason:", [describeDiagnosis(result.error)])
+    : [];
 }
 
 export function formatNotes(attempt: Attempt): string[] {
@@ -36,15 +36,15 @@ export function formatNotes(attempt: Attempt): string[] {
   return only && only.status !== "failed" ? formatNote(attempt, only) : [];
 }
 
-function formatOneOfSeveral(attempt: Attempt, note: Note): string[] {
+function formatOneOfSeveral(attempt: Attempt, note: AttemptNote): string[] {
   const about = formatTranslations(note.translations);
   if (note.status === "failed") {
-    return [`  Not added: ${about}: ${describeError(note.error)}`];
+    return [`  Not added: ${about}: ${describeDiagnosis(note.error)}`];
   }
   const title = note.status === "replaced" ? "Replaced" : "Added";
   return [`  ${title}: ${about}`, ...formatNote(attempt, note)];
 }
 
-function notesOf({ result }: Attempt): readonly Note[] {
+function notesOf({ result }: Attempt): readonly AttemptNote[] {
   return result.status === "finished" ? result.notes : [];
 }

@@ -3,6 +3,7 @@ import { Analysis, err, ok } from "@w2d/core";
 import { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
 import { readLines } from "#adapters/attempt-log/read-lines.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
+import { errorMessage } from "#shared/error-message.ts";
 
 /** All attempts with this word, oldest first. Without a word, only the last attempt. */
 export async function findAttempts(
@@ -13,8 +14,7 @@ export async function findAttempts(
   try {
     lines = await readLines(path);
   } catch (error) {
-    const reason = error instanceof Error ? error.message : String(error);
-    return err({ code: "log", message: `Cannot read the log: ${reason}` });
+    return err({ code: "log_unreadable", detail: errorMessage(error) });
   }
 
   const attempts = lines.flatMap(parseAttempt);
@@ -25,8 +25,7 @@ export async function findAttempts(
   if (found.length > 0) {
     return ok(found);
   }
-  const message = word === undefined ? "The log is empty" : `"${word}" is not in the log`;
-  return err({ code: "log", message });
+  return err(word === undefined ? { code: "log_empty" } : { code: "word_not_in_log", word });
 }
 
 /** Skips a line that is damaged or written by another version of the program. */

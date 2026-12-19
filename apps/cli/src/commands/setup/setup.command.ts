@@ -1,6 +1,7 @@
 import { Command } from "commander";
 import { loadConfig } from "#adapters/config-file/load-config.ts";
 import type { CommandDeps } from "#commands/commands.types.ts";
+import { describeCliError } from "#present/describe-cli-error.ts";
 import { describeFailure } from "#present/describe-failure.ts";
 
 export function setupCommand({
@@ -14,7 +15,7 @@ export function setupCommand({
       const current = await loadConfig(configPath);
       const saved = current.ok ? await setup(current.value) : current;
       if (!saved.ok) {
-        show(describeFailure(saved.error.message));
+        show(describeFailure(describeCliError(saved.error)));
         return;
       }
       const text = `Settings saved in ${configPath}`;

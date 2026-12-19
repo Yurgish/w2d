@@ -99,7 +99,7 @@ describe("runSetup", () => {
     });
     listModels.mockResolvedValue(rejected);
     expect(await runSetup(path, undefined, deps)).toMatchObject({
-      error: { code: "config", message: expect.stringContaining("W2D_GEMINI_API_KEY") },
+      error: { code: "environment_key_rejected", provider: "gemini" },
     });
   });
 
@@ -171,7 +171,7 @@ describe("runSetup", () => {
         answers: ["uk", "en", "gemini"],
         keychainError: { code: "unavailable", message: "no D-Bus" },
       },
-      "config",
+      "keychain_failed",
     ],
   ] satisfies [string, Scene, string][])("writes nothing when %s", async (_name, scene, code) => {
     expect(await runSetup(path, undefined, setup(scene).deps)).toMatchObject({ error: { code } });

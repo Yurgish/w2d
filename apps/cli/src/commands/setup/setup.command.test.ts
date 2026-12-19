@@ -35,10 +35,10 @@ it("suggests the current settings and says where the new ones are", async () => 
 });
 
 it("fails when the setup is not finished", async () => {
-  setup.mockResolvedValue(err({ code: "cancelled", message: "Cancelled" }));
+  setup.mockResolvedValue(err({ code: "cancelled" }));
   await run();
   expect(show).toHaveBeenCalledWith({
-    messages: [{ kind: "error", text: "Cancelled" }],
+    messages: [{ kind: "error", text: "Cancelled, nothing was changed" }],
     failed: true,
   });
 });

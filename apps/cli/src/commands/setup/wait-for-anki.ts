@@ -1,6 +1,6 @@
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import { ankiHelpPage } from "#present/anki-help-page.ts";
-import { describeError } from "#present/describe-error.ts";
+import { describeDiagnosis } from "#present/describe-diagnosis.ts";
 import type { SetupDeps } from "./setup.types.ts";
 
 const AGAIN = "again";
@@ -17,7 +17,7 @@ export async function waitForAnki(
       terminal.info("Anki is ready");
       return;
     }
-    terminal.warn(describeError(problem));
+    terminal.warn(describeDiagnosis(problem));
 
     const page = ankiHelpPage(problem);
     const choices = [

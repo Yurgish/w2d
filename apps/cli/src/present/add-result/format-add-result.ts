@@ -1,17 +1,17 @@
 import type { AddedWord } from "@w2d/core";
-import { formatPronunciation } from "#report/format-pronunciation.ts";
-import { formatSummary } from "#report/format-summary.ts";
-import { formatWhyHint } from "#report/format-why-hint.ts";
+import type { CommandMessage, CommandOutput } from "#present/command-output.types.ts";
+import { describeDiagnosis } from "#present/describe-diagnosis.ts";
+import { describeFailure } from "#present/describe-failure.ts";
+import { formatSenses } from "#present/format-senses.ts";
 import type { AddedNote, AddWordResult } from "#shared/add-word-result.types.ts";
-import type { CommandMessage, CommandOutput } from "./command-output.types.ts";
-import { describeError } from "./describe-error.ts";
-import { describeFailure } from "./describe-failure.ts";
-import { formatSenses } from "./format-senses.ts";
+import { formatPronunciation } from "./format-pronunciation.ts";
+import { formatSummary } from "./format-summary.ts";
+import { formatWhyHint } from "./format-why-hint.ts";
 
 /** With `isLogged`, says how to learn more when the pronunciation is not as wanted. */
 export function formatAddResult(result: AddWordResult, isLogged: boolean): CommandOutput {
   if (!result.ok) {
-    return describeFailure(describeError(result.error));
+    return describeFailure(describeDiagnosis(result.error));
   }
   const notes = result.value;
   return {
@@ -25,7 +25,7 @@ function formatNote(note: AddedNote, isOneOfSeveral: boolean, isLogged: boolean)
     return { kind: "success", text: formatSavedNote(note.value, isLogged) };
   }
   const { analysis, error } = note.error;
-  const reason = describeError(error);
+  const reason = describeDiagnosis(error);
   const text = isOneOfSeveral ? `${formatSenses(analysis.senses)}: ${reason}` : reason;
   return { kind: "error", text };
 }

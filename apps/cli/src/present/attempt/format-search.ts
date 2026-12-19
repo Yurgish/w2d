@@ -4,6 +4,7 @@ import { lastSenses } from "./last-senses.ts";
 
 type Lookup = Attempt["lookups"][number];
 type Pronunciation = NonNullable<Lookup["entry"]>["pronunciations"][number];
+type Accent = Pronunciation["recordings"][number]["accent"];
 
 /** What the sources had. */
 export function formatSearch({ settings, ai, lookups, downloads }: Attempt): string[] {
@@ -33,23 +34,23 @@ function formatLookup({ source, entry, error }: Lookup): string[] {
   if (!entry) {
     return [`${source}: no such word`];
   }
-  const lines = entry.pronunciations.map(
-    (pronunciation) => `${source}: ${formatPronunciation(pronunciation)}`,
-  );
+  const lines = entry.pronunciations.map((found) => `${source}: ${formatFound(found)}`);
   if (!entry.isComplete) {
     lines.push(`${source}: a part of the source did not answer`);
   }
   return lines;
 }
 
-function formatPronunciation(pronunciation: Pronunciation): string {
-  const { transcriptions, recordings } = pronunciation;
-  const withAccent = (text: string, accent: { readonly label: string } | null) =>
-    accent ? `${text} (${accent.label})` : text;
+function formatFound({ partsOfSpeech, transcriptions, recordings }: Pronunciation): string {
+  const ipas = transcriptions.map(({ ipa, accent }) => withAccent(ipa, accent));
+  const files = recordings.map(({ id, accent }) => withAccent(id, accent));
   return [
-    pronunciation.partsOfSpeech.join(", ") || "any part of speech",
-    transcriptions.map(({ ipa, accent }) => withAccent(ipa, accent)).join(", ") ||
-      "no transcription",
-    recordings.map(({ id, accent }) => withAccent(id, accent)).join(", ") || "no recording",
+    partsOfSpeech.join(", ") || "any part of speech",
+    ipas.join(", ") || "no transcription",
+    files.join(", ") || "no recording",
   ].join("; ");
+}
+
+function withAccent(text: string, accent: Accent): string {
+  return accent ? `${text} (${accent.label})` : text;
 }

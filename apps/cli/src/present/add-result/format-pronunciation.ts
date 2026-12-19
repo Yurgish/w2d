@@ -1,6 +1,6 @@
 import { styleText } from "node:util";
 import type { Chosen, MissingReason, Result, WordPronunciation } from "@w2d/core";
-import { MISSING, SUBSTITUTED } from "./pronunciation-reasons.ts";
+import { MISSING, SUBSTITUTED } from "#present/pronunciation-reasons.ts";
 
 /** What is missing or differs from the settings; empty if everything is as the user wants. */
 export function formatPronunciation({ transcription, audio }: WordPronunciation): string[] {

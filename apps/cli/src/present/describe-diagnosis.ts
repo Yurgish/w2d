@@ -5,7 +5,7 @@ import { languageName } from "#shared/language-name.ts";
 import { providerLabels } from "./provider-labels.ts";
 
 /** What is wrong and what to do. */
-export function describeError(error: Diagnosis): string {
+export function describeDiagnosis(error: Diagnosis): string {
   switch (error.code) {
     case "anki_not_installed":
       return `It looks like Anki is not installed, or was never opened.\nInstall it from ${ankiPages.download} and open it once`;

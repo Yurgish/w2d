@@ -1,10 +1,10 @@
 import { confirm, log, multiselect, password, select, spinner, text } from "@clack/prompts";
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
-import type { CliError } from "#shared/cli-error.types.ts";
-import type { Terminal } from "./terminal.types.ts";
+import { describeCliError } from "#present/describe-cli-error.ts";
+import type { Terminal, TerminalError } from "./terminal.types.ts";
 
-const CANCELLED = "Cancelled, nothing was changed";
+const CANCELLED: TerminalError = { code: "cancelled" };
 
 export function createTerminal(
   interactive = Boolean(process.stdin.isTTY && process.stdout.isTTY),
@@ -12,13 +12,13 @@ export function createTerminal(
   async function prompt<T extends string | boolean | readonly string[]>(
     message: string,
     show: () => Promise<T | symbol>,
-  ): Promise<Result<T, CliError>> {
+  ): Promise<Result<T, TerminalError>> {
     if (!interactive) {
-      return err({ code: "no_terminal", message: `Run in a terminal to answer: ${message}` });
+      return err({ code: "no_terminal", question: message });
     }
     const answer = await show();
     // Clack answers with a symbol when the user cancels.
-    return typeof answer === "symbol" ? err({ code: "cancelled", message: CANCELLED }) : ok(answer);
+    return typeof answer === "symbol" ? err(CANCELLED) : ok(answer);
   }
 
   return {
@@ -31,7 +31,7 @@ export function createTerminal(
       if (!answer.ok) {
         return answer;
       }
-      return answer.value ? ok(undefined) : err({ code: "cancelled", message: CANCELLED });
+      return answer.value ? ok(undefined) : err(CANCELLED);
     },
     select: (message, choices, suggested) =>
       prompt<string>(message, () =>
@@ -65,7 +65,7 @@ export function createTerminal(
 }
 
 async function showSpinner<T>(message: string, task: () => Promise<T>): Promise<T> {
-  const progress = spinner({ cancelMessage: CANCELLED });
+  const progress = spinner({ cancelMessage: describeCliError(CANCELLED) });
   process.once("exit", failOnExit);
   progress.start(message);
   try {

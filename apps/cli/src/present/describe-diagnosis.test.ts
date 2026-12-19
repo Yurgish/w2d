@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import type { Diagnosis } from "#shared/diagnosis.schema.ts";
-import { describeError } from "./describe-error.ts";
+import { describeDiagnosis } from "./describe-diagnosis.ts";
 
 const detail = "details";
 const provider = "gemini";
@@ -32,5 +32,5 @@ it.each<[Diagnosis, string]>([
     "looks like German, but you are learning English, French",
   ],
 ])("explains %j", (diagnosis, text) => {
-  expect(describeError(diagnosis)).toContain(text);
+  expect(describeDiagnosis(diagnosis)).toContain(text);
 });

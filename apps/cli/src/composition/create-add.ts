@@ -7,6 +7,8 @@ import { loadConfig } from "#adapters/config-file/load-config.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { PreparedAdd, ProviderOverrides } from "#commands/add/add-word.types.ts";
 import { recordAttempt } from "#commands/add/record-attempt.ts";
+import { describeCliError } from "#present/describe-cli-error.ts";
+import { FIRST_RUN } from "#present/first-run.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { chooseProvider } from "./choose-provider.ts";
 import { createAddWordDeps } from "./create-add-word-deps.ts";
@@ -38,8 +40,8 @@ export async function createAdd(
     transcription: pronunciation.transcription,
     sources: deps.pronunciation.sources.map(({ name }) => name),
   };
-  const attemptLog = await openLog(environment.logPath, log.limit, (message) =>
-    terminal.warn(message),
+  const attemptLog = await openLog(environment.logPath, log.limit, (error) =>
+    terminal.warn(describeCliError(error)),
   );
   return ok({
     add: (input) => recordAttempt(input, deps, settings, attemptLog),
@@ -58,6 +60,6 @@ async function readConfig(
   if (loaded.value) {
     return ok(loaded.value);
   }
-  terminal.info("First run: a few questions, then the word is added");
+  terminal.info(FIRST_RUN);
   return createSetup(environment, terminal)(undefined);
 }

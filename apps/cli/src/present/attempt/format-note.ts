@@ -1,8 +1,6 @@
-import type { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
-import { MISSING, SUBSTITUTED } from "./pronunciation-reasons.ts";
+import type { Attempt, SavedNote } from "#adapters/attempt-log/attempt.schema.ts";
+import { MISSING, SUBSTITUTED } from "#present/pronunciation-reasons.ts";
 
-type Note = Extract<Attempt["result"], { status: "finished" }>["notes"][number];
-type SavedNote = Exclude<Note, { status: "failed" }>;
 type PronunciationPart = NonNullable<SavedNote["pronunciation"]>["audio"];
 
 /** Which pronunciation the note has, and why. */

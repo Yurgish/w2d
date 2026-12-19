@@ -7,6 +7,7 @@ import { createSetup } from "#composition/create-setup.ts";
 import { loadRepoEnv } from "#composition/load-repo-env.ts";
 import { readEnvironment } from "#composition/read-environment.ts";
 import { describeFailure } from "#present/describe-failure.ts";
+import { errorMessage } from "#shared/error-message.ts";
 
 try {
   loadRepoEnv();
@@ -21,5 +22,5 @@ try {
   });
   await program.parseAsync();
 } catch (error) {
-  showOutput(describeFailure(error instanceof Error ? error.message : String(error)));
+  showOutput(describeFailure(errorMessage(error)));
 }

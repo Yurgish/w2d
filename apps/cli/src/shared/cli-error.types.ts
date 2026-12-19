@@ -1,5 +1,26 @@
-export interface CliError {
-  readonly code: "config" | "log" | "cancelled" | "no_terminal";
-  /** Shown to the user as is. */
-  readonly message: string;
-}
+import type { SecretError } from "@w2d/core";
+import type { ProviderId } from "@w2d/llm-openai-compatible";
+
+/** What can go wrong in the CLI itself. `detail` is the original message. */
+export type CliError =
+  | {
+      readonly code: "config_invalid" | "config_not_json";
+      readonly path: string;
+      readonly detail: string;
+    }
+  | { readonly code: "api_key_missing"; readonly provider: ProviderId }
+  | {
+      readonly code: "environment_key_rejected";
+      readonly provider: ProviderId;
+      readonly detail: string;
+    }
+  | {
+      readonly code: "keychain_failed";
+      readonly provider: ProviderId;
+      readonly reason: SecretError;
+    }
+  | { readonly code: "log_unreadable" | "log_turned_off"; readonly detail: string }
+  | { readonly code: "log_empty" }
+  | { readonly code: "word_not_in_log"; readonly word: string }
+  | { readonly code: "no_terminal"; readonly question: string }
+  | { readonly code: "cancelled" };

@@ -8,8 +8,5 @@ export function checkConfig(json: unknown, path: string): Result<Config, CliErro
   const parsed = Config.safeParse(json);
   return parsed.success
     ? ok(parsed.data)
-    : err({
-        code: "config",
-        message: `Wrong settings in ${path}\n${z.prettifyError(parsed.error)}`,
-      });
+    : err({ code: "config_invalid", path, detail: z.prettifyError(parsed.error) });
 }

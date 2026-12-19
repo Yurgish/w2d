@@ -1,3 +1,4 @@
+import { err } from "@w2d/core";
 import { describe, expect, it } from "vitest";
 import { stubSecrets } from "#testing/stub-secrets.ts";
 import { chooseProvider } from "./choose-provider.ts";
@@ -34,15 +35,17 @@ describe("chooseProvider", () => {
     });
   });
 
-  it("points to setup when there is no key", async () => {
-    const result = await chooseProvider(config, {}, {}, stubSecrets().store);
-    expect(result).toMatchObject({ error: { code: "config" } });
-    expect(result.ok || result.error.message).toContain("w2d setup");
+  it("fails when there is no key", async () => {
+    expect(await chooseProvider(config, {}, {}, stubSecrets().store)).toEqual(
+      err({ code: "api_key_missing", provider: "gemini" }),
+    );
   });
 
-  it("suggests the environment variable when there is no keychain", async () => {
-    const { store } = stubSecrets({}, { code: "unavailable", message: "no D-Bus" });
-    const result = await chooseProvider(config, {}, {}, store);
-    expect(result.ok || result.error.message).toContain("W2D_GEMINI_API_KEY");
+  it("fails when there is no keychain", async () => {
+    const reason = { code: "unavailable", message: "no D-Bus" } as const;
+    const { store } = stubSecrets({}, reason);
+    expect(await chooseProvider(config, {}, {}, store)).toEqual(
+      err({ code: "keychain_failed", provider: "gemini", reason }),
+    );
   });
 });

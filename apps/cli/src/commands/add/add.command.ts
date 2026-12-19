@@ -1,8 +1,9 @@
 import { ProviderId } from "@w2d/llm-openai-compatible";
 import { Command, Option } from "commander";
 import type { CommandDeps } from "#commands/commands.types.ts";
+import { formatAddResult } from "#present/add-result/format-add-result.ts";
+import { describeCliError } from "#present/describe-cli-error.ts";
 import { describeFailure } from "#present/describe-failure.ts";
-import { formatAddResult } from "#present/format-add-result.ts";
 import type { ProviderOverrides } from "./add-word.types.ts";
 
 interface Flags extends ProviderOverrides {
@@ -29,7 +30,7 @@ export function addCommand({
     .action(async (words: string[], { context, ...overrides }: Flags) => {
       const prepared = await prepareAdd(overrides);
       if (!prepared.ok) {
-        show(describeFailure(prepared.error.message));
+        show(describeFailure(describeCliError(prepared.error)));
         return;
       }
       const { add, isLogged } = prepared.value;

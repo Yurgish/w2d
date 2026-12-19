@@ -10,6 +10,7 @@ import type { Attempt, AttemptSettings } from "#adapters/attempt-log/attempt.sch
 import type { AttemptEvents, AttemptLog } from "#adapters/attempt-log/log.types.ts";
 import { watchDeps } from "#adapters/attempt-log/watch-deps.ts";
 import type { AddedNote, AddWordResult } from "#shared/add-word-result.types.ts";
+import { errorMessage } from "#shared/error-message.ts";
 import { addWord } from "./add-word.ts";
 import type { AddWordDeps } from "./add-word.types.ts";
 
@@ -36,8 +37,7 @@ export async function recordAttempt(
   try {
     added = await addWord(input, { ...watchDeps(deps, events), diagnose });
   } catch (error) {
-    const detail = error instanceof Error ? error.message : String(error);
-    await save({ status: "failed", error: { code: "unexpected", detail } });
+    await save({ status: "failed", error: { code: "unexpected", detail: errorMessage(error) } });
     throw error;
   }
   await save(describeResult(added));

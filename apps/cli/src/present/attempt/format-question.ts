@@ -1,5 +1,5 @@
 import type { Question } from "#adapters/attempt-log/question.schema.ts";
-import { formatTranslations } from "./format-senses.ts";
+import { formatTranslations } from "#present/format-senses.ts";
 
 type Readings = Extract<Question, { kind: "readings" }>["offered"];
 

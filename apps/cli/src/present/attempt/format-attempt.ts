@@ -1,9 +1,9 @@
 import { styleText } from "node:util";
 import type { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
-import { formatQuestion } from "#present/format-question.ts";
 import { formatTranslations } from "#present/format-senses.ts";
 import { formatAiCall } from "./format-ai-call.ts";
 import { formatNotes, formatOutcome, formatReason } from "./format-outcome.ts";
+import { formatQuestion } from "./format-question.ts";
 import { formatSearch } from "./format-search.ts";
 import { formatSection } from "./format-section.ts";
 import { lastSenses } from "./last-senses.ts";

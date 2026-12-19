@@ -11,7 +11,7 @@ export function stubTerminal(...answers: (string | boolean | string[])[]) {
     questions.push(message);
     const answer = answers.shift();
     return answer === undefined
-      ? err({ code: "no_terminal" as const, message })
+      ? err({ code: "no_terminal" as const, question: message })
       : ok(answer as never);
   };
   const terminal: Terminal = {
@@ -22,7 +22,7 @@ export function stubTerminal(...answers: (string | boolean | string[])[]) {
       if (!answer.ok) {
         return answer;
       }
-      return answer.value ? ok(undefined) : err({ code: "cancelled" as const, message });
+      return answer.value ? ok(undefined) : err({ code: "cancelled" as const });
     }),
     select: vi.fn(async (message) => reply(message)),
     selectMany: vi.fn(async (message) => reply(message)),

@@ -50,11 +50,13 @@ it("shows why the word was not added", async () => {
 
 it("does not look for the word when the settings are wrong", async () => {
   const { run, add, prepareAdd, show } = setup();
-  prepareAdd.mockResolvedValue(err({ code: "config", message: "Wrong settings" }));
+  prepareAdd.mockResolvedValue(
+    err({ code: "config_invalid", path: "config.json", detail: "details" }),
+  );
   await run("bow");
   expect(add).not.toHaveBeenCalled();
   expect(show).toHaveBeenCalledWith({
-    messages: [{ kind: "error", text: "Wrong settings" }],
+    messages: [{ kind: "error", text: "Wrong settings in config.json\ndetails" }],
     failed: true,
   });
 });

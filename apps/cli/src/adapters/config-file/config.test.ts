@@ -32,12 +32,14 @@ describe("config file", () => {
   });
 
   it("is not written with wrong settings", async () => {
-    expect(await updateConfigFile(path, () => ({}))).toMatchObject({ error: { code: "config" } });
+    expect(await updateConfigFile(path, () => ({}))).toMatchObject({
+      error: { code: "config_invalid" },
+    });
     expect(await loadConfig(path)).toEqual({ ok: true, value: undefined });
   });
 
   it.each([
-    ["broken JSON", "{"],
+    ["broken JSON", "{", "config_not_json"],
     ["an unknown setting", JSON.stringify({ profile, cardz: {} })],
     ["an unknown nested setting", JSON.stringify({ profile, cards: { synonym: true } })],
     ["a negative log limit", JSON.stringify({ profile, log: { limit: -1 } })],
@@ -52,12 +54,10 @@ describe("config file", () => {
     ],
     ["an unknown language", JSON.stringify({ profile: { ...profile, nativeLang: "english" } })],
     ["the same language twice", JSON.stringify({ profile: { ...profile, nativeLang: "en" } })],
-  ])("reports %s", async (_name, text) => {
+  ])("reports %s", async (_name, text, code = "config_invalid") => {
     const file = join(folder, "config.json");
     await writeFile(file, text);
-    const result = await loadConfig(file);
-    expect(result).toMatchObject({ error: { code: "config" } });
-    expect(result.ok || result.error.message).toContain(file);
+    expect(await loadConfig(file)).toMatchObject({ error: { code, path: file } });
   });
 });
 

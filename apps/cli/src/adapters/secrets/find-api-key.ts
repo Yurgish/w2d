@@ -2,7 +2,6 @@ import type { Result, SecretStore } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import type { ProviderId } from "@w2d/llm-openai-compatible";
 import { apiKeyVariable } from "@w2d/llm-openai-compatible";
-import { describeSecretError } from "#present/describe-secret-error.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { apiKeySecretName } from "./api-key-secret-name.ts";
 import type { FoundKey } from "./found-key.types.ts";
@@ -20,7 +19,7 @@ export async function findApiKey(
   }
   const saved = await secrets.get(apiKeySecretName(baseUrl));
   if (!saved.ok) {
-    return err(describeSecretError(saved.error, provider));
+    return err({ code: "keychain_failed", provider, reason: saved.error });
   }
   return ok(saved.value ? { value: saved.value, from: "keychain" } : null);
 }

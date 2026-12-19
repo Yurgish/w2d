@@ -34,13 +34,10 @@ async function checkEnvironmentKey(
   baseUrl: string,
   deps: SetupDeps,
 ): Access {
-  const variable = apiKeyVariable(provider);
-  deps.terminal.info(`Using the key from ${variable}`);
+  deps.terminal.info(`Using the key from ${apiKeyVariable(provider)}`);
   const check = await checkKey(apiKey, baseUrl, deps);
   if (check.isRejected) {
-    const { name } = providerLabels[provider];
-    const message = `${name} did not accept the key in ${variable}: ${check.reason}`;
-    return err({ code: "config", message });
+    return err({ code: "environment_key_rejected", provider, detail: check.reason });
   }
   return ok({ models: check.models });
 }

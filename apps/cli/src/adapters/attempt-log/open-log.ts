@@ -1,5 +1,7 @@
 import { randomUUID } from "node:crypto";
 import { appendFile, rename, writeFile } from "node:fs/promises";
+import type { CliError } from "#shared/cli-error.types.ts";
+import { errorMessage } from "#shared/error-message.ts";
 import type { AttemptLog } from "./log.types.ts";
 import { readLines } from "./read-lines.ts";
 
@@ -13,7 +15,7 @@ const FILE_MODE = 0o600;
 export async function openLog(
   path: string,
   limit: number,
-  warn: (message: string) => void,
+  warn: (error: CliError) => void,
 ): Promise<AttemptLog> {
   let usesFile = limit > 0;
 
@@ -25,8 +27,7 @@ export async function openLog(
       await action();
     } catch (error) {
       usesFile = false;
-      const reason = error instanceof Error ? error.message : String(error);
-      warn(`The log is off until the next start: ${reason}`);
+      warn({ code: "log_turned_off", detail: errorMessage(error) });
     }
   }
 
