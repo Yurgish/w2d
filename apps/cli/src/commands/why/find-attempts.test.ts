@@ -2,8 +2,8 @@ import { appendFile, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { openLog } from "#log/open-log.ts";
-import { stubAttempt, stubNote } from "#log/stub-attempt.ts";
+import { openLog } from "#adapters/attempt-log/open-log.ts";
+import { stubAttempt, stubNote } from "#testing/stub-attempt.ts";
 import { findAttempts } from "./find-attempts.ts";
 
 const warn = vi.fn();

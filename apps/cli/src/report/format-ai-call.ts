@@ -1,6 +1,6 @@
 import type { Sense } from "@w2d/core";
 import { Analysis, PronunciationMatch } from "@w2d/core";
-import type { Attempt } from "#log/attempt.schema.ts";
+import type { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
 
 const OTHER_VERSION = "answered in a format of another version";
 

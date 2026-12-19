@@ -1,23 +1,16 @@
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
-import { createVocabNoteType, openDeck } from "@w2d/deck-anki-connect";
-import { createOpenAiCompatible, listModels } from "@w2d/llm-openai-compatible";
 import { createKeyringStore } from "@w2d/platform-node";
-import { analyzePrompt, matchPrompt } from "@w2d/prompts";
-import type { AddWordDeps, PreparedAdd, ProviderOverrides } from "#commands/add/add-word.types.ts";
+import { openLog } from "#adapters/attempt-log/open-log.ts";
+import type { Config } from "#adapters/config-file/config.schema.ts";
+import { loadConfig } from "#adapters/config-file/load-config.ts";
+import type { Terminal } from "#adapters/terminal/terminal.types.ts";
+import type { PreparedAdd, ProviderOverrides } from "#commands/add/add-word.types.ts";
 import { recordAttempt } from "#commands/add/record-attempt.ts";
-import type { Config } from "#config/config.schema.ts";
-import { deckName } from "#config/deck-name.ts";
-import { loadConfig } from "#config/load-config.ts";
-import type { AttemptSettings } from "#log/attempt.schema.ts";
-import { openLog } from "#log/open-log.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
-import type { Terminal } from "#terminal/terminal.types.ts";
 import { chooseProvider } from "./choose-provider.ts";
+import { createAddWordDeps } from "./create-add-word-deps.ts";
 import { createSetup } from "./create-setup.ts";
-import { createSources } from "./create-sources.ts";
-import { diagnoseDeckError } from "./diagnose-deck-error.ts";
-import { diagnoseLlmError } from "./diagnose-llm-error.ts";
 import type { Environment } from "./environment.types.ts";
 
 /** Reads the settings once, so the result can add many words. */
@@ -26,60 +19,31 @@ export async function createAdd(
   environment: Environment,
   terminal: Terminal,
 ): Promise<Result<PreparedAdd, CliError>> {
-  const { env, logPath } = environment;
   const config = await readConfig(environment, terminal);
   if (!config.ok) {
     return config;
   }
-  const { profile, llm, anki, note, cards, pronunciation } = config.value;
+  const { profile, llm, pronunciation, log } = config.value;
 
-  const provider = await chooseProvider(llm, overrides, env, createKeyringStore());
+  const provider = await chooseProvider(llm, overrides, environment.env, createKeyringStore());
   if (!provider.ok) {
     return provider;
   }
-  const { apiKey, options } = provider.value;
 
-  const deck = deckName(config.value, env);
-  const sources = createSources(pronunciation, profile.learningLang);
-  const ai = createOpenAiCompatible(options, { apiKey });
-  const learner = { nativeLang: profile.nativeLang, learningLangs: [profile.learningLang] };
-  const deps: AddWordDeps = {
-    profile: learner,
-    llm: ai,
-    prompt: analyzePrompt,
-    diagnose: {
-      llmError: (error) =>
-        terminal.withProgress("Checking what went wrong", () =>
-          diagnoseLlmError(error, provider.value, listModels),
-        ),
-      deckError: (error) => diagnoseDeckError(error, anki.url, environment),
-    },
-    pronunciation: {
-      sources,
-      style: pronunciation.transcription,
-      matcher: { llm: ai, prompt: matchPrompt },
-    },
-    terminal,
-    openDeck: () =>
-      openDeck(
-        { ...anki, deck },
-        { noteType: createVocabNoteType(cards), profile: learner, note },
-        { apiKey: env.W2D_ANKI_API_KEY },
-      ),
-  };
-
-  const settings: AttemptSettings = {
+  const deps = createAddWordDeps(config.value, provider.value, environment, terminal);
+  const settings = {
     ...profile,
-    provider: overrides.provider ?? llm.provider,
-    model: options.model,
+    provider: provider.value.provider,
+    model: provider.value.options.model,
     transcription: pronunciation.transcription,
-    sources: sources.map(({ name }) => name),
+    sources: deps.pronunciation.sources.map(({ name }) => name),
   };
-  const log = await openLog(logPath, config.value.log.limit, (message) => terminal.warn(message));
-
+  const attemptLog = await openLog(environment.logPath, log.limit, (message) =>
+    terminal.warn(message),
+  );
   return ok({
-    add: (input) => recordAttempt(input, deps, settings, log),
-    isLogged: config.value.log.limit > 0,
+    add: (input) => recordAttempt(input, deps, settings, attemptLog),
+    isLogged: log.limit > 0,
   });
 }
 

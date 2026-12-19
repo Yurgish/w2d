@@ -4,9 +4,9 @@ import { dirname, join } from "node:path";
 import type { SecretError } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadConfig } from "#config/load-config.ts";
-import { stubSecrets } from "#secret/stub-secrets.ts";
-import { stubTerminal } from "#terminal/stub-terminal.ts";
+import { loadConfig } from "#adapters/config-file/load-config.ts";
+import { stubSecrets } from "#testing/stub-secrets.ts";
+import { stubTerminal } from "#testing/stub-terminal.ts";
 import { runSetup } from "./run-setup.ts";
 import type { SetupDeps } from "./setup.types.ts";
 
@@ -90,6 +90,27 @@ describe("runSetup", () => {
     expect((await runSetup(path, undefined, deps)).ok).toBe(true);
     expect(listModels).toHaveBeenCalledWith(expect.any(String), { apiKey: "env-key" });
     expect(secrets.size).toBe(0);
+  });
+
+  it("stops when the provider rejects the key from the environment", async () => {
+    const { deps, listModels } = setup({
+      answers: ["uk", "en", "gemini"],
+      env: { W2D_GEMINI_API_KEY: "env-key" },
+    });
+    listModels.mockResolvedValue(rejected);
+    expect(await runSetup(path, undefined, deps)).toMatchObject({
+      error: { code: "config", message: expect.stringContaining("W2D_GEMINI_API_KEY") },
+    });
+  });
+
+  it("asks for a new key when the provider rejects the saved one", async () => {
+    const { deps, secrets, listModels } = setup({
+      answers: ["uk", "en", "gemini", "keep", "new-key", DEFAULT_MODEL],
+      saved: { [GEMINI_KEY]: "old-key" },
+    });
+    listModels.mockResolvedValueOnce(rejected);
+    expect((await runSetup(path, undefined, deps)).ok).toBe(true);
+    expect(secrets.get(GEMINI_KEY)).toBe("new-key");
   });
 
   it("saves the settings even when Anki is closed", async () => {

@@ -2,9 +2,9 @@ import type { Result, SecretStore } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import type { ProviderId } from "@w2d/llm-openai-compatible";
 import { apiKeyVariable } from "@w2d/llm-openai-compatible";
+import { describeSecretError } from "#present/describe-secret-error.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { apiKeySecretName } from "./api-key-secret-name.ts";
-import { describeSecretError } from "./describe-secret-error.ts";
 import type { FoundKey } from "./found-key.types.ts";
 
 /** The environment wins, so CI and development need no keychain. `null` if there is no key. */

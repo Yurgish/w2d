@@ -1,5 +1,5 @@
 import type { ProviderId, ResolvedPreset } from "@w2d/llm-openai-compatible";
-import type { FoundKey } from "#secret/found-key.types.ts";
+import type { FoundKey } from "#adapters/secrets/found-key.types.ts";
 
 export interface ChosenProvider {
   readonly provider: ProviderId;

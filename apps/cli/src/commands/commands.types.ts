@@ -1,5 +1,5 @@
 import type { Result } from "@w2d/core";
-import type { Config } from "#config/config.schema.ts";
+import type { Config } from "#adapters/config-file/config.schema.ts";
 import type { CommandOutput } from "#present/command-output.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import type { PreparedAdd, ProviderOverrides } from "./add/add-word.types.ts";

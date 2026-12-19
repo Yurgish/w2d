@@ -1,5 +1,5 @@
 import { homedir } from "node:os";
-import { configPath, logPath } from "#config/config-path.ts";
+import { configPath, logPath } from "#adapters/config-file/config-path.ts";
 import type { Environment } from "./environment.types.ts";
 
 export function readEnvironment(): Environment {

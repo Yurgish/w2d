@@ -1,4 +1,4 @@
-import type { Attempt } from "#log/attempt.schema.ts";
+import type { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
 import { formatSection } from "./format-section.ts";
 import { lastSenses } from "./last-senses.ts";
 

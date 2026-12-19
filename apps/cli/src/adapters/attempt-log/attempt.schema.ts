@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { Diagnosis } from "#shared/diagnosis.schema.ts";
+import { Question } from "./question.schema.ts";
 
 const list = <T extends z.ZodType>(item: T) => z.array(item).readonly();
 
@@ -12,12 +13,6 @@ const AiCall = z.object({
   /** Why the answer was rejected. */
   problem: z.string().optional(),
   error: Failure.optional(),
-});
-
-const Question = z.object({
-  question: z.string(),
-  /** A code like `cancelled` if there was no answer. */
-  answer: z.string(),
 });
 
 const Accent = z.object({ label: z.string(), regions: list(z.string()) }).nullable();

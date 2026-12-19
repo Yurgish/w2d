@@ -1,12 +1,12 @@
 #!/usr/bin/env node
+import { createTerminal } from "#adapters/terminal/create-terminal.ts";
+import { showOutput } from "#adapters/terminal/show-output.ts";
 import { createProgram } from "#commands/create-program.ts";
 import { createAdd } from "#composition/create-add.ts";
 import { createSetup } from "#composition/create-setup.ts";
 import { loadRepoEnv } from "#composition/load-repo-env.ts";
 import { readEnvironment } from "#composition/read-environment.ts";
 import { describeFailure } from "#present/describe-failure.ts";
-import { createTerminal } from "#terminal/create-terminal.ts";
-import { showOutput } from "#terminal/show-output.ts";
 
 try {
   loadRepoEnv();

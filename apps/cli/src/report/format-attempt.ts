@@ -1,5 +1,6 @@
 import { styleText } from "node:util";
-import type { Attempt } from "#log/attempt.schema.ts";
+import type { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
+import { formatQuestion } from "#present/format-question.ts";
 import { formatTranslations } from "#present/format-senses.ts";
 import { formatAiCall } from "./format-ai-call.ts";
 import { formatNotes, formatOutcome, formatReason } from "./format-outcome.ts";
@@ -19,8 +20,8 @@ export function formatAttempt(attempt: Attempt): string {
     lines.push(`  Context: ${context}`);
   }
   lines.push(...formatAiCalls(attempt));
-  for (const { question, answer } of questions) {
-    lines.push(`  Asked: ${question} Answer: ${answer}`);
+  for (const question of questions) {
+    lines.push(`  ${formatQuestion(question)}`);
   }
   for (const translations of duplicates) {
     lines.push(`  Already in the deck: ${formatTranslations(translations)}`);

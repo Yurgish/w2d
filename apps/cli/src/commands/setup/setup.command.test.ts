@@ -3,8 +3,8 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { err, ok } from "@w2d/core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { Config } from "#adapters/config-file/config.schema.ts";
 import type { CommandDeps } from "#commands/commands.types.ts";
-import { Config } from "#config/config.schema.ts";
 import { setupCommand } from "./setup.command.ts";
 
 const profile = { nativeLang: "uk", learningLang: "en" };

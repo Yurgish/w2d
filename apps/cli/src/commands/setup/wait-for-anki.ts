@@ -1,4 +1,4 @@
-import type { Config } from "#config/config.schema.ts";
+import type { Config } from "#adapters/config-file/config.schema.ts";
 import { ankiHelpPage } from "#present/anki-help-page.ts";
 import { describeError } from "#present/describe-error.ts";
 import type { SetupDeps } from "./setup.types.ts";

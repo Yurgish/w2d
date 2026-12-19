@@ -3,9 +3,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { stripVTControlCharacters } from "node:util";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { openLog } from "#adapters/attempt-log/open-log.ts";
 import type { CommandDeps } from "#commands/commands.types.ts";
-import { openLog } from "#log/open-log.ts";
-import { stubAttempt } from "#log/stub-attempt.ts";
+import { stubAttempt } from "#testing/stub-attempt.ts";
 import { whyCommand } from "./why.command.ts";
 
 const show = vi.fn<CommandDeps["show"]>();

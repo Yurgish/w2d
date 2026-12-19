@@ -1,4 +1,4 @@
-import type { Attempt } from "#log/attempt.schema.ts";
+import type { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
 import { MISSING, SUBSTITUTED } from "./pronunciation-reasons.ts";
 
 type Note = Extract<Attempt["result"], { status: "finished" }>["notes"][number];

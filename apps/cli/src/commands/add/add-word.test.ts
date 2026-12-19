@@ -12,7 +12,8 @@ import type {
 import { err, ok } from "@w2d/core";
 import { analyzePrompt } from "@w2d/prompts";
 import { describe, expect, it, vi } from "vitest";
-import { stubTerminal } from "#terminal/stub-terminal.ts";
+import { terminalChoice } from "#adapters/terminal/terminal-choice.ts";
+import { stubTerminal } from "#testing/stub-terminal.ts";
 import { addWord } from "./add-word.ts";
 
 const ordeal: Analysis = {
@@ -103,10 +104,10 @@ function setup(
     prompt: analyzePrompt,
     llm: { generateStructured },
     pronunciation: { sources: [source], style: "simple" as const },
-    terminal,
+    user: terminalChoice(terminal),
     openDeck,
   };
-  return { deps, asked, generateStructured, findWord, add, replace, openDeck, warnings };
+  return { deps, terminal, asked, generateStructured, findWord, add, replace, openDeck, warnings };
 }
 
 describe("addWord", () => {
@@ -256,9 +257,9 @@ describe("addWord", () => {
       ["мука", "skip"],
     ] as const) {
       const senses = ordeal.senses.map((sense) => ({ ...sense, translations: [translation] }));
-      const { deps } = setup([{ ...ordeal, senses }], ["skip"], [err(duplicate)]);
+      const { deps, terminal } = setup([{ ...ordeal, senses }], ["skip"], [err(duplicate)]);
       await addWord({ text: "ordeal" }, deps);
-      expect(vi.mocked(deps.terminal.select).mock.calls[0]?.[2]).toBe(suggested);
+      expect(vi.mocked(terminal.select).mock.calls[0]?.[2]).toBe(suggested);
     }
   });
 });

@@ -11,9 +11,10 @@ import type {
 import { err, ok } from "@w2d/core";
 import { analyzePrompt, matchPrompt } from "@w2d/prompts";
 import { describe, expect, it, vi } from "vitest";
-import { Attempt } from "#log/attempt.schema.ts";
-import { stubAttempt } from "#log/stub-attempt.ts";
-import { stubTerminal } from "#terminal/stub-terminal.ts";
+import { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
+import { terminalChoice } from "#adapters/terminal/terminal-choice.ts";
+import { stubAttempt } from "#testing/stub-attempt.ts";
+import { stubTerminal } from "#testing/stub-terminal.ts";
 import { recordAttempt } from "./record-attempt.ts";
 
 const bow: Analysis = {
@@ -110,7 +111,7 @@ function setup(answers: (string | boolean | string[])[] = []) {
           style: "simple",
           matcher: { llm: { generateStructured }, prompt: matchPrompt },
         },
-        terminal: stubTerminal(...answers).terminal,
+        user: terminalChoice(stubTerminal(...answers).terminal),
         openDeck,
       },
       stubAttempt().settings,
@@ -166,7 +167,14 @@ describe("recordAttempt", () => {
     await record();
     expect(logged()).toMatchObject({
       ai: [{ purpose: "analysis" }, { purpose: "pronunciation", answer: { matches } }],
-      questions: [{ answer: "/baʊ/  noun  уклін" }],
+      questions: [
+        {
+          kind: "readings",
+          lemma: "bow",
+          offered: [{ ipa: "/boʊ/" }, { ipa: "/baʊ/" }],
+          answer: [{ ipa: "/baʊ/", translations: [["уклін"]] }],
+        },
+      ],
       result: { notes: [{ translations: [["уклін"]] }] },
     });
   });
@@ -212,16 +220,17 @@ describe("recordAttempt", () => {
 
   it("writes the duplicate and the answer of the user", async () => {
     for (const [answers, answer, status] of [
-      [["add"], "Add as a separate note", "added"],
-      [["skip"], "Do nothing", "failed"],
-      [[], "no_terminal", "failed"],
+      [["add"], "add", "added"],
+      [["7"], "replace", "replaced"],
+      [["skip"], "skip", "failed"],
+      [[], { refused: "unanswered" }, "failed"],
     ] as const) {
       const { record, logged, add } = setup([...answers]);
       add.mockResolvedValueOnce(err(duplicate));
       await record();
       expect(logged()).toMatchObject({
         duplicates: [[["уклін"]]],
-        questions: [{ question: "What to do with the new one?", answer }],
+        questions: [{ kind: "duplicate", word: "bow", answer }],
         result: { notes: [{ status }] },
       });
     }
@@ -251,6 +260,21 @@ describe("recordAttempt", () => {
       replaced: [{ id: 7, fields: { Word: "bow" }, tags: ["exam"] }],
       result: { notes: [{ status: "replaced" }] },
     });
+  });
+
+  it("writes the answers to the questions of the AI", async () => {
+    const { record, logged, generateStructured } = setup(["bow", true]);
+    const unclear = { ...bow, status: "needs_clarification" as const, senses: [] };
+    const clarification = { question: "Що вивчити?", options: ["bow", "arrow"] };
+    generateStructured.mockResolvedValueOnce(ok({ ...unclear, clarification }));
+    generateStructured.mockResolvedValueOnce(
+      ok({ ...unclear, clarification, correctedSpelling: "bow" }),
+    );
+    await record();
+    expect(logged().questions).toEqual([
+      { kind: "option", ...clarification, answer: "bow" },
+      { kind: "spelling", corrected: "bow", answer: "accepted" },
+    ]);
   });
 
   it("writes an unexpected error and passes it on", async () => {

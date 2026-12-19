@@ -2,7 +2,6 @@ import type { AddWordDeps as CoreDeps, DeckError, LlmError, LookupInput } from "
 import type { ProviderId } from "@w2d/llm-openai-compatible";
 import type { AddWordResult } from "#shared/add-word-result.types.ts";
 import type { Diagnosis } from "#shared/diagnosis.schema.ts";
-import type { Terminal } from "#terminal/terminal.types.ts";
 
 /** Finds out why something failed, e.g. whether Anki is closed or not installed. */
 export interface Diagnose {
@@ -10,8 +9,7 @@ export interface Diagnose {
   readonly deckError: (error: DeckError) => Diagnosis;
 }
 
-export interface AddWordDeps extends Omit<CoreDeps, "user" | "progress"> {
-  readonly terminal: Terminal;
+export interface AddWordDeps extends CoreDeps {
   readonly diagnose: Diagnose;
 }
 

@@ -25,13 +25,13 @@ export default defineConfig({
     { files: ["apps/evals/**"], rules: { "no-console": "off" } },
     {
       // Tests use partial data on purpose.
-      files: ["**/*.test.ts", "apps/cli/src/terminal/stub-terminal.ts"],
+      files: ["**/*.test.ts", "apps/cli/src/testing/stub-terminal.ts"],
       rules: { "typescript/no-unsafe-type-assertion": "off" },
     },
     {
       // A test helper, and a parser of error bodies that have no type.
       files: [
-        "apps/cli/src/terminal/stub-terminal.ts",
+        "apps/cli/src/testing/stub-terminal.ts",
         "packages/adapters/llm/openai-compatible/src/provider/to-llm-error.ts",
       ],
       rules: {

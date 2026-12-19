@@ -1,6 +1,6 @@
 import { err, ok } from "@w2d/core";
 import { vi } from "vitest";
-import type { Terminal } from "./terminal.types.ts";
+import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 
 /** For tests: gives the answers in order and fails like a script when there are none left. */
 export function stubTerminal(...answers: (string | boolean | string[])[]) {

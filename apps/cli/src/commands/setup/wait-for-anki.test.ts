@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
-import { Config } from "#config/config.schema.ts";
-import { stubSecrets } from "#secret/stub-secrets.ts";
-import { stubTerminal } from "#terminal/stub-terminal.ts";
+import { Config } from "#adapters/config-file/config.schema.ts";
+import { stubSecrets } from "#testing/stub-secrets.ts";
+import { stubTerminal } from "#testing/stub-terminal.ts";
 import type { SetupDeps } from "./setup.types.ts";
 import { waitForAnki } from "./wait-for-anki.ts";
 

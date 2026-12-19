@@ -6,9 +6,9 @@ import type {
   Result,
   WordPronunciation,
 } from "@w2d/core";
-import type { Attempt, AttemptSettings } from "#log/attempt.schema.ts";
-import type { AttemptEvents, AttemptLog } from "#log/log.types.ts";
-import { watchDeps } from "#log/watch-deps.ts";
+import type { Attempt, AttemptSettings } from "#adapters/attempt-log/attempt.schema.ts";
+import type { AttemptEvents, AttemptLog } from "#adapters/attempt-log/log.types.ts";
+import { watchDeps } from "#adapters/attempt-log/watch-deps.ts";
 import type { AddedNote, AddWordResult } from "#shared/add-word-result.types.ts";
 import { addWord } from "./add-word.ts";
 import type { AddWordDeps } from "./add-word.types.ts";
@@ -16,7 +16,7 @@ import type { AddWordDeps } from "./add-word.types.ts";
 /** Adds the word and writes down how it went, whatever the result is. */
 export async function recordAttempt(
   input: LookupInput,
-  deps: AddWordDeps,
+  { diagnose, ...deps }: AddWordDeps,
   settings: AttemptSettings,
   log: AttemptLog,
 ): Promise<AddWordResult> {
@@ -34,7 +34,7 @@ export async function recordAttempt(
 
   let added: AddWordResult;
   try {
-    added = await addWord(input, watchDeps(deps, events));
+    added = await addWord(input, { ...watchDeps(deps, events), diagnose });
   } catch (error) {
     const detail = error instanceof Error ? error.message : String(error);
     await save({ status: "failed", error: { code: "unexpected", detail } });

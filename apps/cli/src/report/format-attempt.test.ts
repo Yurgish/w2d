@@ -1,7 +1,7 @@
 import { stripVTControlCharacters } from "node:util";
 import { expect, it } from "vitest";
-import type { Attempt } from "#log/attempt.schema.ts";
-import { stubAttempt, stubNote } from "#log/stub-attempt.ts";
+import type { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
+import { stubAttempt, stubNote } from "#testing/stub-attempt.ts";
 import { formatAttempt } from "./format-attempt.ts";
 
 function format(changes: Partial<Attempt>): string[] {
@@ -64,7 +64,7 @@ it("shows why the word was not added", () => {
       { purpose: "analysis", problem: "line 1\nline 2" },
       { purpose: "analysis", error: { code: "unavailable", message: "timeout" } },
     ],
-    questions: [{ question: "Add one more note?", answer: "cancelled" }],
+    questions: [{ kind: "duplicate", word: "bow", answer: { refused: "cancelled" } }],
     duplicates: [[["лук"], ["уклін", "поклін"]]],
     result: {
       status: "failed",
@@ -80,7 +80,7 @@ it("shows why the word was not added", () => {
     "      wrong answer: line 1",
     "      line 2",
     "      failed: timeout",
-    "  Asked: Add one more note? Answer: cancelled",
+    '  Asked: What to do with another "bow"? Answer: cancelled',
     "  Already in the deck: лук; уклін, поклін",
   ]);
 });

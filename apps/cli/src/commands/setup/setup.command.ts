@@ -1,6 +1,6 @@
 import { Command } from "commander";
+import { loadConfig } from "#adapters/config-file/load-config.ts";
 import type { CommandDeps } from "#commands/commands.types.ts";
-import { loadConfig } from "#config/load-config.ts";
 import { describeFailure } from "#present/describe-failure.ts";
 
 export function setupCommand({

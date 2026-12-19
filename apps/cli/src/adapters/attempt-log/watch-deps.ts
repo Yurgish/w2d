@@ -1,13 +1,12 @@
-import type { Deck, LlmProvider, WordSource } from "@w2d/core";
+import type { AddWordDeps, Deck, LlmProvider, WordSource } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { z } from "zod";
-import type { AddWordDeps } from "#commands/add/add-word.types.ts";
-import type { Terminal } from "#terminal/terminal.types.ts";
 import type { AttemptEvents } from "./log.types.ts";
+import { watchUser } from "./watch-user.ts";
 
 /** The same dependencies, but everything that goes through them is also added to `events`. */
 export function watchDeps(deps: AddWordDeps, events: AttemptEvents): AddWordDeps {
-  const { llm, pronunciation, terminal, openDeck } = deps;
+  const { llm, pronunciation, user, openDeck } = deps;
   const { matcher } = pronunciation;
   return {
     ...deps,
@@ -20,7 +19,7 @@ export function watchDeps(deps: AddWordDeps, events: AttemptEvents): AddWordDeps
         llm: watchLlm(matcher.llm, "pronunciation", events),
       },
     },
-    terminal: watchTerminal(terminal, events),
+    user: watchUser(user, events),
     async openDeck() {
       const deck = await openDeck();
       return deck.ok ? ok(watchDeck(deck.value, events)) : deck;
@@ -71,37 +70,6 @@ function watchSource(source: WordSource, { lookups, downloads }: AttemptEvents):
         downloads.push({ ...file, error: loaded.error });
       }
       return loaded;
-    },
-  };
-}
-
-function watchTerminal(terminal: Terminal, { questions }: AttemptEvents): Terminal {
-  return {
-    ...terminal,
-    async confirm(message, suggested) {
-      const answer = await terminal.confirm(message, suggested);
-      questions.push({ question: message, answer: answer.ok ? "yes" : answer.error.code });
-      return answer;
-    },
-    async select(message, choices, suggested) {
-      const answer = await terminal.select(message, choices, suggested);
-      const label = choices.find(({ value }) => answer.ok && value === answer.value)?.label;
-      questions.push({
-        question: message,
-        answer: answer.ok ? (label ?? answer.value) : answer.error.code,
-      });
-      return answer;
-    },
-    async selectMany(message, choices, suggested) {
-      const answer = await terminal.selectMany(message, choices, suggested);
-      const labels = choices.flatMap(({ value, label }) =>
-        answer.ok && answer.value.includes(value) ? [label] : [],
-      );
-      questions.push({
-        question: message,
-        answer: answer.ok ? labels.join(", ") : answer.error.code,
-      });
-      return answer;
     },
   };
 }

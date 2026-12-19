@@ -1,6 +1,6 @@
 import type { AnkiSystem } from "@w2d/deck-anki-connect";
 import { checkAnki } from "@w2d/deck-anki-connect";
-import type { Config } from "#config/config.schema.ts";
+import type { Config } from "#adapters/config-file/config.schema.ts";
 import type { Diagnosis } from "#shared/diagnosis.schema.ts";
 import { diagnoseDeckError } from "./diagnose-deck-error.ts";
 

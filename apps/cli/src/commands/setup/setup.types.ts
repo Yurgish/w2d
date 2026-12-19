@@ -1,8 +1,8 @@
 import type { SecretStore } from "@w2d/core";
 import type { ListModels } from "@w2d/llm-openai-compatible";
-import type { Config } from "#config/config.schema.ts";
+import type { Config } from "#adapters/config-file/config.schema.ts";
+import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { Diagnosis } from "#shared/diagnosis.schema.ts";
-import type { Terminal } from "#terminal/terminal.types.ts";
 
 export interface SetupDeps {
   readonly terminal: Terminal;
@@ -15,12 +15,10 @@ export interface SetupDeps {
 }
 
 export interface ProviderAccess {
-  /** `undefined` for a provider without keys. */
-  readonly apiKey: string | undefined;
   /** `undefined` if the provider could not be asked. */
   readonly models: readonly string[] | undefined;
-  /** True if the user typed the key, so it must be saved. */
-  readonly isNewKey: boolean;
+  /** The key that the user has just typed: it is not saved yet. */
+  readonly newKey?: string;
 }
 
 export interface ModelQuestion {

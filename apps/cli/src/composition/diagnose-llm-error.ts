@@ -1,7 +1,7 @@
 import type { LlmError } from "@w2d/core";
 import type { ListModels } from "@w2d/llm-openai-compatible";
-import { hasModel } from "#provider/has-model.ts";
 import type { Diagnosis } from "#shared/diagnosis.schema.ts";
+import { hasModel } from "#shared/has-model.ts";
 import type { ChosenProvider } from "./choose-provider.types.ts";
 
 /** A missing model and a missing connection give the same error, so this asks for the models. */

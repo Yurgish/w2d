@@ -1,4 +1,4 @@
-import type { Attempt } from "#log/attempt.schema.ts";
+import type { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
 import { describeError } from "#present/describe-error.ts";
 import { formatTranslations } from "#present/format-senses.ts";
 import { formatNote } from "./format-note.ts";
