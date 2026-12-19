@@ -16,10 +16,12 @@
     "lint": "biome check . && pnpm lint:types",
     "lint:fix": "biome check --write . && pnpm lint:types",
     "lint:types": "turbo run build --output-logs=errors-only && oxlint .",
-    "format": "biome format --write ."
+    "format": "biome format --write .",
+    "changeset": "changeset"
   },
   "devDependencies": {
     "@biomejs/biome": "2.6.11",
+    "@changesets/cli": "^3.2.0",
     "@cloudflare/oxlint-config": "^0.3.0",
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
