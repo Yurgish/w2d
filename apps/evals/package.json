@@ -9,6 +9,7 @@
   "scripts": {
     "start": "node --conditions=@w2d/source --env-file-if-exists=../../.env src/index.ts",
     "typecheck": "tsc -p tsconfig.json",
+    "lint:types": "oxlint -c ../../oxlint.config.ts .",
     "test": "vitest run"
   },
   "dependencies": {

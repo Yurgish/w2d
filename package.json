@@ -15,7 +15,7 @@
     "evals": "pnpm -s --filter @w2d/evals start",
     "lint": "biome check . && pnpm lint:types",
     "lint:fix": "biome check --write . && pnpm lint:types",
-    "lint:types": "turbo run build --output-logs=errors-only && oxlint .",
+    "lint:types": "turbo run lint:types --output-logs=errors-only",
     "format": "biome format --write ."
   },
   "devDependencies": {

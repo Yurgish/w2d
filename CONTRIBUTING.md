@@ -34,6 +34,7 @@ In evals, `--only <text>` runs some of the words. `known` marks a problem that w
 - Only the root calls `turbo`: from a package it could call itself in a circle.
 - Work on the whole repo, like Biome and Oxlint, belongs to the root.
 - The root script of an app has its name: `dev:cli`, later `dev:desktop`. In the package it is just `dev`.
+- `.env` at the root is only for development: the scripts read it with `--env-file-if-exists`, the programs themselves do not know about it. Variables that are already set win over it.
 - In development programs run with `--conditions=@w2d/source`: then Node takes our packages from `src/`, not from `dist/`, and nothing has to be built. For this the `package.json` of a package has `@w2d/source` in `imports` and `exports`. The name is our own, because libraries already use plain `source`.
 
 One package: `pnpm --filter @w2d/cli test`.
@@ -103,7 +104,7 @@ In every package `src/index.ts` only exports (in an app it is the entry point), 
 | `<file>.test.ts`   | Test, next to the code it covers                                |
 
 - When a folder has more than 6-7 files (tests not counted), check whether it holds several topics, and if so, split it into subfolders. If all files serve one thing, it stays as it is: never split only to lower the count.
-- Import a file of another folder of the same package as `#folder/file.ts`, never `../` (Biome checks it). A file of the same folder or its subfolder is `./file.ts` or `./sub/file.ts`.
+- Import a file of another folder of the same package as `#folder/file.ts`, never `../` (Biome checks it). A file of the same folder or its subfolder is `./file.ts` or `./sub/file.ts`; `src/index.ts` uses `#` for every folder.
 - Names are in kebab-case. Topic folders have no `index.ts`, and there is no shared `types.ts` for a whole package.
 - An exported type does not live in the same file as a function. A type derived from a value (`z.infer`, `keyof typeof`) stays next to that value. A type used only inside one file stays there.
 - Tiny related functions may share a file, e.g. `shared/result.ts`.
