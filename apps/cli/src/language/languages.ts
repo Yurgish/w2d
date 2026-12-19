@@ -1,18 +1,18 @@
-/** Offered on the first run; any other code can be typed in. */
+/** Offered during setup, most spoken in the world first; any other code can be typed in. */
 export const COMMON_LANGUAGES = [
   "en",
-  "uk",
-  "de",
-  "fr",
+  "zh-Hans",
   "es",
-  "it",
+  "fr",
   "pt",
+  "de",
+  "ja",
+  "tr",
+  "ko",
+  "it",
   "pl",
-  "cs",
+  "uk",
   "nl",
   "sv",
-  "tr",
-  "ja",
-  "ko",
-  "zh-Hans",
+  "cs",
 ] as const;
