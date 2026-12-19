@@ -1,7 +1,7 @@
 import { confirm, log, multiselect, password, select, spinner, text } from "@clack/prompts";
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
-import { describeCliError } from "#present/describe-cli-error.ts";
+import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import type { Terminal, TerminalError } from "./terminal.types.ts";
 
 const CANCELLED: TerminalError = { code: "cancelled" };

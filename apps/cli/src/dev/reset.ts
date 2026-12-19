@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { showOutput } from "#adapters/terminal/show-output.ts";
-import { loadRepoEnv } from "#composition/load-repo-env.ts";
-import { describeFailure } from "#present/describe-failure.ts";
+import { loadRepoEnv } from "#composition/environment/load-repo-env.ts";
+import { describeFailure } from "#present/errors/describe-failure.ts";
 import { resetSandbox } from "./reset-sandbox.ts";
 import { SANDBOX_ENV } from "./sandbox.ts";
 import { SandboxPart } from "./sandbox-part.schema.ts";

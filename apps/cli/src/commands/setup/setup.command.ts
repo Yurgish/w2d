@@ -1,8 +1,8 @@
 import { Command } from "commander";
 import { loadConfig } from "#adapters/config-file/load-config.ts";
 import type { CommandDeps } from "#commands/commands.types.ts";
-import { describeCliError } from "#present/describe-cli-error.ts";
-import { describeFailure } from "#present/describe-failure.ts";
+import { describeCliError } from "#present/errors/describe-cli-error.ts";
+import { describeFailure } from "#present/errors/describe-failure.ts";
 
 export function setupCommand({
   configPath,

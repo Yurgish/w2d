@@ -6,14 +6,14 @@ import { findApiKey } from "#adapters/secrets/find-api-key.ts";
 import { providerLabels } from "#present/provider-labels.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { checkKey } from "./check-key.ts";
-import type { ProviderAccess, SetupDeps } from "./setup.types.ts";
+import type { ProviderAccess, ProviderDeps } from "./provider.types.ts";
 
 const KEEP = "keep";
 
 type Access = Promise<Result<ProviderAccess, CliError>>;
 
 /** Takes the key from the environment or the keychain, or asks for a new one. */
-export async function askApiKey(provider: ProviderId, baseUrl: string, deps: SetupDeps): Access {
+export async function askApiKey(provider: ProviderId, baseUrl: string, deps: ProviderDeps): Access {
   const found = await findApiKey(provider, baseUrl, deps.env, deps.secrets);
   if (!found.ok) {
     return found;
@@ -32,7 +32,7 @@ async function checkEnvironmentKey(
   apiKey: string,
   provider: ProviderId,
   baseUrl: string,
-  deps: SetupDeps,
+  deps: ProviderDeps,
 ): Access {
   deps.terminal.info(`Using the key from ${apiKeyVariable(provider)}`);
   const check = await checkKey(apiKey, baseUrl, deps);
@@ -46,7 +46,7 @@ async function offerSavedKey(
   apiKey: string,
   provider: ProviderId,
   baseUrl: string,
-  deps: SetupDeps,
+  deps: ProviderDeps,
 ): Access {
   const { terminal } = deps;
   const { name } = providerLabels[provider];
@@ -72,7 +72,7 @@ async function offerSavedKey(
 }
 
 /** Asks again until the provider accepts the key. */
-async function askNewKey(provider: ProviderId, baseUrl: string, deps: SetupDeps): Access {
+async function askNewKey(provider: ProviderId, baseUrl: string, deps: ProviderDeps): Access {
   const { terminal } = deps;
   const { name, keyUrl } = providerLabels[provider];
   const where = keyUrl ? ` (get one at ${keyUrl})` : "";

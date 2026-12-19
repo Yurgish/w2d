@@ -1,7 +1,7 @@
 import type { AddedWord } from "@w2d/core";
 import type { CommandMessage, CommandOutput } from "#present/command-output.types.ts";
-import { describeDiagnosis } from "#present/describe-diagnosis.ts";
-import { describeFailure } from "#present/describe-failure.ts";
+import { describeDiagnosis } from "#present/errors/describe-diagnosis.ts";
+import { describeFailure } from "#present/errors/describe-failure.ts";
 import { formatSenses } from "#present/format-senses.ts";
 import type { AddedNote, AddWordResult } from "#shared/add-word-result.types.ts";
 import { formatPronunciation } from "./format-pronunciation.ts";

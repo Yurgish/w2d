@@ -1,4 +1,4 @@
-import type { SetupDeps } from "./setup.types.ts";
+import type { ProviderDeps } from "./provider.types.ts";
 
 type KeyCheck =
   | {
@@ -11,7 +11,7 @@ type KeyCheck =
 export async function checkKey(
   apiKey: string,
   baseUrl: string,
-  { terminal, listModels }: SetupDeps,
+  { terminal, listModels }: ProviderDeps,
 ): Promise<KeyCheck> {
   const models = await terminal.withProgress("Checking the key", () =>
     listModels(baseUrl, { apiKey }),

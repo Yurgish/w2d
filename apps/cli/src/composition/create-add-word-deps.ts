@@ -7,11 +7,11 @@ import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import { terminalChoice } from "#adapters/terminal/terminal-choice.ts";
 import { terminalProgress } from "#adapters/terminal/terminal-progress.ts";
 import type { AddWordDeps } from "#commands/add/add-word.types.ts";
-import type { ChosenProvider } from "./choose-provider.types.ts";
+import { diagnoseDeckError } from "./anki/diagnose-deck-error.ts";
 import { createSources } from "./create-sources.ts";
-import { diagnoseDeckError } from "./diagnose-deck-error.ts";
-import { diagnoseLlmError } from "./diagnose-llm-error.ts";
-import type { Environment } from "./environment.types.ts";
+import type { Environment } from "./environment/environment.types.ts";
+import type { ChosenProvider } from "./provider/choose-provider.types.ts";
+import { diagnoseLlmError } from "./provider/diagnose-llm-error.ts";
 
 export function createAddWordDeps(
   config: Config,

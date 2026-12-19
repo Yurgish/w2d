@@ -8,8 +8,8 @@ import type {
   UserChoice,
 } from "@w2d/core";
 import { err, ok } from "@w2d/core";
-import { describeCliError } from "#present/describe-cli-error.ts";
 import { describeDuplicate } from "#present/describe-duplicate.ts";
+import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import { formatSenses, formatTranslations } from "#present/format-senses.ts";
 import type { Choice, Terminal, TerminalError } from "./terminal.types.ts";
 

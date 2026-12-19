@@ -1,6 +1,6 @@
 import { apiKeyVariable } from "@w2d/llm-openai-compatible";
+import { providerLabels } from "#present/provider-labels.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
-import { providerLabels } from "./provider-labels.ts";
 
 export function describeCliError(error: CliError): string {
   switch (error.code) {

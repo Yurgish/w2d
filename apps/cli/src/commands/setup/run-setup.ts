@@ -6,10 +6,10 @@ import { updateConfigFile } from "#adapters/config-file/update-config-file.ts";
 import { apiKeySecretName } from "#adapters/secrets/api-key-secret-name.ts";
 import { providerLabels } from "#present/provider-labels.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
-import { askApiKey } from "./ask-api-key.ts";
-import { askLanguage } from "./ask-language.ts";
-import { askModel } from "./ask-model.ts";
-import { findLocalModels } from "./find-local-models.ts";
+import { askLanguage } from "./language/ask-language.ts";
+import { askApiKey } from "./provider/ask-api-key.ts";
+import { askModel } from "./provider/ask-model.ts";
+import { findLocalModels } from "./provider/find-local-models.ts";
 import type { SetupDeps } from "./setup.types.ts";
 import { waitForAnki } from "./wait-for-anki.ts";
 

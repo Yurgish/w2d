@@ -2,8 +2,8 @@ import { ProviderId } from "@w2d/llm-openai-compatible";
 import { Command, Option } from "commander";
 import type { CommandDeps } from "#commands/commands.types.ts";
 import { formatAddResult } from "#present/add-result/format-add-result.ts";
-import { describeCliError } from "#present/describe-cli-error.ts";
-import { describeFailure } from "#present/describe-failure.ts";
+import { describeCliError } from "#present/errors/describe-cli-error.ts";
+import { describeFailure } from "#present/errors/describe-failure.ts";
 import type { ProviderOverrides } from "./add-word.types.ts";
 
 interface Flags extends ProviderOverrides {

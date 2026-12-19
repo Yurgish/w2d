@@ -1,8 +1,8 @@
 import { Command } from "commander";
 import type { CommandDeps } from "#commands/commands.types.ts";
 import { formatAttempt } from "#present/attempt/format-attempt.ts";
-import { describeCliError } from "#present/describe-cli-error.ts";
-import { describeFailure } from "#present/describe-failure.ts";
+import { describeCliError } from "#present/errors/describe-cli-error.ts";
+import { describeFailure } from "#present/errors/describe-failure.ts";
 import { findAttempts } from "./find-attempts.ts";
 
 export function whyCommand({ logPath, show }: Pick<CommandDeps, "logPath" | "show">): Command {

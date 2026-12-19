@@ -1,6 +1,6 @@
 import type { Config } from "#adapters/config-file/config.schema.ts";
-import { ankiHelpPage } from "#present/anki-help-page.ts";
-import { describeDiagnosis } from "#present/describe-diagnosis.ts";
+import { ankiHelpPage } from "#present/errors/anki-help-page.ts";
+import { describeDiagnosis } from "#present/errors/describe-diagnosis.ts";
 import type { SetupDeps } from "./setup.types.ts";
 
 const AGAIN = "again";

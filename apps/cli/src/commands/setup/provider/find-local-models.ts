@@ -1,12 +1,12 @@
 import type { ProviderId } from "@w2d/llm-openai-compatible";
 import { providerLabels } from "#present/provider-labels.ts";
-import type { ProviderAccess, SetupDeps } from "./setup.types.ts";
+import type { ProviderAccess, ProviderDeps } from "./provider.types.ts";
 
 /** Setup goes on without the models: the user can start the provider later. */
 export async function findLocalModels(
   provider: ProviderId,
   options: { readonly baseUrl: string; readonly model: string },
-  { terminal, listModels }: SetupDeps,
+  { terminal, listModels }: ProviderDeps,
 ): Promise<ProviderAccess> {
   const { name } = providerLabels[provider];
   const { baseUrl, model } = options;

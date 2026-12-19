@@ -1,5 +1,5 @@
 import type { Attempt, AttemptNote } from "#adapters/attempt-log/attempt.schema.ts";
-import { describeDiagnosis } from "#present/describe-diagnosis.ts";
+import { describeDiagnosis } from "#present/errors/describe-diagnosis.ts";
 import { formatTranslations } from "#present/format-senses.ts";
 import { formatNote } from "./format-note.ts";
 import { formatSection } from "./format-section.ts";

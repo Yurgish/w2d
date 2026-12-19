@@ -6,8 +6,8 @@ import { openPage } from "#adapters/terminal/open-page.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import { runSetup } from "#commands/setup/run-setup.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
-import type { Environment } from "./environment.types.ts";
-import { findAnkiProblem } from "./find-anki-problem.ts";
+import { findAnkiProblem } from "./anki/find-anki-problem.ts";
+import type { Environment } from "./environment/environment.types.ts";
 
 /** The result asks the questions; `current` gives the suggested answers. */
 export function createSetup(

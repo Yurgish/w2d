@@ -3,9 +3,19 @@ import { ok } from "@w2d/core";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { hasModel, isSameModel } from "#shared/has-model.ts";
-import type { ModelQuestion } from "./setup.types.ts";
 
 const OTHER = ":other";
+
+interface ModelQuestion {
+  readonly providerName: string;
+  readonly defaultModel: string;
+  /** The model in the settings, if it belongs to the chosen provider. */
+  readonly current: string | undefined;
+  /** What the provider offers; `undefined` if it could not be asked. */
+  readonly models: readonly string[] | undefined;
+  /** A local provider lists only installed models, so all of them are offered. */
+  readonly offerAll: boolean;
+}
 
 export async function askModel(
   terminal: Terminal,

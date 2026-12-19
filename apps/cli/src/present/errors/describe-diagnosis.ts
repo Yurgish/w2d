@@ -1,8 +1,8 @@
 import { ANKI_CONNECT_CODE, ankiPages } from "@w2d/deck-anki-connect";
 import { apiKeyVariable } from "@w2d/llm-openai-compatible";
+import { providerLabels } from "#present/provider-labels.ts";
 import type { Diagnosis } from "#shared/diagnosis.schema.ts";
 import { languageName } from "#shared/language-name.ts";
-import { providerLabels } from "./provider-labels.ts";
 
 /** What is wrong and what to do. */
 export function describeDiagnosis(error: Diagnosis): string {

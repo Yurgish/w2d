@@ -7,13 +7,13 @@ import { loadConfig } from "#adapters/config-file/load-config.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { PreparedAdd, ProviderOverrides } from "#commands/add/add-word.types.ts";
 import { recordAttempt } from "#commands/add/record-attempt.ts";
-import { describeCliError } from "#present/describe-cli-error.ts";
+import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import { FIRST_RUN } from "#present/first-run.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
-import { chooseProvider } from "./choose-provider.ts";
 import { createAddWordDeps } from "./create-add-word-deps.ts";
 import { createSetup } from "./create-setup.ts";
-import type { Environment } from "./environment.types.ts";
+import type { Environment } from "./environment/environment.types.ts";
+import { chooseProvider } from "./provider/choose-provider.ts";
 
 /** Reads the settings once, so the result can add many words. */
 export async function createAdd(
