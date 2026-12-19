@@ -3,7 +3,7 @@ import { ok } from "@w2d/core";
 import { z } from "zod";
 import { callAnki } from "#connection/call-anki.ts";
 import type { AnkiConnection } from "#connection/call-anki.types.ts";
-import type { NoteMedia } from "#note/note-media.types.ts";
+import type { NoteMedia } from "#note/pronunciation/note-media.types.ts";
 
 /**
  * Stores nothing if Anki will refuse the note, e.g. a duplicate: the file would be left unused.

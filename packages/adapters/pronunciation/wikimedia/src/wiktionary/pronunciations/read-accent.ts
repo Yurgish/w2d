@@ -1,8 +1,8 @@
 import type { Accent } from "@w2d/core";
 import { DomUtils } from "htmlparser2";
+import { childElements, hasClass } from "#wiktionary/page/html-element.ts";
+import type { HtmlElement } from "#wiktionary/page/html-element.types.ts";
 import { ACCENT_REGIONS } from "./accent-regions.ts";
-import { childElements, hasClass } from "./html-element.ts";
-import type { HtmlElement } from "./html-element.types.ts";
 
 /** Reads the accent that a line or an audio player is marked with. */
 export function readAccent(line: HtmlElement): Accent | null {

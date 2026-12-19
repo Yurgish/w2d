@@ -1,7 +1,7 @@
 import type { Pronunciation } from "@w2d/core";
+import type { Section } from "#wiktionary/page/section.types.ts";
 import { PARTS_OF_SPEECH } from "./parts-of-speech.ts";
 import { readSounds } from "./read-sounds.ts";
-import type { Section } from "./section.types.ts";
 
 /** A word of several origins has a pronunciation for each of them. */
 export function parsePronunciations(sections: readonly Section[]): Pronunciation[] {

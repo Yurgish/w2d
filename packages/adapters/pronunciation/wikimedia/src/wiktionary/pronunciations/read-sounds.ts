@@ -1,7 +1,7 @@
 import type { Accent, Recording, Transcription } from "@w2d/core";
 import { DomUtils } from "htmlparser2";
-import { childElements, hasClass } from "./html-element.ts";
-import type { HtmlElement } from "./html-element.types.ts";
+import { childElements, hasClass } from "#wiktionary/page/html-element.ts";
+import type { HtmlElement } from "#wiktionary/page/html-element.types.ts";
 import { readAccent } from "./read-accent.ts";
 
 /** Not a rhyme such as `-iːl`, and not a part of a word such as `/-tə/`. */
