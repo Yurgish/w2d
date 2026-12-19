@@ -9,9 +9,9 @@ import { formatPartOfSpeech } from "#format/format-part-of-speech.ts";
 import { formatWord } from "#format/format-word.ts";
 import { uniqueNonEmpty } from "#format/unique-non-empty.ts";
 import type { BuildNoteError, NoteDraft } from "./build-note.types.ts";
-import { buildPronunciation } from "./build-pronunciation.ts";
 import { buildTags } from "./build-tags.ts";
 import { NoteOptions } from "./note-options.schema.ts";
+import { buildPronunciation } from "./pronunciation/build-pronunciation.ts";
 
 const META_VERSION = 2;
 

@@ -1,0 +1,34 @@
+import { err, ok } from "@w2d/core";
+import { vi } from "vitest";
+import type { Terminal } from "#adapters/terminal/terminal.types.ts";
+
+/** For tests: gives the answers in order and fails like a script when there are none left. */
+export function stubTerminal(...answers: (string | boolean | string[])[]) {
+  const questions: string[] = [];
+  const warnings: string[] = [];
+  const notes: string[] = [];
+  const reply = (message: string) => {
+    questions.push(message);
+    const answer = answers.shift();
+    return answer === undefined
+      ? err({ code: "no_terminal" as const, question: message })
+      : ok(answer as never);
+  };
+  const terminal: Terminal = {
+    info: (message) => void notes.push(message),
+    warn: (message) => void warnings.push(message),
+    confirm: vi.fn(async (message) => {
+      const answer = reply(message);
+      if (!answer.ok) {
+        return answer;
+      }
+      return answer.value ? ok(undefined) : err({ code: "cancelled" as const });
+    }),
+    select: vi.fn(async (message) => reply(message)),
+    selectMany: vi.fn(async (message) => reply(message)),
+    ask: vi.fn(async (message) => reply(message)),
+    secret: vi.fn(async (message) => reply(message)),
+    withProgress: (_message, task) => task(),
+  };
+  return { terminal, questions, warnings, notes };
+}

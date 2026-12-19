@@ -10,12 +10,12 @@
     "build": "turbo run build",
     "test": "turbo run test",
     "typecheck": "turbo run typecheck",
-    "evals": "turbo run build --output-logs=errors-only && pnpm --filter @w2d/evals start",
-    "dev": "node apps/cli/src/dev/build.ts && node apps/cli/src/dev/start.ts",
-    "dev:reset": "node apps/cli/src/dev/build.ts && node apps/cli/src/dev/reset.ts",
+    "dev:cli": "pnpm -s --filter @w2d/cli dev",
+    "dev:cli:reset": "pnpm -s --filter @w2d/cli dev:reset",
+    "evals": "pnpm -s --filter @w2d/evals start",
     "lint": "biome check . && pnpm lint:types",
     "lint:fix": "biome check --write . && pnpm lint:types",
-    "lint:types": "turbo run build --output-logs=errors-only && oxlint .",
+    "lint:types": "turbo run lint:types --output-logs=errors-only",
     "format": "biome format --write ."
   },
   "devDependencies": {

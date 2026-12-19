@@ -11,7 +11,10 @@
     "w2d": "./src/index.ts"
   },
   "scripts": {
+    "dev": "node --conditions=@w2d/source --env-file-if-exists=../../.env src/dev/start.ts",
+    "dev:reset": "node --conditions=@w2d/source --env-file-if-exists=../../.env src/dev/reset.ts",
     "typecheck": "tsc -p tsconfig.json",
+    "lint:types": "oxlint -c ../../oxlint.config.ts .",
     "test": "vitest run"
   },
   "dependencies": {

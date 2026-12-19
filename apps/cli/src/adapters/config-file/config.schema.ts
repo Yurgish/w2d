@@ -1,0 +1,49 @@
+import { primaryLanguage, TranscriptionStyle } from "@w2d/core";
+import { AnkiConnectOptions, CardOptions, NoteOptions } from "@w2d/deck-anki-connect";
+import { ProviderId } from "@w2d/llm-openai-compatible";
+import { z } from "zod";
+import { languageName } from "#shared/language-name.ts";
+import { SourceName } from "./source-name.schema.ts";
+
+const LanguageCode = z
+  .string()
+  .refine((code) => languageName(code) !== undefined, "Not a language code, use e.g. en or pt-BR");
+
+// Strict, because people edit the file by hand: a misspelled setting must not be ignored.
+export const Config = z.strictObject({
+  profile: z
+    .strictObject({ nativeLang: LanguageCode, learningLang: LanguageCode })
+    .refine(
+      ({ nativeLang, learningLang }) =>
+        primaryLanguage(nativeLang) !== primaryLanguage(learningLang),
+      "nativeLang and learningLang must be different languages",
+    ),
+  llm: z
+    .strictObject({ provider: ProviderId.default("gemini"), model: z.string().min(1).optional() })
+    .prefault({}),
+  anki: z
+    .strictObject({
+      ...AnkiConnectOptions.shape,
+      /** If not set, the name comes from the language pair. */
+      deck: z.string().min(1).optional(),
+    })
+    .prefault({}),
+  note: NoteOptions.strict().prefault({}),
+  cards: CardOptions.strict().prefault({}),
+  pronunciation: z
+    .strictObject({
+      /** In the order of priority; an empty list turns audio and transcriptions off. */
+      sources: z.array(SourceName).default(["wikimedia"]),
+      /** Replaces `sources` for a language. */
+      sourcesByLanguage: z.record(LanguageCode, z.array(SourceName)).default({}),
+      transcription: TranscriptionStyle.default("simple"),
+    })
+    .prefault({}),
+  log: z
+    .strictObject({
+      /** How many attempts to keep for `w2d why`; 0 turns the log off. */
+      limit: z.int().min(0).default(500),
+    })
+    .prefault({}),
+});
+export type Config = z.infer<typeof Config>;

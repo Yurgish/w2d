@@ -1,4 +1,4 @@
-export { listModels } from "#models/list-models.ts";
+export { type ListModels, listModels } from "#models/list-models.ts";
 export { apiKeyVariable } from "#presets/api-key-variable.ts";
 export { ProviderId } from "#presets/provider-id.schema.ts";
 export { resolvePreset } from "#presets/resolve-preset.ts";

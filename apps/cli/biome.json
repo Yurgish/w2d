@@ -1,0 +1,398 @@
+{
+  "root": false,
+  "extends": "//",
+  "overrides": [
+    {
+      "includes": ["src/**"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@clack/prompts": "Only create-terminal.ts and show-output.ts in src/adapters/terminal/ print."
+                },
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Import from another folder of the package with # (see imports in package.json)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/**",
+        "!src/composition/**",
+        "!src/dev/**",
+        "!src/index.ts",
+        "!src/**/*.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@clack/prompts": "Only create-terminal.ts and show-output.ts in src/adapters/terminal/ print.",
+                  "@w2d/deck-anki-connect": {
+                    "importNames": [
+                      "ankiDataFolders",
+                      "checkAnki",
+                      "createVocabNoteType",
+                      "openDeck"
+                    ],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/llm-openai-compatible": {
+                    "importNames": ["createOpenAiCompatible", "listModels"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
+                  "@w2d/prompts": {
+                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/pronunciation-wikimedia": {
+                    "importNames": ["createWikimediaSource"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Import from another folder of the package with # (see imports in package.json)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/commands/**", "!src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@clack/prompts": "Only create-terminal.ts and show-output.ts in src/adapters/terminal/ print.",
+                  "@w2d/deck-anki-connect": {
+                    "importNames": [
+                      "ankiDataFolders",
+                      "checkAnki",
+                      "createVocabNoteType",
+                      "openDeck"
+                    ],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/llm-openai-compatible": {
+                    "importNames": ["createOpenAiCompatible", "listModels"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
+                  "@w2d/prompts": {
+                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/pronunciation-wikimedia": {
+                    "importNames": ["createWikimediaSource"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Import from another folder of the package with # (see imports in package.json)."
+                  },
+                  {
+                    "group": ["#composition/**"],
+                    "message": "A command gets what it needs as a parameter: index.ts puts it together."
+                  },
+                  {
+                    "group": ["#commands/*/**"],
+                    "message": "A command does not import another command. Its own files are imported with ./."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/adapters/**", "!src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@clack/prompts": "Only create-terminal.ts and show-output.ts in src/adapters/terminal/ print.",
+                  "@w2d/deck-anki-connect": {
+                    "importNames": [
+                      "ankiDataFolders",
+                      "checkAnki",
+                      "createVocabNoteType",
+                      "openDeck"
+                    ],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/llm-openai-compatible": {
+                    "importNames": ["createOpenAiCompatible", "listModels"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
+                  "@w2d/prompts": {
+                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/pronunciation-wikimedia": {
+                    "importNames": ["createWikimediaSource"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Import from another folder of the package with # (see imports in package.json)."
+                  },
+                  {
+                    "group": ["#commands/**", "#composition/**"],
+                    "message": "Commands use adapters, not the other way around."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/adapters/terminal/create-terminal.ts",
+        "src/adapters/terminal/show-output.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@w2d/deck-anki-connect": {
+                    "importNames": [
+                      "ankiDataFolders",
+                      "checkAnki",
+                      "createVocabNoteType",
+                      "openDeck"
+                    ],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/llm-openai-compatible": {
+                    "importNames": ["createOpenAiCompatible", "listModels"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
+                  "@w2d/prompts": {
+                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/pronunciation-wikimedia": {
+                    "importNames": ["createWikimediaSource"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Import from another folder of the package with # (see imports in package.json)."
+                  },
+                  {
+                    "group": ["#commands/**", "#composition/**"],
+                    "message": "Commands use adapters, not the other way around."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/adapters/terminal/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {},
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Import from another folder of the package with # (see imports in package.json)."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/present/**", "!src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@clack/prompts": "Only create-terminal.ts and show-output.ts in src/adapters/terminal/ print.",
+                  "@w2d/deck-anki-connect": {
+                    "importNames": [
+                      "ankiDataFolders",
+                      "checkAnki",
+                      "createVocabNoteType",
+                      "openDeck"
+                    ],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/llm-openai-compatible": {
+                    "importNames": ["createOpenAiCompatible", "listModels"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
+                  "@w2d/prompts": {
+                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/pronunciation-wikimedia": {
+                    "importNames": ["createWikimediaSource"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Import from another folder of the package with # (see imports in package.json)."
+                  },
+                  {
+                    "group": [
+                      "#commands/**",
+                      "#composition/**",
+                      "node:*",
+                      "node:*/**",
+                      "!node:util"
+                    ],
+                    "message": "src/present/ only turns data into text."
+                  },
+                  {
+                    "group": [
+                      "#adapters/**",
+                      "!#adapters/**/*.schema.ts",
+                      "!#adapters/**/*.types.ts"
+                    ],
+                    "message": "src/present/ takes only schemas and types from adapters."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": ["src/shared/**", "!src/**/*.test.ts"],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedImports": {
+              "level": "error",
+              "options": {
+                "paths": {
+                  "@clack/prompts": "Only create-terminal.ts and show-output.ts in src/adapters/terminal/ print.",
+                  "@w2d/deck-anki-connect": {
+                    "importNames": [
+                      "ankiDataFolders",
+                      "checkAnki",
+                      "createVocabNoteType",
+                      "openDeck"
+                    ],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/llm-openai-compatible": {
+                    "importNames": ["createOpenAiCompatible", "listModels"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
+                  "@w2d/prompts": {
+                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  },
+                  "@w2d/pronunciation-wikimedia": {
+                    "importNames": ["createWikimediaSource"],
+                    "message": "Only src/composition/ creates and calls adapters."
+                  }
+                },
+                "patterns": [
+                  {
+                    "group": ["../**"],
+                    "message": "Import from another folder of the package with # (see imports in package.json)."
+                  },
+                  {
+                    "group": [
+                      "#adapters/**",
+                      "#commands/**",
+                      "#composition/**",
+                      "#present/**",
+                      "node:*",
+                      "node:*/**"
+                    ],
+                    "message": "src/shared/ does not depend on other folders."
+                  }
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    {
+      "includes": [
+        "src/**",
+        "!src/composition/**",
+        "!src/dev/**",
+        "!src/index.ts",
+        "!src/adapters/terminal/create-terminal.ts",
+        "!src/adapters/terminal/show-output.ts",
+        "!src/**/*.test.ts"
+      ],
+      "linter": {
+        "rules": {
+          "style": {
+            "noRestrictedGlobals": {
+              "level": "error",
+              "options": {
+                "deniedGlobals": {
+                  "process": "Take it as a parameter: src/composition/ reads the environment."
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  ]
+}

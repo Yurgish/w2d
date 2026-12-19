@@ -45,6 +45,8 @@ export async function listModels(
   return ok(models.data.map(({ id }) => id.replace(/^models\//u, "")));
 }
 
+export type ListModels = typeof listModels;
+
 function readModels(body: string): ModelList | undefined {
   try {
     return ModelList.safeParse(JSON.parse(body)).data;

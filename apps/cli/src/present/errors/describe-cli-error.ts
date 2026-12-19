@@ -1,0 +1,45 @@
+import { apiKeyVariable } from "@w2d/llm-openai-compatible";
+import { providerLabels } from "#present/provider-labels.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
+
+export function describeCliError(error: CliError): string {
+  switch (error.code) {
+    case "config_invalid":
+      return `Wrong settings in ${error.path}\n${error.detail}`;
+    case "config_not_json":
+      return `${error.path} is not valid JSON: ${error.detail}`;
+
+    case "api_key_missing":
+      return `No API key for ${error.provider}: run "w2d setup", or set ${apiKeyVariable(error.provider)}`;
+    case "environment_key_rejected":
+      return `${providerLabels[error.provider].name} did not accept the key in ${apiKeyVariable(error.provider)}: ${error.detail}`;
+    case "keychain_failed":
+      return describeKeychainError(error);
+
+    case "log_unreadable":
+      return `Cannot read the log: ${error.detail}`;
+    case "log_turned_off":
+      return `The log is off until the next start: ${error.detail}`;
+    case "log_empty":
+      return "The log is empty";
+    case "word_not_in_log":
+      return `"${error.word}" is not in the log`;
+
+    case "no_terminal":
+      return `Run in a terminal to answer: ${error.question}`;
+    case "cancelled":
+      return "Cancelled, nothing was changed";
+  }
+}
+
+function describeKeychainError({
+  provider,
+  reason,
+}: Extract<CliError, { code: "keychain_failed" }>): string {
+  switch (reason.code) {
+    case "unavailable":
+      return `The system keychain is not available: ${reason.message}\nOn Linux it needs Secret Service, e.g. GNOME Keyring or KWallet. Or set the ${apiKeyVariable(provider)} environment variable`;
+    case "failed":
+      return `Could not use the system keychain: ${reason.message}`;
+  }
+}

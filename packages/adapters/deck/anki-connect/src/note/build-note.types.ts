@@ -1,6 +1,6 @@
 import type { Analysis } from "@w2d/core";
 import type { NoteField } from "./note-fields.ts";
-import type { NoteMedia } from "./note-media.types.ts";
+import type { NoteMedia } from "./pronunciation/note-media.types.ts";
 
 export interface NoteDraft {
   /** The `Word` field as plain text, for messages. */
