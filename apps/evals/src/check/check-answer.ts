@@ -1,6 +1,6 @@
 import type { Analysis, LookupInput } from "@w2d/core";
 import { primaryLanguage, splitByTarget } from "@w2d/core";
-import type { Expectation } from "../cases/eval-set.schema.ts";
+import type { Expectation } from "#cases/eval-set.schema.ts";
 import { nativeLetter } from "./native-letter.ts";
 
 export function checkAnswer(

@@ -1,12 +1,12 @@
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { ProviderId, resolvePreset } from "@w2d/llm-openai-compatible";
-import type { Config } from "../config/config.schema.ts";
-import { updateConfigFile } from "../config/update-config-file.ts";
-import { providerLabels } from "../provider/provider-labels.ts";
-import { apiKeySecretName } from "../secret/api-key-secret-name.ts";
-import { describeSecretError } from "../secret/describe-secret-error.ts";
-import type { CliError } from "../shared/cli-error.types.ts";
+import type { Config } from "#config/config.schema.ts";
+import { updateConfigFile } from "#config/update-config-file.ts";
+import { providerLabels } from "#provider/provider-labels.ts";
+import { apiKeySecretName } from "#secret/api-key-secret-name.ts";
+import { describeSecretError } from "#secret/describe-secret-error.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
 import { askApiKey } from "./ask-api-key.ts";
 import { askLanguage } from "./ask-language.ts";
 import { askModel } from "./ask-model.ts";

@@ -1,12 +1,12 @@
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import type { AnkiError } from "@w2d/anki";
+import type { DeckError } from "@w2d/core";
 import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import { explainAnkiError } from "./explain-anki-error.ts";
 
 const URL = "http://127.0.0.1:8765";
-const closed: AnkiError = { code: "unavailable", message: "No answer" };
+const closed: DeckError = { code: "unavailable", message: "No answer" };
 
 let folder: string;
 beforeEach(async () => {

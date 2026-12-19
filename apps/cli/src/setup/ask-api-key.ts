@@ -2,9 +2,9 @@ import type { LlmError, Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import type { ProviderId } from "@w2d/llm-openai-compatible";
 import { apiKeyVariable } from "@w2d/llm-openai-compatible";
-import { providerLabels } from "../provider/provider-labels.ts";
-import { findApiKey } from "../secret/find-api-key.ts";
-import type { CliError } from "../shared/cli-error.types.ts";
+import { providerLabels } from "#provider/provider-labels.ts";
+import { findApiKey } from "#secret/find-api-key.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
 import type { ProviderAccess, SetupDeps } from "./setup.types.ts";
 
 const KEEP = "keep";

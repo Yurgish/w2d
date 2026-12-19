@@ -1,38 +1,26 @@
-import type { AnkiDeck, NoteOptions } from "@w2d/anki";
 import type {
-  Analysis,
+  AddedWord,
+  Deck,
+  DeckError,
   FindReadingsDeps,
   LlmError,
   LlmProvider,
   LookupInput,
   Profile,
   Result,
-  WordPronunciation,
 } from "@w2d/core";
-import type { CliError } from "../shared/cli-error.types.ts";
-import type { Terminal } from "../terminal/terminal.types.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
+import type { Terminal } from "#terminal/terminal.types.ts";
 
 export interface AddWordDeps {
   readonly profile: Profile;
-  readonly noteOptions: NoteOptions;
   readonly llm: LlmProvider;
-  /** What went wrong and what to do, ready to show. */
-  readonly explainLlmError: (error: LlmError) => Promise<string>;
   readonly pronunciation: FindReadingsDeps;
   readonly terminal: Terminal;
-  readonly openDeck: () => Promise<Result<AnkiDeck, CliError>>;
-}
-
-export interface AddedWord {
-  /** As written on the card, e.g. with an article. */
-  readonly word: string;
-  /** Only with the meanings that are on this card. */
-  readonly analysis: Analysis;
-  /** `undefined` if nobody looked for it. */
-  readonly pronunciation: WordPronunciation | undefined;
-  readonly deck: string;
-  /** The content went into a note that was already in the deck. */
-  readonly replaced: boolean;
+  readonly openDeck: () => Promise<Result<Deck, DeckError>>;
+  /** Both return what went wrong and what to do, ready to show. */
+  readonly explainLlmError: (error: LlmError) => Promise<string>;
+  readonly explainDeckError: (error: DeckError) => string;
 }
 
 export type AddedNote = Result<AddedWord, CliError>;

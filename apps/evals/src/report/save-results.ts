@@ -1,6 +1,6 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
-import type { CaseResult } from "../run/run-cases.types.ts";
+import type { CaseResult } from "#run/run-cases.types.ts";
 import type { RunInfo } from "./save-results.types.ts";
 
 const FOLDER = fileURLToPath(new URL("../../results/", import.meta.url));

@@ -1,8 +1,8 @@
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
-import { hasModel, isSameModel } from "../provider/has-model.ts";
-import type { CliError } from "../shared/cli-error.types.ts";
-import type { Terminal } from "../terminal/terminal.types.ts";
+import { hasModel, isSameModel } from "#provider/has-model.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
+import type { Terminal } from "#terminal/terminal.types.ts";
 import type { ModelQuestion } from "./setup.types.ts";
 
 const OTHER = ":other";

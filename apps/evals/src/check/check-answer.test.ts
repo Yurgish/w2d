@@ -1,6 +1,6 @@
 import type { Analysis } from "@w2d/core";
 import { describe, expect, it } from "vitest";
-import type { Expectation } from "../cases/eval-set.schema.ts";
+import type { Expectation } from "#cases/eval-set.schema.ts";
 import { checkAnswer } from "./check-answer.ts";
 
 const input = { text: "picked it up", context: "She picked it up." };

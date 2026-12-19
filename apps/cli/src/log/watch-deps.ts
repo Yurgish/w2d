@@ -1,9 +1,8 @@
-import type { AnkiDeck } from "@w2d/anki";
-import type { LlmProvider, WordSource } from "@w2d/core";
+import type { Deck, LlmProvider, WordSource } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { z } from "zod";
-import type { AddWordDeps } from "../add/add-word.types.ts";
-import type { Terminal } from "../terminal/terminal.types.ts";
+import type { AddWordDeps } from "#add/add-word.types.ts";
+import type { Terminal } from "#terminal/terminal.types.ts";
 import type { AttemptEvents } from "./log.types.ts";
 
 /** The same dependencies, but everything that goes through them is also added to `events`. */
@@ -107,21 +106,21 @@ function watchTerminal(terminal: Terminal, { questions }: AttemptEvents): Termin
   };
 }
 
-function watchDeck(deck: AnkiDeck, { duplicates, replaced }: AttemptEvents): AnkiDeck {
+function watchDeck(deck: Deck, { duplicates, replaced }: AttemptEvents): Deck {
   return {
     ...deck,
-    async findSameWord(note) {
-      const existing = await deck.findSameWord(note);
+    async findSame(entry) {
+      const existing = await deck.findSame(entry);
       if (existing.ok) {
         duplicates.push(...existing.value.map(({ senses }) => senses));
       }
       return existing;
     },
-    replaceNote(existing, note) {
+    replace(existing, entry) {
       const { id, fields, tags } = existing;
       // Before the answer: without it, nobody knows whether Anki has changed the note.
       replaced.push({ id, fields, tags });
-      return deck.replaceNote(existing, note);
+      return deck.replace(existing, entry);
     },
   };
 }

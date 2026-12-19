@@ -1,6 +1,6 @@
 import { styleText } from "node:util";
-import { formatSenses } from "../add/describe-duplicate.ts";
-import type { Attempt } from "../log/attempt.schema.ts";
+import { formatSenses } from "#add/describe-duplicate.ts";
+import type { Attempt } from "#log/attempt.schema.ts";
 import { formatAiCall } from "./format-ai-call.ts";
 import { formatNotes, formatOutcome, formatReason } from "./format-outcome.ts";
 import { formatSearch } from "./format-search.ts";

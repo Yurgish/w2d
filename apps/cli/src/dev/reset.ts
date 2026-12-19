@@ -1,6 +1,6 @@
 import { z } from "zod";
-import { loadRepoEnv } from "../config/load-repo-env.ts";
-import { printFailure } from "../report/print-report.ts";
+import { loadRepoEnv } from "#config/load-repo-env.ts";
+import { printFailure } from "#report/print-report.ts";
 import { resetSandbox } from "./reset-sandbox.ts";
 import { SANDBOX_ENV } from "./sandbox.ts";
 import { SandboxPart } from "./sandbox-part.schema.ts";

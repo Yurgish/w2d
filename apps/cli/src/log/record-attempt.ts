@@ -1,6 +1,6 @@
 import type { Chosen, LookupInput, MissingReason, Result, WordPronunciation } from "@w2d/core";
-import { addWord } from "../add/add-word.ts";
-import type { AddedNote, AddWordDeps, AddWordResult } from "../add/add-word.types.ts";
+import { addWord } from "#add/add-word.ts";
+import type { AddedNote, AddWordDeps, AddWordResult } from "#add/add-word.types.ts";
 import type { Attempt, AttemptSettings } from "./attempt.schema.ts";
 import type { AttemptEvents, AttemptLog } from "./log.types.ts";
 import { watchDeps } from "./watch-deps.ts";

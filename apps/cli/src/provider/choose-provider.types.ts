@@ -1,5 +1,5 @@
 import type { ProviderId, ResolvedPreset } from "@w2d/llm-openai-compatible";
-import type { FoundKey } from "../secret/found-key.types.ts";
+import type { FoundKey } from "#secret/found-key.types.ts";
 
 /** Flags and environment variables: they win over the config file. */
 export interface ProviderOverrides {

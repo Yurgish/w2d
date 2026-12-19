@@ -1,5 +1,5 @@
-import { checkAnki } from "@w2d/anki";
-import type { Config } from "../config/config.schema.ts";
+import { checkAnki } from "@w2d/deck-anki-connect";
+import type { Config } from "#config/config.schema.ts";
 import type { AnkiHelp } from "./anki-help.types.ts";
 import { currentSystem } from "./current-system.ts";
 import { explainAnkiError } from "./explain-anki-error.ts";

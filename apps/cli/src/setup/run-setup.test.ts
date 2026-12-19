@@ -4,9 +4,9 @@ import { dirname, join } from "node:path";
 import type { SecretError } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { loadConfig } from "../config/load-config.ts";
-import { stubSecrets } from "../secret/stub-secrets.ts";
-import { stubTerminal } from "../terminal/stub-terminal.ts";
+import { loadConfig } from "#config/load-config.ts";
+import { stubSecrets } from "#secret/stub-secrets.ts";
+import { stubTerminal } from "#terminal/stub-terminal.ts";
 import { runSetup } from "./run-setup.ts";
 import type { SetupDeps } from "./setup.types.ts";
 

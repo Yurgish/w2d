@@ -1,16 +1,17 @@
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import type { AnkiError, AnkiSystem } from "@w2d/anki";
-import { ANKI_CONNECT_CODE, ankiDataFolders, ankiPages } from "@w2d/anki";
+import type { DeckError } from "@w2d/core";
+import type { AnkiSystem } from "@w2d/deck-anki-connect";
+import { ANKI_CONNECT_CODE, ankiDataFolders, ankiPages } from "@w2d/deck-anki-connect";
 import type { AnkiHelp } from "./anki-help.types.ts";
-import { describeAnkiError } from "./describe-anki-error.ts";
+import { describeDeckError } from "./describe-deck-error.ts";
 
 const LOCAL_HOSTS = new Set(["127.0.0.1", "localhost", "[::1]"]);
 
 /** A closed Anki and a missing one give the same error, so this looks at the files of Anki. */
-export function explainAnkiError(error: AnkiError, url: string, system: AnkiSystem): AnkiHelp {
+export function explainAnkiError(error: DeckError, url: string, system: AnkiSystem): AnkiHelp {
   if (error.code !== "unavailable" || !LOCAL_HOSTS.has(new URL(url).hostname)) {
-    return { message: describeAnkiError(error).message };
+    return { message: describeDeckError(error).message };
   }
 
   // Not certain: Anki can be started with another data folder.

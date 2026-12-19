@@ -1,7 +1,7 @@
 import { readFile } from "node:fs/promises";
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
-import type { CliError } from "../shared/cli-error.types.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
 
 /** The file as it is, not checked yet. `undefined` if there is no file. */
 export async function readConfigJson(path: string): Promise<Result<unknown, CliError>> {

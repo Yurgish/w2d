@@ -1,4 +1,4 @@
-import type { Config } from "../config/config.schema.ts";
+import type { Config } from "#config/config.schema.ts";
 import type { SetupDeps } from "./setup.types.ts";
 
 const AGAIN = "again";
