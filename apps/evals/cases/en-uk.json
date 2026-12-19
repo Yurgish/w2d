@@ -463,6 +463,140 @@
         "lemma": "ordeal",
         "translation": ["випробування"]
       }
+    },
+    {
+      "note": "Slang: the usual meaning is wrong here",
+      "input": {
+        "text": "bombing",
+        "context": "The type of eats u n bro get after bombing ur finals together"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "bomb",
+        "register": ["informal", "slang"],
+        "translation": ["провал", "завал"]
+      }
+    },
+    {
+      "note": "Slang: the usual meaning is wrong here",
+      "input": {
+        "text": "choked",
+        "context": "I knew all the answers, but I totally choked when the professor called on me"
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "choke",
+        "register": ["informal", "slang"],
+        "translation": [
+          "розгуб",
+          "запанік",
+          "ступор",
+          "заціпен",
+          "завали",
+          "провал",
+          "облажа",
+          "зніяков"
+        ]
+      }
+    },
+    {
+      "note": "Slang: the usual meaning is wrong here",
+      "input": {
+        "text": "ghosted",
+        "context": "We were supposed to do this group project together, and bro literally ghosted me."
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "ghost",
+        "register": ["informal", "slang"],
+        "translation": [
+          "ігнор",
+          "зник",
+          "злити",
+          "зли",
+          "мороз",
+          "кину",
+          "гост",
+          "припинити спілк",
+          "обірвати"
+        ]
+      }
+    },
+    {
+      "note": "Slang: the usual meaning is wrong here",
+      "input": {
+        "text": "crash out",
+        "context": "If my code doesn't compile after three hours of debugging, I’m gonna crash out."
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "crash out",
+        "entryType": "phrasal_verb",
+        "register": ["informal", "slang"],
+        "translation": [
+          "зірва",
+          "зрива",
+          "психа",
+          "вибух",
+          "сказ",
+          "глузд",
+          "контрол",
+          "озвір",
+          "розлют",
+          "істери"
+        ]
+      }
+    },
+    {
+      "note": "Slang: the usual meaning is wrong here",
+      "input": {
+        "text": "fried",
+        "context": "Don't ask me any math questions right now, my brain is completely fried."
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "fried",
+        "register": ["informal", "slang"],
+        "translation": ["виснаж", "перевтом", "втомл", "не вар", "перегр", "закип"]
+      }
+    },
+    {
+      "note": "Slang: the usual meaning is wrong here",
+      "input": {
+        "text": "lock in",
+        "context": "Exam is in 4 hours, time to lock in."
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "lock in",
+        "entryType": "phrasal_verb",
+        "register": ["informal", "slang"],
+        "translation": ["зосеред", "сконцентр", "сфокус", "налашт"]
+      }
+    },
+    {
+      "note": "Slang",
+      "input": {
+        "text": "doomscrolling",
+        "context": "Instead of studying for finals, I spent four hours doomscrolling TikTok."
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "doomscroll",
+        "translation": ["думскрол", "скрол", "горта"]
+      }
+    },
+    {
+      "note": "Slang: the usual meaning is wrong here",
+      "input": {
+        "text": "humbled",
+        "context": "That first calculus exam really humbled the whole class."
+      },
+      "expect": {
+        "status": "ok",
+        "lemma": "humble",
+        "translation": ["місц", "пих", "земл", "провч", "гонор", "смир", "упокор"]
+      }
     }
   ]
 }
