@@ -18,6 +18,7 @@ import { recordAttempt } from "../log/record-attempt.ts";
 import { createSources } from "../pronunciation/create-sources.ts";
 import { chooseProvider } from "../provider/choose-provider.ts";
 import type { ProviderOverrides } from "../provider/choose-provider.types.ts";
+import { explainLlmError } from "../provider/explain-llm-error.ts";
 import { runSetup } from "../setup/run-setup.ts";
 import type { CliError } from "../shared/cli-error.types.ts";
 import { openPage } from "../terminal/open-page.ts";
@@ -50,6 +51,10 @@ export async function prepareAdd(
     profile: { nativeLang: profile.nativeLang, learningLangs: [profile.learningLang] },
     noteOptions: note,
     llm: ai,
+    explainLlmError: (error) =>
+      terminal.withProgress("Checking what went wrong", () =>
+        explainLlmError(error, provider.value, listModels),
+      ),
     pronunciation: {
       sources,
       style: pronunciation.transcription,

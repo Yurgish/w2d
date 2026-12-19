@@ -65,11 +65,13 @@ w2d add give up --provider ollama --model gemma3
 w2d why bow                         # how the word was added, or why it was not
 ```
 
-`--provider` and `--model` can stand before or after `add`. Without linking: `node apps/cli/src/index.ts`. Run `pnpm build` again after a change in `packages/`.
+`w2d --help` shows examples and the environment variables. `--provider` and `--model` belong to `add`. Without linking: `node apps/cli/src/index.ts`. Run `pnpm build` again after a change in `packages/`.
 
 `w2d setup` checks the API key and saves it in the keychain of the system: Windows Credential Manager, macOS Keychain, or Secret Service on Linux (GNOME Keyring, KWallet). The variable `W2D_GEMINI_API_KEY`, in the environment or in `.env` at the root of this repo, wins over the saved key; use it where there is no keychain.
 
 At the end, setup checks Anki. If it does not answer, setup tells whether Anki is missing, has no AnkiConnect, or is only closed, and can open the page to install it from. The settings are saved in any case.
+
+When the AI fails, `w2d add` tells whether the key is wrong, the limit is reached, the model does not exist, or there is no connection, and what to do about it.
 
 If there are no settings yet, `w2d add` starts the setup itself. The settings are in `%APPDATA%\w2d\config.json` on Windows, or `~/.config/w2d/config.json` (`$XDG_CONFIG_HOME`) elsewhere; setup changes only what it asks about and keeps the rest of the file. Only `profile` is required:
 

@@ -1,5 +1,5 @@
 import type { AnkiDeck, AnkiError } from "@w2d/anki";
-import type { Analysis, LlmProvider, LookupInput, Result, WordSource } from "@w2d/core";
+import type { Analysis, LlmError, LlmProvider, LookupInput, Result, WordSource } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { describe, expect, it, vi } from "vitest";
 import { stubTerminal } from "../terminal/stub-terminal.ts";
@@ -73,6 +73,7 @@ function setup(
   const deps = {
     profile: { nativeLang: "uk", learningLangs: ["en-GB"] },
     noteOptions: {},
+    explainLlmError: async ({ message }: LlmError) => message,
     llm: { generateStructured },
     pronunciation: { sources: [source], style: "simple" as const },
     terminal,

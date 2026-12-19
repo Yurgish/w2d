@@ -17,7 +17,7 @@ export async function chooseProvider(
   const configModel = provider === config.provider ? config.model : undefined;
   const { options, needsKey } = resolvePreset(provider, overrides.model ?? configModel);
   if (!needsKey) {
-    return ok({ options, apiKey: undefined });
+    return ok({ provider, options, apiKey: undefined, keyFrom: undefined });
   }
 
   const found = await findApiKey(provider, options.baseUrl, env, secrets);
@@ -25,7 +25,7 @@ export async function chooseProvider(
     return found;
   }
   return found.value
-    ? ok({ options, apiKey: found.value.value })
+    ? ok({ provider, options, apiKey: found.value.value, keyFrom: found.value.from })
     : err({
         code: "config",
         message: `No API key for ${provider}: run "w2d setup", or set ${apiKeyVariable(provider)}`,

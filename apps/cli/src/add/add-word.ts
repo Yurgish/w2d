@@ -8,16 +8,14 @@ import { resolveAnalysis } from "./resolve-analysis.ts";
 import { saveNote } from "./save-note.ts";
 
 /** Adds one note for each pronunciation that the user wants. */
-export async function addWord(
-  typed: LookupInput,
-  { profile, noteOptions, llm, pronunciation: deps, terminal, openDeck }: AddWordDeps,
-): Promise<AddWordResult> {
+export async function addWord(typed: LookupInput, wordDeps: AddWordDeps): Promise<AddWordResult> {
+  const { profile, noteOptions, pronunciation: deps, terminal, openDeck } = wordDeps;
   const deck = await openDeck();
   if (!deck.ok) {
     return deck;
   }
 
-  const resolved = await resolveAnalysis(typed, profile, llm, terminal);
+  const resolved = await resolveAnalysis(typed, wordDeps);
   if (!resolved.ok) {
     return resolved;
   }

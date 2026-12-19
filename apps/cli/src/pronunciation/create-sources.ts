@@ -2,10 +2,11 @@ import type { WordSource } from "@w2d/core";
 import { primaryLanguage } from "@w2d/core";
 import { createWikimediaSource } from "@w2d/source-wikimedia";
 import type { Config } from "../config/config.schema.ts";
+import { version } from "../shared/version.ts";
 import type { SourceName } from "./source-name.schema.ts";
 
 /** Wikimedia blocks programs that do not say how to contact their authors. */
-const USER_AGENT = "words2deck (https://github.com/Yurgish/w2d)";
+const USER_AGENT = `words2deck/${version} (https://github.com/Yurgish/w2d)`;
 
 const factories: Readonly<Record<SourceName, () => WordSource>> = {
   wikimedia: () => createWikimediaSource({ userAgent: USER_AGENT }),

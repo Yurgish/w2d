@@ -2,7 +2,6 @@ import type {
   Analysis,
   AnalyzedInput,
   AnalyzeError,
-  LlmProvider,
   LookupInput,
   Profile,
   Result,
@@ -12,15 +11,19 @@ import { analyzePrompt } from "@w2d/prompts";
 import { languageName } from "../language/language-name.ts";
 import type { CliError } from "../shared/cli-error.types.ts";
 import type { Terminal } from "../terminal/terminal.types.ts";
+import type { AddWordDeps } from "./add-word.types.ts";
 
 /** Enough for a sentence with a typo: fix it, choose a phrase, analyze the phrase. */
 const MAX_ROUNDS = 3;
 
 export async function resolveAnalysis(
   typed: LookupInput,
-  profile: Profile,
-  llm: LlmProvider,
-  terminal: Terminal,
+  {
+    profile,
+    llm,
+    terminal,
+    explainLlmError,
+  }: Pick<AddWordDeps, "profile" | "llm" | "terminal" | "explainLlmError">,
 ): Promise<Result<AnalyzedInput, CliError>> {
   let input = typed;
   for (let round = 1; round <= MAX_ROUNDS; round++) {
@@ -28,7 +31,7 @@ export async function resolveAnalysis(
       analyzeInput(input, profile, { llm, prompt: analyzePrompt }),
     );
     if (!answer.ok) {
-      return err(describeAnalyzeError(answer.error));
+      return err(await describeAnalyzeError(answer.error, explainLlmError));
     }
 
     const { analysis } = answer.value;
@@ -97,18 +100,19 @@ function unclear(text: string): CliError {
   return { code: "unclear", message: `Could not tell what to learn from "${text}"` };
 }
 
-function describeAnalyzeError(error: AnalyzeError): CliError {
+async function describeAnalyzeError(
+  error: AnalyzeError,
+  explainLlmError: AddWordDeps["explainLlmError"],
+): Promise<CliError> {
   switch (error.code) {
     case "empty_input":
       return { code: "invalid_input", message: "There is no word to analyze" };
-    case "unauthorized":
-      return { code: "ai", message: `The AI provider rejected the API key: ${error.message}` };
-    case "rate_limited":
-      return { code: "ai", message: `The AI limit is reached, try later: ${error.message}` };
-    case "unavailable":
-      return { code: "ai", message: `The AI provider is not available: ${error.message}` };
-    case "invalid_response":
     case "wrong_answer":
       return { code: "ai", message: `The AI gave a wrong answer, try again: ${error.message}` };
+    case "unauthorized":
+    case "rate_limited":
+    case "unavailable":
+    case "invalid_response":
+      return { code: "ai", message: await explainLlmError({ ...error, code: error.code }) };
   }
 }
