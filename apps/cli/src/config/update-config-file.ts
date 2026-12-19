@@ -1,7 +1,7 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { dirname } from "node:path";
 import type { Result } from "@w2d/core";
-import type { CliError } from "../shared/cli-error.types.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
 import { checkConfig } from "./check-config.ts";
 import type { Config } from "./config.schema.ts";
 import { readConfigJson } from "./read-config-json.ts";

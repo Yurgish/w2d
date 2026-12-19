@@ -1,6 +1,6 @@
 import type { Result } from "@w2d/core";
 import { Analysis, err, ok } from "@w2d/core";
-import type { CliError } from "../shared/cli-error.types.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
 import { Attempt } from "./attempt.schema.ts";
 import { readLines } from "./read-lines.ts";
 

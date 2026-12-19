@@ -1,4 +1,4 @@
-import type { Result } from "../shared/result.ts";
+import type { Result } from "#domain/shared/result.ts";
 
 export interface SecretError {
   readonly code: /** There is no store on this system, or it is locked. */ "unavailable" | "failed";

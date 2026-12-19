@@ -3,6 +3,10 @@
   "version": "0.0.0",
   "private": true,
   "type": "module",
+  "imports": {
+    "#package.json": "./package.json",
+    "#*": "./src/*"
+  },
   "bin": {
     "w2d": "./src/index.ts"
   },
@@ -12,12 +16,12 @@
   },
   "dependencies": {
     "@clack/prompts": "^1.9.0",
-    "@w2d/anki": "workspace:*",
     "@w2d/core": "workspace:*",
+    "@w2d/deck-anki-connect": "workspace:*",
     "@w2d/llm-openai-compatible": "workspace:*",
     "@w2d/platform-node": "workspace:*",
     "@w2d/prompts": "workspace:*",
-    "@w2d/source-wikimedia": "workspace:*",
+    "@w2d/pronunciation-wikimedia": "workspace:*",
     "commander": "^15.1.0",
     "zod": "^4.6.7"
   },

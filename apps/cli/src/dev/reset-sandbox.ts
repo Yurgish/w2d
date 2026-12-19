@@ -1,6 +1,6 @@
 import { rm } from "node:fs/promises";
-import { configPath, logPath } from "../config/config-path.ts";
-import { loadConfig } from "../config/load-config.ts";
+import { configPath, logPath } from "#config/config-path.ts";
+import { loadConfig } from "#config/load-config.ts";
 import { deleteTestDeck } from "./delete-test-deck.ts";
 import type { SandboxPart } from "./sandbox-part.schema.ts";
 

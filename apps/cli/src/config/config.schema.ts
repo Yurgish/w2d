@@ -1,9 +1,9 @@
-import { AnkiConnectOptions, CardOptions, NoteOptions } from "@w2d/anki";
 import { primaryLanguage, TranscriptionStyle } from "@w2d/core";
+import { AnkiConnectOptions, CardOptions, NoteOptions } from "@w2d/deck-anki-connect";
 import { ProviderId } from "@w2d/llm-openai-compatible";
 import { z } from "zod";
-import { languageName } from "../language/language-name.ts";
-import { SourceName } from "../pronunciation/source-name.schema.ts";
+import { languageName } from "#language/language-name.ts";
+import { SourceName } from "#pronunciation/source-name.schema.ts";
 
 const LanguageCode = z
   .string()

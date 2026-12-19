@@ -1,7 +1,7 @@
 import type { SecretError } from "@w2d/core";
 import type { ProviderId } from "@w2d/llm-openai-compatible";
 import { apiKeyVariable } from "@w2d/llm-openai-compatible";
-import type { CliError } from "../shared/cli-error.types.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
 
 export function describeSecretError(error: SecretError, provider: ProviderId): CliError {
   const variable = apiKeyVariable(provider);

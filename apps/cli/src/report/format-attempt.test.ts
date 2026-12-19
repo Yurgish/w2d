@@ -1,7 +1,7 @@
 import { stripVTControlCharacters } from "node:util";
 import { expect, it } from "vitest";
-import type { Attempt } from "../log/attempt.schema.ts";
-import { stubAttempt, stubNote } from "../log/stub-attempt.ts";
+import type { Attempt } from "#log/attempt.schema.ts";
+import { stubAttempt, stubNote } from "#log/stub-attempt.ts";
 import { formatAttempt } from "./format-attempt.ts";
 
 function format(changes: Partial<Attempt>): string[] {

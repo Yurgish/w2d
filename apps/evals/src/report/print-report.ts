@@ -1,7 +1,7 @@
-import type { HeteronymResult } from "../heteronyms/run-heteronyms.types.ts";
-import type { PronunciationCase } from "../pronunciation/pronunciation-set.schema.ts";
-import type { Verdict } from "../pronunciation/verdict.types.ts";
-import type { CaseResult } from "../run/run-cases.types.ts";
+import type { HeteronymResult } from "#heteronyms/run-heteronyms.types.ts";
+import type { PronunciationCase } from "#pronunciation/pronunciation-set.schema.ts";
+import type { Verdict } from "#pronunciation/verdict.types.ts";
+import type { CaseResult } from "#run/run-cases.types.ts";
 
 export function printResult({ input, problems, calls, ms }: CaseResult): void {
   const retried = calls > 1 ? ", retried" : "";

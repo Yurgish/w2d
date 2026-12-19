@@ -1,17 +1,17 @@
 import { err, ok } from "@w2d/core";
 import { beforeEach, expect, it, vi } from "vitest";
-import type { AddInput } from "../add/add-word.types.ts";
-import { Config } from "../config/config.schema.ts";
-import { findAttempts } from "../log/find-attempts.ts";
-import { printFailure } from "../report/print-report.ts";
+import type { AddInput } from "#add/add-word.types.ts";
+import { Config } from "#config/config.schema.ts";
+import { findAttempts } from "#log/find-attempts.ts";
+import { printFailure } from "#report/print-report.ts";
 import { createProgram } from "./create-program.ts";
 import { prepareAdd } from "./prepare-add.ts";
 import { startSetup } from "./start-setup.ts";
 
 vi.mock("./prepare-add.ts", () => ({ prepareAdd: vi.fn() }));
 vi.mock("./start-setup.ts", () => ({ startSetup: vi.fn() }));
-vi.mock("../log/find-attempts.ts", () => ({ findAttempts: vi.fn() }));
-vi.mock("../report/print-report.ts", () => ({
+vi.mock("#log/find-attempts.ts", () => ({ findAttempts: vi.fn() }));
+vi.mock("#report/print-report.ts", () => ({
   printAttempts: vi.fn(),
   printFailure: vi.fn(),
   printResult: vi.fn(),

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { stubSecrets } from "../secret/stub-secrets.ts";
+import { stubSecrets } from "#secret/stub-secrets.ts";
 import { chooseProvider } from "./choose-provider.ts";
 
 const config = { provider: "gemini", model: "my-gemini" } as const;

@@ -1,6 +1,6 @@
 import { log } from "@clack/prompts";
-import type { AddedNote, AddWordResult } from "../add/add-word.types.ts";
-import type { Attempt } from "../log/attempt.schema.ts";
+import type { AddedNote, AddWordResult } from "#add/add-word.types.ts";
+import type { Attempt } from "#log/attempt.schema.ts";
 import { formatAttempt } from "./format-attempt.ts";
 import { formatPronunciation } from "./format-pronunciation.ts";
 import { formatSummary } from "./format-summary.ts";

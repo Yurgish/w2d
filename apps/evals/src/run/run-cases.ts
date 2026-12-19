@@ -1,8 +1,8 @@
 import type { AnalyzeError, LlmProvider } from "@w2d/core";
 import { analyzeInput } from "@w2d/core";
 import { analyzePrompt } from "@w2d/prompts";
-import type { EvalSet } from "../cases/eval-set.schema.ts";
-import { checkAnswer } from "../check/check-answer.ts";
+import type { EvalSet } from "#cases/eval-set.schema.ts";
+import { checkAnswer } from "#check/check-answer.ts";
 import type { CaseResult } from "./run-cases.types.ts";
 
 /** These would fail for every following word too. */

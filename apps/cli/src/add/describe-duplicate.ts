@@ -1,5 +1,4 @@
-import type { ExistingNote } from "@w2d/anki";
-import type { Analysis } from "@w2d/core";
+import type { Analysis, ExistingNote } from "@w2d/core";
 
 /** Shows both meanings, so the user can tell a repeated word from a new sense of it. */
 export function describeDuplicate(

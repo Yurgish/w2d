@@ -1,5 +1,5 @@
-import { formatSenses } from "../add/describe-duplicate.ts";
-import type { Attempt } from "../log/attempt.schema.ts";
+import { formatSenses } from "#add/describe-duplicate.ts";
+import type { Attempt } from "#log/attempt.schema.ts";
 import { formatNote } from "./format-note.ts";
 import { formatSection } from "./format-section.ts";
 
