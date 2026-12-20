@@ -11,10 +11,27 @@ export function paceLlm(
   { requestsPerMinute, pauseSeconds, maxPauses }: LlmPace,
   { wait, pause = wait, now = Date.now }: PaceDeps,
 ): LlmProvider {
-  const waitForTurn = limitRate(requestsPerMinute, wait, now);
+  // Grows by a number for each request: a list is never so long that it matters.
+  const sentAt: number[] = [];
   let currentPause: Promise<void> | undefined;
   let pausesSoFar = 0;
   let pausesInRow = 0;
+
+  async function takeTurn(): Promise<void> {
+    for (;;) {
+      if (currentPause) {
+        await currentPause;
+        continue;
+      }
+      const oldest = requestsPerMinute === undefined ? undefined : sentAt.at(-requestsPerMinute);
+      const toWait = oldest === undefined ? 0 : oldest + MINUTE_MS - now();
+      if (toWait <= 0) {
+        sentAt.push(now());
+        return;
+      }
+      await wait(toWait);
+    }
+  }
 
   async function startPause(ms: number): Promise<void> {
     pausesSoFar++;
@@ -27,11 +44,7 @@ export function paceLlm(
   return {
     async generateStructured(request) {
       for (;;) {
-        await waitForTurn();
-        while (currentPause) {
-          await currentPause;
-        }
-
+        await takeTurn();
         const pausesBefore = pausesSoFar;
         const answer = await llm.generateStructured(request);
         // Requests that were sent together fail together, and one pause is enough for them.
@@ -53,26 +66,5 @@ export function paceLlm(
         await startPause(retryAfterMs || pauseSeconds * 1000);
       }
     },
-  };
-}
-
-/** Each call takes the next free place, so any minute has at most `perMinute` of them. */
-function limitRate(
-  perMinute: number | undefined,
-  wait: PaceDeps["wait"],
-  now: () => number,
-): () => Promise<void> {
-  if (perMinute === undefined) {
-    return async () => {};
-  }
-  const taken: number[] = [];
-  return async () => {
-    const current = now();
-    const oldest = taken.length < perMinute ? undefined : taken.shift();
-    const start = oldest === undefined ? current : Math.max(current, oldest + MINUTE_MS);
-    taken.push(start);
-    if (start > current) {
-      await wait(start - current);
-    }
   };
 }
