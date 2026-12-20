@@ -88,7 +88,8 @@ A change that a user of an app will notice brings a file `.changeset/<any-name>.
 ## Releases
 
 1. After each merge to `main`, [release.yml](.github/workflows/release.yml) collects the changesets in a PR named `chore: release`: the new version and `CHANGELOG.md`. GitHub starts the checks of this PR only after a maintainer approves them there.
-2. Merging that PR is the decision to release; merging a feature is not, so several changes can go out together. For now a maintainer then publishes to npm by hand.
+2. Merging that PR is the decision to release; merging a feature is not, so several changes can go out together. Then each app with a new version is published by its own workflow. For the CLI, [publish-cli.yml](.github/workflows/publish-cli.yml) sends the package to npm and creates the tag and the GitHub release.
+3. A maintainer approves the new version of the CLI on npmjs.com, in Staged Packages. Only then can users install it. Do it before the next merge to `main`, otherwise the workflow sends the same version again.
 
 All apps share this PR, but each has its own version, and only the apps named in the changesets get a new one. An app that is not stable yet has a version `0.x`. Do not use `changeset pre`: it turns every app into a prerelease, also the stable ones.
 
