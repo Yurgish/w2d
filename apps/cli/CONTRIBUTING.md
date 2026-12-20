@@ -27,6 +27,38 @@ pnpm dev:cli:reset log deck      # only the named parts
 
 **Audio files are not deleted.** Anki has one media folder for all decks, and a card in your own deck may use the same file. To remove the files that no card uses, open Tools → Check Media in Anki. It lists all unused files of the collection, not only ours, so look through the list first.
 
+## Checks of a list of words
+
+Adding a list must not lose a word, add it twice, or go over a limit, so it has tests of its own besides the usual ones:
+
+- `add-words.simulation.test.ts` in `packages/core`: 500 random lists in virtual time. A failure names its seed; the same seed repeats the same list.
+- `src/dev/list-check/`: the real program in its own process with a fake AI and a fake Anki. It reaches limits, loses Anki, and gets killed in the middle.
+
+They cannot show how good the answers are, what the real limits do, and whether the questions are clear. For this, add the hard words to the test deck in a terminal and answer the questions:
+
+```bash
+pnpm dev:cli add --file apps/cli/src/dev/list-check/hard-words.txt
+```
+
+| Words                   | What to expect                                     |
+| ----------------------- | -------------------------------------------------- |
+| `recieve`, `definately` | A question about the spelling                      |
+| `She turned down…`      | A question which phrase to learn                   |
+| `bow`, `lead`           | A question which pronunciations to add             |
+| `bank` twice            | Two meanings: the second is added after a question |
+| `Polish` and `polish`   | Two different notes                                |
+| `easy come, easy go`    | One idiom, the comma does not divide it            |
+| `blorft`                | Not found                                          |
+| `Häuser`                | In another language, if you do not learn German    |
+| `went`, `women`, `mice` | Notes for `to go`, `woman`, `mouse`                |
+
+Then try these:
+
+1. Run the same command again: almost everything is already in the deck, and no note is doubled.
+2. Press Ctrl+C in the middle of a new list, then run `pnpm dev:cli add --left`.
+3. Press Esc on a question: the word must stay for `--left`.
+4. Close Anki in the middle: the list must stop and name the reason.
+
 ## The npm package
 
 The CLI is published as one file: `tsdown` puts our code and the libraries together, also from `src/`. A library goes to `devDependencies`; only what cannot be in the file, like a native module, goes to `dependencies`.
