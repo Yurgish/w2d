@@ -1,9 +1,12 @@
 import { globSync, readFileSync } from "node:fs";
+import { basename, dirname } from "node:path";
 
 const scopes = globSync("{apps/*,packages/core,packages/adapters/*/*}/package.json", {
   cwd: import.meta.dirname,
 }).map((path) =>
-  JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")).name.replace("@w2d/", ""),
+  path.startsWith("apps")
+    ? basename(dirname(path))
+    : JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8")).name.replace("@w2d/", ""),
 );
 
 /** Trailers that AI tools add to a commit: the history keeps only the people who wrote it. */

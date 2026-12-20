@@ -13,6 +13,7 @@ How the code is divided into packages: [ARCHITECTURE.md](ARCHITECTURE.md).
 pnpm install
 pnpm build        # build all packages (Turborepo)
 pnpm test         # run tests
+pnpm test:package # pack the CLI, install it in an empty folder, and start it
 pnpm typecheck    # type-check all packages
 pnpm lint         # Biome: lint + format check, then Oxlint: rules that need types
 pnpm lint:fix     # the same, but Biome applies safe fixes and formatting
@@ -36,18 +37,19 @@ In evals, `--only <text>` runs some of the words. `known` marks a problem that w
 - The root script of an app has its name: `dev:cli`, later `dev:desktop`. In the package it is just `dev`.
 - `.env` at the root is only for development: the scripts read it with `--env-file-if-exists`, the programs themselves do not know about it. Variables that are already set win over it.
 - In development programs run with `--conditions=@w2d/source`: then Node takes our packages from `src/`, not from `dist/`, and nothing has to be built. For this the `package.json` of a package has `@w2d/source` in `imports` and `exports`. The name is our own, because libraries already use plain `source`.
+- The CLI is published as one file: `tsdown` puts our code and the libraries together, also from `src/`. A library goes to `devDependencies`; only what cannot be in the file, like a native module, goes to `dependencies`.
 
-One package: `pnpm --filter @w2d/cli test`.
+One package: `pnpm --filter words2deck test`.
 
 ## Development mode
 
 `pnpm dev:cli` is the same program as `w2d`, but it keeps its data apart, so you can try things without touching your own settings and cards:
 
-|                               | `w2d`                                   | `pnpm dev:cli`               |
-| ----------------------------- | --------------------------------------- | ---------------------------- |
-| Settings, log                 | `%APPDATA%\w2d\` or `~/.config/w2d/`    | `.sandbox/w2d/` in this repo |
-| Anki deck                     | `words2deck::en-uk`, or the one you set | always `w2d-test`            |
-| After a change in `packages/` | needs `pnpm build`                      | works at once                |
+|                            | `w2d`                                   | `pnpm dev:cli`               |
+| -------------------------- | --------------------------------------- | ---------------------------- |
+| Settings, log              | `%APPDATA%\w2d\` or `~/.config/w2d/`    | `.sandbox/w2d/` in this repo |
+| Anki deck                  | `words2deck::en-uk`, or the one you set | always `w2d-test`            |
+| After a change in the code | needs `pnpm build`                      | works at once                |
 
 The AI key, the Anki collection, the note type, and the media folder are the same for both.
 
@@ -70,7 +72,7 @@ One line, no description, following [Conventional Commits](https://www.conventio
 type(scope): subject
 ```
 
-- **scope**: the package name without `@w2d/`, e.g. `core`. Leave it out for repo-wide changes.
+- **scope**: the package name without `@w2d/`, e.g. `core`; for an app, its folder, e.g. `cli`. Leave it out for repo-wide changes.
 - **subject**: English, lower case, imperative ("add", not "added"), no full stop. The whole line is at most 100 characters.
 - **type**:
 

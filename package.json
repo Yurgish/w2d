@@ -9,9 +9,10 @@
   "scripts": {
     "build": "turbo run build",
     "test": "turbo run test",
+    "test:package": "turbo run test:package",
     "typecheck": "turbo run typecheck",
-    "dev:cli": "pnpm -s --filter @w2d/cli dev",
-    "dev:cli:reset": "pnpm -s --filter @w2d/cli dev:reset",
+    "dev:cli": "pnpm -s --filter words2deck dev",
+    "dev:cli:reset": "pnpm -s --filter words2deck dev:reset",
     "evals": "pnpm -s --filter @w2d/evals start",
     "lint": "biome check . && pnpm lint:types",
     "lint:fix": "biome check --write . && pnpm lint:types",
