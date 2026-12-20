@@ -1,0 +1,83 @@
+# Settings
+
+`w2d setup` creates the file and changes the main settings. The rest you can edit by hand:
+
+- Windows: `%APPDATA%\w2d\config.json`
+- macOS and Linux: `~/.config/w2d/config.json`, or `$XDG_CONFIG_HOME/w2d/config.json`
+
+Only `profile` is required. This file has the default values of everything else:
+
+```json
+{
+  "profile": { "nativeLang": "uk", "learningLang": "en" },
+  "llm": { "provider": "gemini", "model": "gemini-3.5-flash-lite" },
+  "anki": { "deck": "words2deck::en-uk", "url": "http://127.0.0.1:8765", "timeoutMs": 10000 },
+  "note": { "addReverse": true },
+  "cards": {
+    "definitionLang": "learning",
+    "exampleOnFront": true,
+    "exampleTranslation": false,
+    "synonyms": true,
+    "antonyms": false,
+    "forms": true,
+    "notes": false
+  },
+  "pronunciation": { "sources": ["wikimedia"], "sourcesByLanguage": {}, "transcription": "simple" },
+  "log": { "limit": 500 }
+}
+```
+
+## Languages
+
+`profile` has the codes of two different languages, e.g. `uk` or `pt-BR`.
+
+`learningLang` also sets the accent: `en` means American, use `en-GB` for British. If there is no recording in it, another one is taken, and the CLI and the card name its accent.
+
+## AI
+
+`llm.provider` is `gemini` or `ollama`. Without `llm.model`, the default model of the provider is used: `gemini-3.5-flash-lite` or `gemma3`.
+
+### API key
+
+The key is not in this file. `w2d setup` saves it in the keychain of the system: Windows Credential Manager, macOS Keychain, or Secret Service on Linux (GNOME Keyring, KWallet). Where there is no keychain, use the environment variable `W2D_GEMINI_API_KEY`.
+
+## Anki
+
+- `anki.deck`: the deck for new notes; `::` separates nested decks. Without it, the name comes from your languages.
+- `anki.url`: the address of AnkiConnect.
+- `anki.timeoutMs`: how long to wait for its answer.
+- `note.addReverse`: also add the reversed card.
+
+## Cards
+
+`cards` is used only when the note type is created in Anki: changing it does not update an existing note type yet.
+
+- `definitionLang`: the language of the definitions, `learning`, `native`, or `both`.
+- `exampleOnFront`: show the example on the front side.
+- `exampleTranslation`, `synonyms`, `antonyms`, `forms`, `notes`: show this part on the card. The note has all of it in any case.
+
+## Pronunciation
+
+Audio and transcriptions come from dictionaries, not from the AI.
+
+- `sources`: the dictionaries in the order of priority, now only `wikimedia` (Wiktionary and Wikimedia Commons). The words you add are sent to them. An empty list turns audio and transcriptions off.
+- `sourcesByLanguage`: replaces the list for a language, e.g. `{ "en": [] }`.
+- `transcription`: `simple` (`/…/`), `detailed` (`[…]`), or `both`.
+
+## Log
+
+`log.jsonl` next to `config.json` has your last attempts, for `w2d why`. `log.limit` is how many to keep, or 0 to turn the log off.
+
+It has your words, sentences, and the answers of the AI as plain text, and never API keys. Delete the file to clear the log.
+
+## Environment variables
+
+They win over the settings, and the flags `--provider` and `--model` win over them. None is required.
+
+| Variable             | Meaning                                                |
+| -------------------- | ------------------------------------------------------ |
+| `W2D_GEMINI_API_KEY` | The key of Gemini, used instead of the saved one       |
+| `W2D_PROVIDER`       | The AI                                                 |
+| `W2D_MODEL`          | Its model                                              |
+| `W2D_ANKI_DECK`      | The deck for new notes                                 |
+| `W2D_ANKI_API_KEY`   | The key of AnkiConnect, if you set one in its settings |

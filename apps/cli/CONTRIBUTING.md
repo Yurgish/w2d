@@ -1,0 +1,41 @@
+# Contributing to the CLI
+
+The rules for the whole repo: [CONTRIBUTING.md](../../CONTRIBUTING.md). The structure of the CLI: [ARCHITECTURE.md](ARCHITECTURE.md).
+
+Run the commands at the root of the repo. Tests of the CLI alone: `pnpm --filter words2deck test`.
+
+## Development mode
+
+`pnpm dev:cli` is the same program as `w2d`, but it keeps its data apart, so you can try things without touching your own settings and cards:
+
+|                            | `w2d`                                   | `pnpm dev:cli`               |
+| -------------------------- | --------------------------------------- | ---------------------------- |
+| Settings, log              | `%APPDATA%\w2d\` or `~/.config/w2d/`    | `.sandbox/w2d/` in this repo |
+| Anki deck                  | `words2deck::en-uk`, or the one you set | always `w2d-test`            |
+| After a change in the code | needs `pnpm build`                      | works at once                |
+
+The AI key, the Anki collection, the note type, and the media folder are the same for both.
+
+```bash
+pnpm dev:cli add bow             # any arguments of w2d; the first run starts setup
+pnpm dev:cli why bow             # reads the log of the sandbox; `w2d why` reads your own
+pnpm dev:cli:reset               # delete config, log, and deck, without asking
+pnpm dev:cli:reset log deck      # only the named parts
+```
+
+`deck` deletes `w2d-test` with all its cards, so Anki must be open. No other deck can be deleted this way.
+
+**Audio files are not deleted.** Anki has one media folder for all decks, and a card in your own deck may use the same file. To remove the files that no card uses, open Tools → Check Media in Anki. It lists all unused files of the collection, not only ours, so look through the list first.
+
+## The npm package
+
+The CLI is published as one file: `tsdown` puts our code and the libraries together, also from `src/`. A library goes to `devDependencies`; only what cannot be in the file, like a native module, goes to `dependencies`.
+
+`pnpm test:package` packs the CLI, installs it in an empty folder, and starts it.
+
+To have `w2d` from this repo instead of npm, run `pnpm build` and once `npm install --global ./apps/cli` (`pnpm link --global` fails on Windows across drives).
+
+## User documentation
+
+- `README.md` is also the page of the package on npm: what the CLI does and how to start. Its links are full addresses, because npm does not have the other files.
+- `docs/commands.md` and `docs/settings.md` have every option. A change of a command, a flag, or a setting changes them in the same PR.
