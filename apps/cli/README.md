@@ -1,55 +1,60 @@
-# words2deck CLI
+<h1 align="center">words2deck</h1>
 
-Adds words to Anki from the terminal: `w2d add <word>`.
+<p align="center">
+  <strong>Learning new words with Anki is great.<br>Making a card every time you don't know a word is not.</strong>
+</p>
 
-Needs Anki running with the [AnkiConnect](https://ankiweb.net/shared/info/2055492159) add-on, and a Gemini API key or [Ollama](https://ollama.com).
+Give `w2d` a word or a phrase, and you get a ready Anki note: translation, part of speech, meanings, examples, and pronunciation. One command. A few seconds. Back to learning.
+
+```console
+$ w2d add ordeal
+Added to words2deck::en-uk
+ordeal  /ɔːˈdiːl/  noun
+1. тяжке випробування
+   Surviving the storm was a terrible ordeal for them.
+```
+
+> **Early alpha.** Things may break, and things will change.
+
+## What you need
+
+- [Node.js](https://nodejs.org) 22.12 or newer.
+- [Anki](https://apps.ankiweb.net) with the AnkiConnect add-on: in Anki open Tools → Add-ons → Get Add-ons, enter the code `2055492159`, and restart Anki.
+- A [Gemini API key](https://aistudio.google.com/apikey), or [Ollama](https://ollama.com) with a model, e.g. `ollama pull gemma3`.
+
+## Quick start
+
+Open Anki and run:
 
 ```bash
-pnpm install && pnpm build          # at the root of the repo
-npm install --global ./apps/cli     # once; `pnpm link --global` fails on Windows across drives
-
-w2d setup                           # languages, AI, model, and API key; run it again to change them
-w2d add ordeal                      # one word
-w2d add bank --context We sat on the river bank
-w2d add give up --provider ollama --model gemma3
-w2d why bow                         # how the word was added, or why it was not
-w2d why bow --details               # with the original errors and the full answers of the AI
+npm install --global words2deck
+w2d setup
+w2d add serendipity
 ```
 
-`--context` takes everything up to the next flag, so put it after the word. Quotes are needed only if the sentence has characters that are special in your shell: `'`, `"`, `&`, `|`, `>`, `$`, `;`.
+That's it. Your new card is in Anki.
 
-`w2d --help` shows examples and the environment variables. `--provider` and `--model` belong to `add`. Run `pnpm build` again after a change in the code.
+## A few more tricks
 
-`w2d setup` checks the API key and saves it in the keychain of the system: Windows Credential Manager, macOS Keychain, or Secret Service on Linux (GNOME Keyring, KWallet). The environment variable `W2D_GEMINI_API_KEY` wins over the saved key; use it where there is no keychain.
-
-At the end, setup checks Anki. If it does not answer, setup tells whether Anki is missing, has no AnkiConnect, or is only closed, and can open the page to install it from. The settings are saved in any case.
-
-When the AI fails, `w2d add` tells whether the key is wrong, the limit is reached, the model does not exist, or there is no connection, and what to do about it.
-
-## Settings
-
-If there are no settings yet, `w2d add` starts the setup itself. The settings are in `%APPDATA%\w2d\config.json` on Windows, or `~/.config/w2d/config.json` (`$XDG_CONFIG_HOME`) elsewhere; setup changes only what it asks about and keeps the rest of the file. Only `profile` is required:
-
-```json
-{
-  "profile": { "nativeLang": "uk", "learningLang": "en" },
-  "llm": { "provider": "gemini", "model": "gemini-3.5-flash-lite" },
-  "anki": { "deck": "words2deck::en-uk", "url": "http://127.0.0.1:8765" },
-  "note": { "addReverse": true },
-  "cards": { "definitionLang": "learning", "synonyms": true },
-  "pronunciation": { "sources": ["wikimedia"], "sourcesByLanguage": {}, "transcription": "simple" },
-  "log": { "limit": 500 }
-}
+```bash
+w2d add bank --context We sat on the river bank   # the meaning from your sentence
+w2d why serendipity                               # what happened with this word, and why
+w2d --help                                        # everything else
 ```
 
-- `W2D_PROVIDER`, `W2D_MODEL`, and `W2D_ANKI_DECK` override the file, and the flags `--provider` and `--model` override the first two. `W2D_ANKI_API_KEY` is the AnkiConnect key, if you set one.
-- `cards` is used only when the note type is created in Anki: changing it does not update an existing note type yet.
-- `pronunciation`: audio and transcriptions come from dictionaries, not from the AI. `sources` go in the order of priority, and an empty list turns them off; `sourcesByLanguage`, e.g. `{ "en": [] }`, replaces the list for a language. `transcription` is `simple` (`/…/`), `detailed` (`[…]`), or `both`. The words you add are sent to Wikimedia.
-- The accent comes from `learningLang`: `en` means American, use `en-GB` for British. If there is no recording in it, another one is taken, and the CLI and the card name its accent.
-- `log.limit` is how many attempts to keep in `log.jsonl` next to `config.json`, or 0 to turn the log off. `w2d why <word>` shows every attempt with the word: answers of the AI, all pronunciations that were found, your answers, and errors; without a word it shows the last attempt. The file has your words and sentences as plain text, and never API keys: delete it to clear the log.
+- [All commands](https://github.com/Yurgish/w2d/blob/main/apps/cli/docs/commands.md)
+- [All settings](https://github.com/Yurgish/w2d/blob/main/apps/cli/docs/settings.md)
 
-## Adding a word
+## Where your words go
 
-- If the word is already in the deck, you choose: add a separate note, replace the old one, or do nothing. Replacing writes the new content into the old note, so the review history stays; your picture, your tags, and the reversed card stay too, but your edits of other fields are lost. The old content is saved in `log.jsonl` (`replaced`), unless the log is off. Close the note in the Anki browser first: while it is open there, Anki may not let it change.
-- One card has one pronunciation. If the meanings of a word sound different (`bow`), you choose which cards to add; with `--context` there is usually one meaning, so there is no question. An old note with another pronunciation is not a duplicate.
-- The exit code is 0 if every note was added or replaced, otherwise 1.
+There is no server of ours in the middle. The word and its sentence go to the AI you picked (with Ollama they stay on your computer), and the word goes to Wiktionary to find its pronunciation. Your API key is kept in the keychain of your system.
+
+## Something broke?
+
+`w2d why --details` shows the last attempt in full. [Open an issue](https://github.com/Yurgish/w2d/issues) with its output and say hi. It has your word and sentence, but no API keys.
+
+The roadmap and the code are [on GitHub](https://github.com/Yurgish/w2d).
+
+## License
+
+[AGPL-3.0-or-later](https://github.com/Yurgish/w2d/blob/main/LICENSE)

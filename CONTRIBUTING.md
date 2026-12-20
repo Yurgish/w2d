@@ -1,5 +1,7 @@
 # Contributing
 
+How to work on the code of any package. An app can have rules of its own: [apps/cli/CONTRIBUTING.md](apps/cli/CONTRIBUTING.md).
+
 How the code is divided into packages: [ARCHITECTURE.md](ARCHITECTURE.md).
 
 ## Requirements
@@ -20,8 +22,6 @@ pnpm lint:fix     # the same, but Biome applies safe fixes and formatting
 pnpm evals        # check a real AI model on test words; needs W2D_GEMINI_API_KEY in .env
 pnpm evals pronunciation   # check what we take from Wikimedia; no AI and no key
 pnpm evals heteronyms      # check that the AI gives each meaning its own pronunciation
-pnpm dev:cli          # the CLI with its own settings in .sandbox/ and the Anki deck "w2d-test"
-pnpm dev:cli:reset    # delete that deck with its cards, settings, and log
 ```
 
 In evals, `--only <text>` runs some of the words. `known` marks a problem that we know about; `FIXED` means that it is gone, so remove `knownProblem` from the case.
@@ -37,32 +37,8 @@ In evals, `--only <text>` runs some of the words. `known` marks a problem that w
 - The root script of an app has its name: `dev:cli`, later `dev:desktop`. In the package it is just `dev`.
 - `.env` at the root is only for development: the scripts read it with `--env-file-if-exists`, the programs themselves do not know about it. Variables that are already set win over it.
 - In development programs run with `--conditions=@w2d/source`: then Node takes our packages from `src/`, not from `dist/`, and nothing has to be built. For this the `package.json` of a package has `@w2d/source` in `imports` and `exports`. The name is our own, because libraries already use plain `source`.
-- The CLI is published as one file: `tsdown` puts our code and the libraries together, also from `src/`. A library goes to `devDependencies`; only what cannot be in the file, like a native module, goes to `dependencies`.
 
-One package: `pnpm --filter words2deck test`.
-
-## Development mode
-
-`pnpm dev:cli` is the same program as `w2d`, but it keeps its data apart, so you can try things without touching your own settings and cards:
-
-|                            | `w2d`                                   | `pnpm dev:cli`               |
-| -------------------------- | --------------------------------------- | ---------------------------- |
-| Settings, log              | `%APPDATA%\w2d\` or `~/.config/w2d/`    | `.sandbox/w2d/` in this repo |
-| Anki deck                  | `words2deck::en-uk`, or the one you set | always `w2d-test`            |
-| After a change in the code | needs `pnpm build`                      | works at once                |
-
-The AI key, the Anki collection, the note type, and the media folder are the same for both.
-
-```bash
-pnpm dev:cli add bow             # any arguments of w2d; the first run starts setup
-pnpm dev:cli why bow             # reads the log of the sandbox; `w2d why` reads your own
-pnpm dev:cli:reset               # delete config, log, and deck, without asking
-pnpm dev:cli:reset log deck      # only the named parts
-```
-
-`deck` deletes `w2d-test` with all its cards, so Anki must be open. No other deck can be deleted this way.
-
-**Audio files are not deleted.** Anki has one media folder for all decks, and a card in your own deck may use the same file. To remove the files that no card uses, open Tools → Check Media in Anki. It lists all unused files of the collection, not only ours, so look through the list first.
+One package: `pnpm --filter @w2d/core test`.
 
 ## Commits
 
@@ -143,7 +119,9 @@ Every fact lives in one file; the others link to it.
 | File                         | For                                                         |
 | ---------------------------- | ----------------------------------------------------------- |
 | `README.md`                  | What the project is and how to start                        |
-| `CONTRIBUTING.md`            | Work on the code: commands, commits, files and folders      |
+| `CONTRIBUTING.md`            | Work on any code: commands, commits, files and folders      |
 | `ARCHITECTURE.md`            | Packages and their borders                                  |
-| `apps/<app>/README.md`       | How to use the app                                          |
+| `apps/<app>/README.md`       | What the app does and how to start                          |
+| `apps/<app>/docs/`           | Everything else for its users, e.g. commands and settings   |
+| `apps/<app>/CONTRIBUTING.md` | Work on this app only                                       |
 | `apps/<app>/ARCHITECTURE.md` | The structure of the app, if it has more than a few folders |
