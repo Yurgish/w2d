@@ -20,7 +20,7 @@ function formatAsked(question: Question): string {
     case "spelling":
       return `Did you mean "${question.corrected}"?`;
     case "option":
-      return question.question;
+      return "Which words or phrases to learn?";
     case "readings":
       return `Which pronunciations of "${question.lemma}"?`;
     case "duplicate":

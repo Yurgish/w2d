@@ -189,8 +189,11 @@ describe("addWord", () => {
   });
 
   it("uses the sentence as the context of the chosen phrase", async () => {
-    const { deps, asked, add } = setup([sentence, ordeal], [["set off"]]);
+    const { deps, terminal, asked, add } = setup([sentence, ordeal], [["set off"]]);
     await addWord({ text: "She turned it down and set off." }, deps);
+    expect(vi.mocked(terminal.selectMany).mock.calls[0]?.[0]).toBe(
+      "Which words or phrases to learn?",
+    );
     expect(asked[1]).toMatchObject({
       text: "set off",
       context: "She turned it down and set off.",
