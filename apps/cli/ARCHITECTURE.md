@@ -11,7 +11,7 @@ The packages around it: [ARCHITECTURE.md](../../ARCHITECTURE.md). In `src/` fold
 | `present/`         | Typed data to text, no I/O: `add-result/` for `w2d add`, `attempt/` for `w2d why`, `errors/`, the rest is shared | `shared/`, `*.schema.ts` and `*.types.ts` from `adapters/` |
 | `shared/`          | Types and small functions for all of them                                                                        | no other folder                                            |
 | `testing/`         | Stubs for tests                                                                                                  | types from any folder                                      |
-| `dev/`             | Scripts behind `pnpm dev:cli` and `pnpm dev:cli:reset`                                                           | everything                                                 |
+| `dev/`             | Scripts behind `pnpm dev:cli` and `dev:cli:reset`; `package/`: the build and check of the npm package            | everything                                                 |
 
 ## Rules
 
@@ -19,6 +19,7 @@ The packages around it: [ARCHITECTURE.md](../../ARCHITECTURE.md). In `src/` fold
 - A subfolder of a command does not import from its parent. It declares the types that it needs, like `setup/provider/provider.types.ts`.
 - **Adapters of other packages** are created and called only in `composition/`. Their schemas, ids, constants, and types can be imported anywhere.
 - **`process`** is used only in `composition/`, `index.ts`, `dev/`, `create-terminal.ts`, and `show-output.ts`.
+- **The program is one file** for users (`tsdown.config.ts`), so it must not look for files next to its code.
 - **`@clack/prompts`** is used only in `create-terminal.ts` and `show-output.ts`.
 - **Text for the user** lives in `present/`, `commands/setup/`, `adapters/terminal/`, and the descriptions in `*.command.ts`.
 

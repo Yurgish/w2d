@@ -1,24 +1,52 @@
 {
-  "name": "@w2d/cli",
+  "name": "words2deck",
   "version": "0.0.0",
   "private": true,
+  "description": "Adds words to Anki from the terminal, with translations, examples, and pronunciation",
+  "keywords": [
+    "anki",
+    "flashcards",
+    "vocabulary",
+    "language-learning",
+    "cli"
+  ],
+  "homepage": "https://github.com/Yurgish/w2d#readme",
+  "bugs": "https://github.com/Yurgish/w2d/issues",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Yurgish/w2d.git",
+    "directory": "apps/cli"
+  },
+  "license": "AGPL-3.0-or-later",
   "type": "module",
   "imports": {
     "#package.json": "./package.json",
     "#*": "./src/*"
   },
   "bin": {
-    "w2d": "./src/index.ts"
+    "w2d": "./dist/index.js"
+  },
+  "files": [
+    "dist"
+  ],
+  "engines": {
+    "node": ">=22.12.0"
   },
   "scripts": {
+    "build": "tsdown",
     "dev": "node --conditions=@w2d/source --env-file-if-exists=../../.env src/dev/start.ts",
     "dev:reset": "node --conditions=@w2d/source --env-file-if-exists=../../.env src/dev/reset.ts",
     "typecheck": "tsc -p tsconfig.json",
     "lint:types": "oxlint -c ../../oxlint.config.ts .",
-    "test": "vitest run"
+    "test": "vitest run",
+    "test:package": "node src/dev/package/check-package.ts"
   },
   "dependencies": {
+    "@napi-rs/keyring": "^2.1.3"
+  },
+  "devDependencies": {
     "@clack/prompts": "^1.9.0",
+    "@types/node": "^24.0.0",
     "@w2d/core": "workspace:*",
     "@w2d/deck-anki-connect": "workspace:*",
     "@w2d/llm-openai-compatible": "workspace:*",
@@ -26,10 +54,8 @@
     "@w2d/prompts": "workspace:*",
     "@w2d/pronunciation-wikimedia": "workspace:*",
     "commander": "^15.1.0",
+    "tsdown": "^0.23.11",
+    "vitest": "^5.1.2",
     "zod": "^4.6.7"
-  },
-  "devDependencies": {
-    "@types/node": "^24.0.0",
-    "vitest": "^5.1.2"
   }
 }

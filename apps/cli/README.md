@@ -18,7 +18,7 @@ w2d why bow --details               # with the original errors and the full answ
 
 `--context` takes everything up to the next flag, so put it after the word. Quotes are needed only if the sentence has characters that are special in your shell: `'`, `"`, `&`, `|`, `>`, `$`, `;`.
 
-`w2d --help` shows examples and the environment variables. `--provider` and `--model` belong to `add`. Without linking: `node apps/cli/src/index.ts`. Run `pnpm build` again after a change in `packages/`.
+`w2d --help` shows examples and the environment variables. `--provider` and `--model` belong to `add`. Run `pnpm build` again after a change in the code.
 
 `w2d setup` checks the API key and saves it in the keychain of the system: Windows Credential Manager, macOS Keychain, or Secret Service on Linux (GNOME Keyring, KWallet). The environment variable `W2D_GEMINI_API_KEY` wins over the saved key; use it where there is no keychain.
 
