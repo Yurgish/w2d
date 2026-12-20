@@ -24,7 +24,7 @@ async function run(texts: string[], add: Add, parallel = 2) {
       events.push(`answer ${corrected}`);
       return ok(undefined);
     },
-    chooseOption: async (_, [first = ""]) => ok(first),
+    chooseOptions: async (_, options) => ok(options),
     chooseReadings: async (_, readings) => ok(readings),
     decideDuplicate: async () => {
       events.push("ask duplicate");

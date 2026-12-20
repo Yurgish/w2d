@@ -36,7 +36,7 @@ function formatAnswer({ kind, answer }: Question): string {
     case "spelling":
       return "yes";
     case "option":
-      return answer;
+      return answer.join(", ");
     case "readings":
       return formatReadings(answer);
     case "duplicate":

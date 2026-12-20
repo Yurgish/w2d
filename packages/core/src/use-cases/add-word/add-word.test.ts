@@ -68,7 +68,7 @@ function setup({ answers = [ordeal], deck, user = {} }: Setup = {}) {
     openDeck: async () => deck ?? ok(fakeDeck),
     user: {
       confirmSpelling: async () => ok(undefined),
-      chooseOption: async (_, [first = ""]) => ok(first),
+      chooseOptions: async (_, options) => ok(options),
       chooseReadings: async (_, readings) => ok(readings),
       decideDuplicate: async () => ok({ kind: "skip" }),
       ...user,
@@ -113,6 +113,42 @@ describe("addWord", () => {
     });
 
     expect(await addWord({ text: "recieve" }, deps)).toEqual(err(cancelled));
+  });
+
+  describe("when a sentence has several phrases", () => {
+    const sentence = {
+      ...recieve,
+      correctedSpelling: null,
+      clarification: { question: "?", options: ["turn down", "set off", "at dawn"] },
+    };
+    const text = "She turned down the offer and set off at dawn";
+    const choosing = {
+      chooseOptions: async (_: string, options: readonly string[]) => ok(options.slice(0, 2)),
+    };
+
+    it("adds a note for each chosen one, with the sentence as its context", async () => {
+      const phrase = (lemma: string) => ({ ...ordeal, lemma });
+      const { deps, added } = setup({
+        answers: [sentence, phrase("turn down"), phrase("set off")],
+        user: choosing,
+      });
+
+      expect(await addWord({ text }, deps)).toMatchObject({
+        ok: true,
+        value: [{ value: { word: "turn down" } }, { value: { word: "set off" } }],
+      });
+      expect(added.map(({ input }) => input)).toEqual([
+        { text: "turn down", context: text },
+        { text: "set off", context: text },
+      ]);
+    });
+
+    it("adds nothing when one of them fails, so another try does not repeat the others", async () => {
+      const { deps, added } = setup({ answers: [sentence, ordeal, blorft], user: choosing });
+
+      expect(await addWord({ text }, deps)).toEqual(err({ code: "not_found", text: "set off" }));
+      expect(added).toEqual([]);
+    });
   });
 
   it("fails without a note when the word does not exist", async () => {

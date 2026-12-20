@@ -61,6 +61,10 @@ A new list does not wait for them. The program only reminds you that they are st
 
 If the list comes from another program (`--file -`), there is nobody to answer the questions. Answer them later with `--left`.
 
+### A sentence
+
+Without `--context`, a whole sentence is something to learn from. If it has several useful words or phrases, you choose as many as you want with Space, and then press Enter. Each one becomes its own note with the sentence as an example. If one of them fails, none is added, so you can simply try again.
+
 ### The word is already in the deck
 
 You choose: add a separate note, replace the old one, or do nothing.

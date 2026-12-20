@@ -12,8 +12,8 @@ export function watchUser(user: UserChoice, { questions }: AttemptEvents): UserC
       return reply;
     },
 
-    async chooseOption(question, options) {
-      const reply = await user.chooseOption(question, options);
+    async chooseOptions(question, options) {
+      const reply = await user.chooseOptions(question, options);
       const answer = reply.ok ? reply.value : refused(reply.error);
       questions.push({ kind: "option", question, options, answer });
       return reply;

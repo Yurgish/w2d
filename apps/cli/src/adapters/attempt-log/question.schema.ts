@@ -22,7 +22,12 @@ export const Question = z.discriminatedUnion("kind", [
     /** The AI wrote the question and the options. */
     question: z.string(),
     options: z.array(z.string()).readonly(),
-    answer: z.union([z.string(), Refused]),
+    answer: z.union([
+      z.array(z.string()).readonly(),
+      // Version 0.1 let choose only one.
+      z.string().transform((only) => [only]),
+      Refused,
+    ]),
   }),
   z.object({
     kind: z.literal("readings"),

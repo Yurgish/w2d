@@ -10,8 +10,13 @@ it.each<[Question, string]>([
     'Asked: Did you mean "ordeal"? Answer: yes',
   ],
   [
-    { kind: "option", question: "Що вивчити?", options: ["turn down"], answer: "turn down" },
-    "Asked: Що вивчити? Answer: turn down",
+    {
+      kind: "option",
+      question: "Що вивчити?",
+      options: ["turn down", "set off"],
+      answer: ["turn down", "set off"],
+    },
+    "Asked: Що вивчити? Answer: turn down, set off",
   ],
   [
     { kind: "readings", lemma: "bow", offered: [bow], answer: [bow] },

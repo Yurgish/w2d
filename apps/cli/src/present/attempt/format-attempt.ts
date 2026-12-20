@@ -36,9 +36,8 @@ export function formatAttempt(attempt: Attempt, withDetails = false): string {
 
 function formatAiCalls({ ai, settings }: Attempt): string[] {
   const requests = ai.length === 1 ? "1 request" : `${ai.length} requests`;
-  const senses = lastSenses(ai);
   return formatSection(
     `AI: ${settings.provider}, ${settings.model}, ${requests}`,
-    ai.map((call) => formatAiCall(call, senses)),
+    ai.map((call, index) => formatAiCall(call, lastSenses(ai.slice(0, index)))),
   );
 }

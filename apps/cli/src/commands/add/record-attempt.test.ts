@@ -263,7 +263,7 @@ describe("recordAttempt", () => {
   });
 
   it("writes the answers to the questions of the AI", async () => {
-    const { record, logged, generateStructured } = setup(["bow", true]);
+    const { record, logged, generateStructured } = setup([["bow"], true]);
     const unclear = { ...bow, status: "needs_clarification" as const, senses: [] };
     const clarification = { question: "Що вивчити?", options: ["bow", "arrow"] };
     generateStructured.mockResolvedValueOnce(ok({ ...unclear, clarification }));
@@ -272,8 +272,15 @@ describe("recordAttempt", () => {
     );
     await record();
     expect(logged().questions).toEqual([
-      { kind: "option", ...clarification, answer: "bow" },
+      { kind: "option", ...clarification, answer: ["bow"] },
       { kind: "spelling", corrected: "bow", answer: "accepted" },
+    ]);
+  });
+
+  it("reads the only answer of version 0.1", () => {
+    const question = { kind: "option", question: "?", options: ["bow"], answer: "bow" };
+    expect(Attempt.parse({ ...stubAttempt(), questions: [question] }).questions).toEqual([
+      { ...question, answer: ["bow"] },
     ]);
   });
 

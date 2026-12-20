@@ -119,7 +119,7 @@ async function simulate(seed: number) {
   }
   const user: UserChoice = {
     confirmSpelling: () => answer(undefined),
-    chooseOption: (_, [first = ""]) => answer(first),
+    chooseOptions: (_, options) => answer(options),
     chooseReadings: (_, readings) => answer(readings),
     decideDuplicate: () => answer({ kind: "add" }),
   };

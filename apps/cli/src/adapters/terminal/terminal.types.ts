@@ -32,7 +32,7 @@ export interface Terminal {
     choices: readonly Choice[],
     suggested?: string,
   ): Promise<Result<string, TerminalError>>;
-  /** At least one value. `suggested` are those for a plain Enter. */
+  /** At least one value. `suggested` are already marked. */
   selectMany(
     message: string,
     choices: readonly Choice[],

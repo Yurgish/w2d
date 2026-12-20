@@ -23,9 +23,9 @@ export function terminalChoice(terminal: Terminal): UserChoice {
       return asRefusal(await terminal.confirm(`Did you mean "${corrected}"?`));
     },
 
-    async chooseOption(question, options) {
+    async chooseOptions(question, options) {
       const choices = options.map((option) => ({ value: option, label: option }));
-      return asRefusal(await terminal.select(question, choices));
+      return asRefusal(await terminal.selectMany(question, choices, []));
     },
 
     async chooseReadings(lemma, readings) {

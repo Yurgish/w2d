@@ -6,25 +6,29 @@ type Lookup = Attempt["lookups"][number];
 type Pronunciation = NonNullable<Lookup["entry"]>["pronunciations"][number];
 type Accent = Pronunciation["recordings"][number]["accent"];
 
-/** What the sources had. */
-export function formatSearch({ settings, ai, lookups, downloads }: Attempt): string[] {
-  const [first] = lookups;
-  if (!first) {
-    return [];
-  }
+/** What the sources had, for each word that was looked up. */
+export function formatSearch(attempt: Attempt): string[] {
+  const lemmas = new Set(attempt.lookups.map(({ lemma }) => lemma));
+  return [...lemmas].flatMap((lemma) => formatLemma(attempt, lemma));
+}
+
+function formatLemma({ settings, ai, lookups, downloads }: Attempt, lemma: string): string[] {
+  const own = lookups.filter((lookup) => lookup.lemma === lemma);
+  const recordings = new Set(own.flatMap(recordingsOf));
   const failed = downloads.flatMap(({ source, id, error }) =>
-    error ? [`${source}: could not load ${id}: ${error.message}`] : [],
+    error && recordings.has(id) ? [`${source}: could not load ${id}: ${error.message}`] : [],
   );
-  const wanted = [first.language, settings.transcription, ...partsOfSpeech(ai)].join(", ");
-  return formatSection(`Pronunciation of "${first.lemma}": wanted ${wanted}`, [
-    ...lookups.flatMap(formatLookup),
+  const partsOfSpeech = lastSenses(ai, lemma).map(({ partOfSpeech }) => partOfSpeech);
+  const languages = own.map(({ language }) => language);
+  const wanted = [...new Set([...languages, settings.transcription, ...partsOfSpeech])].join(", ");
+  return formatSection(`Pronunciation of "${lemma}": wanted ${wanted}`, [
+    ...own.flatMap(formatLookup),
     ...failed,
   ]);
 }
 
-/** Those of the last answer: the search uses them to choose between pronunciations. */
-function partsOfSpeech(ai: Attempt["ai"]): string[] {
-  return [...new Set(lastSenses(ai).map(({ partOfSpeech }) => partOfSpeech))];
+function recordingsOf({ entry }: Lookup): string[] {
+  return (entry?.pronunciations ?? []).flatMap(({ recordings }) => recordings.map(({ id }) => id));
 }
 
 function formatLookup({ source, entry, error }: Lookup): string[] {
