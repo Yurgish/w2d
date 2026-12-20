@@ -1,0 +1,93 @@
+name: Publish CLI
+
+# npm trusts release.yml, the workflow that calls this one.
+on:
+  workflow_call:
+
+permissions: {}
+
+jobs:
+  check:
+    name: Is it a new version
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      is-new: ${{ steps.version.outputs.is-new }}
+    steps:
+      - uses: actions/checkout@v7
+      - name: Look for the version on npm
+        id: version
+        run: |
+          version=$(jq -r .version apps/cli/package.json)
+          status=$(curl -s -o /dev/null -w '%{http_code}' "https://registry.npmjs.org/words2deck/$version")
+          case "$status" in
+            200) is_new=false ;;
+            404) is_new=true ;;
+            *) echo "npm answered $status"; exit 1 ;;
+          esac
+          echo "version=$version" | tee -a "$GITHUB_OUTPUT"
+          echo "is-new=$is_new" | tee -a "$GITHUB_OUTPUT"
+
+  pack:
+    name: Pack
+    needs: check
+    if: needs.check.outputs.is-new == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false # the package must not be built from a cache
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm test:package
+      - run: pnpm --filter words2deck pack --out "$GITHUB_WORKSPACE/words2deck.tgz"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: words2deck
+          path: words2deck.tgz
+
+  # Only this job has access to npm, so no code of the repo or of the libraries runs here.
+  publish:
+    name: Send to npm
+    needs: pack
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          check-latest: true # `npm stage` needs npm 11.15
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: words2deck
+      # The version waits on npmjs.com until a maintainer approves it.
+      - run: npm stage publish ./words2deck.tgz
+
+  release:
+    name: GitHub release
+    needs: [check, publish]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v7
+      - name: Create the tag and the release from the changelog
+        run: |
+          awk '/^## /{n++; next} n==1' apps/cli/CHANGELOG.md > notes.md
+          gh release create "$TAG" --target "$GITHUB_SHA" --title "$TAG" --notes-file notes.md
+        env:
+          TAG: words2deck@${{ needs.check.outputs.version }}
+          GH_TOKEN: ${{ github.token }}

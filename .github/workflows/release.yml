@@ -14,6 +14,8 @@ jobs:
     name: Release pull request
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      has-changesets: ${{ steps.changesets.outputs.has-changesets }}
     permissions:
       contents: write
       pull-requests: write
@@ -29,6 +31,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
 
       - uses: changesets/action@v2
+        id: changesets
         with:
           pr-title: "chore: release"
           commit-message: "chore: release"
+
+  # No changesets are left when the release pull request was just merged.
+  publish-cli:
+    name: CLI
+    needs: version
+    if: needs.version.outputs.has-changesets == 'false'
+    uses: ./.github/workflows/publish-cli.yml
+    permissions:
+      contents: write
+      id-token: write
