@@ -51,6 +51,8 @@ export type {
   NoteError,
   Step,
 } from "#use-cases/add-word/add-word.types.ts";
+export { addWords } from "#use-cases/add-words/add-words.ts";
+export type { AddWordsDeps, ListProgress } from "#use-cases/add-words/add-words.types.ts";
 export { analyzeInput } from "#use-cases/analyze-input/analyze-input.ts";
 export type {
   AnalyzeDeps,
@@ -65,3 +67,5 @@ export type {
 export { loadReading } from "#use-cases/find-readings/load-reading.ts";
 export type { MatchDeps } from "#use-cases/find-readings/match-senses.types.ts";
 export { PronunciationMatch } from "#use-cases/find-readings/pronunciation-match.schema.ts";
+export { paceLlm } from "#use-cases/pace-llm/pace-llm.ts";
+export type { LlmPace, PaceDeps } from "#use-cases/pace-llm/pace-llm.types.ts";
