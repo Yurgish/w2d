@@ -90,7 +90,31 @@ A PR is merged with a squash, so its title becomes the commit in `main` and foll
 
 One commit is one logical change. If the subject needs an "and", consider splitting it.
 
-Git hooks, installed by `pnpm install`, check the message and format staged files with Biome. CI runs the same checks plus type-check, tests, and build.
+Git hooks, installed by `pnpm install`, check the message and format staged files with Biome. CI runs the same checks plus type-check. It also runs the tests and `pnpm test:package` on Windows, macOS, and Linux with Node 22 and 24.
+
+## Changesets
+
+A change that a user of an app will notice brings a file `.changeset/<any-name>.md` in the same PR. `pnpm changeset` asks and writes it, or write it by hand:
+
+```md
+---
+
+## "words2deck": minor
+
+`w2d why --details` shows the original errors and the full answers of the AI.
+```
+
+- Name the app, also when the change is in `packages/`: only apps have versions.
+- `patch` is for a fix, `minor` for a feature. Until 1.0 a breaking change is `minor` too.
+- The text goes to the changelog: write what the user sees, not what changed in the code.
+- Refactoring, tests, CI, and docs need no file.
+
+## Releases
+
+1. After each merge to `main`, [release.yml](.github/workflows/release.yml) collects the changesets in a PR named `chore: release`: the new version and `CHANGELOG.md`. GitHub starts the checks of this PR only after a maintainer approves them there.
+2. Merging that PR is the decision to release; merging a feature is not, so several changes can go out together. For now a maintainer then publishes to npm by hand.
+
+All apps share this PR, but each has its own version, and only the apps named in the changesets get a new one. An app that is not stable yet has a version `0.x`. Do not use `changeset pre`: it turns every app into a prerelease, also the stable ones.
 
 ## Files and folders
 
