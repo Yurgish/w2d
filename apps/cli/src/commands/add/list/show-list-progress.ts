@@ -8,6 +8,8 @@ import {
   LIST_CANCELLED,
 } from "#present/add-list/format-progress.ts";
 
+const SECOND_MS = 1000;
+
 /** The counter of a list. It is hidden while the user answers a question. */
 export function showListProgress(terminal: Pick<Terminal, "info" | "progress">) {
   const progress = terminal.progress(LIST_CANCELLED);
@@ -27,9 +29,12 @@ export function showListProgress(terminal: Pick<Terminal, "info" | "progress">) 
       refresh();
     },
     async pause(ms: number): Promise<void> {
-      pauseText = formatPause(ms);
-      refresh();
-      await setTimeout(ms);
+      const end = Date.now() + ms;
+      for (let left = ms; left > 0; left = end - Date.now()) {
+        pauseText = formatPause(left);
+        refresh();
+        await setTimeout(Math.min(left, SECOND_MS));
+      }
       pauseText = undefined;
       refresh();
     },
