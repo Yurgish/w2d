@@ -29,15 +29,17 @@ export async function addList(
       user,
       add: (word, postponed) => addSafely(add, word, postponed),
       shouldStop(outcome) {
-        stopped ??= outcome.kind === "left" ? outcome.stop : undefined;
+        stopped ??= outcome.kind === "left" && outcome.stopsList ? outcome.error : undefined;
         return stopped !== undefined;
       },
       async onResult(word, outcome) {
         outcomes.set(wordKey(word), outcome);
+        progress.finish(word, outcome);
         if (outcome.kind !== "left") {
           noteFileError(await leftWords.finish(word));
         }
       },
+      onPostponed: (word) => progress.postpone(word),
       onProgress: (now) => progress.update(now),
       asking: (word, question) => progress.asking(word, question),
     });

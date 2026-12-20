@@ -1,15 +1,19 @@
+import type { AddedWord } from "@w2d/core";
 import type { CliError } from "./cli-error.types.ts";
 import type { Diagnosis } from "./diagnosis.schema.ts";
 
 /** What happened to one word of a list. */
 export type WordOutcome =
-  /** `notes` as written in Anki: a word with several pronunciations can give several. */
-  | { readonly kind: "added"; readonly notes: readonly string[] }
+  /** A word with several pronunciations can give several notes. */
+  | { readonly kind: "added"; readonly notes: readonly AddedWord[] }
   | { readonly kind: "known" }
   /** Another try would end the same way. */
   | { readonly kind: "rejected"; readonly error: Diagnosis }
-  /** Saved for `--left`. With `stop`, the next words would fail for the same reason. */
-  | { readonly kind: "left"; readonly stop?: Diagnosis | undefined };
+  /**
+   * Saved for `--left`; without `error` it was not started.
+   * With `stopsList`, the next words would fail for the same reason.
+   */
+  | { readonly kind: "left"; readonly error?: Diagnosis; readonly stopsList?: boolean };
 
 export interface ListedWord {
   readonly text: string;

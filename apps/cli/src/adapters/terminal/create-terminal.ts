@@ -1,9 +1,16 @@
+import { styleText } from "node:util";
 import { confirm, log, multiselect, password, select, spinner, text } from "@clack/prompts";
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
-import type { Progress, Terminal, TerminalError } from "./terminal.types.ts";
+import type { LineMark, Progress, Terminal, TerminalError } from "./terminal.types.ts";
 
+const LINE_MARKS: Readonly<Record<LineMark, string>> = {
+  done: styleText("green", "✓"),
+  skipped: styleText("dim", "–"),
+  failed: styleText("red", "✗"),
+  question: styleText("yellow", "?"),
+};
 const CANCELLED: TerminalError = { code: "cancelled" };
 
 export function createTerminal(
@@ -26,6 +33,7 @@ export function createTerminal(
   return {
     info: (message) => log.info(message),
     warn: (message) => log.warn(message),
+    line: (mark, message) => log.message(message, { symbol: LINE_MARKS[mark], spacing: 0 }),
     async confirm(message, suggested = true) {
       const answer = await prompt<boolean>(message, () =>
         confirm({ message, initialValue: suggested }),

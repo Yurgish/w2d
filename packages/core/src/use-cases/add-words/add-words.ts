@@ -19,10 +19,12 @@ export async function addWords<R>(
   words: readonly LookupInput[],
   deps: AddWordsDeps<R>,
 ): Promise<void> {
-  const { parallel, user, add, shouldStop, onResult, onProgress, asking = runQuestion } = deps;
+  const { parallel, user, add, shouldStop, asking = runQuestion } = deps;
+  const { onResult, onPostponed, onProgress } = deps;
   const rest = words.values();
   const started: Promise<void>[] = [];
-  let active = 0;
+  const active = new Set<LookupInput>();
+  let placesTaken = 0;
   let done = 0;
   let waiting = 0;
   let isStopped = false;
@@ -33,29 +35,31 @@ export async function addWords<R>(
   });
 
   function report(): void {
-    onProgress?.({ done, waiting, total: words.length });
+    onProgress?.({ done, active: [...active], waiting, total: words.length });
   }
 
   function startNext(): void {
-    while (!isStopped && active < parallel) {
+    while (!isStopped && placesTaken < parallel) {
       const { value: word } = rest.next();
       if (!word) {
         break;
       }
-      active++;
+      placesTaken++;
       started.push(process(word));
     }
-    if (active === 0) {
+    if (placesTaken === 0) {
       startQuestions();
     }
   }
 
   async function process(word: LookupInput): Promise<void> {
+    active.add(word);
+    report();
     let hasPlace = true;
     const leavePlace = () => {
       if (hasPlace) {
         hasPlace = false;
-        active--;
+        placesTaken--;
         startNext();
       }
     };
@@ -65,11 +69,14 @@ export async function addWords<R>(
     ): Promise<Result<T, Refusal>> {
       const answer = lastQuestion.then(() => (isStopped ? err(STOPPED) : asking(word, question)));
       lastQuestion = answer;
+      active.delete(word);
       waiting++;
+      onPostponed?.(word);
       report();
       leavePlace();
       const answered = await answer;
       waiting--;
+      active.add(word);
       report();
       return answered;
     }
@@ -77,6 +84,7 @@ export async function addWords<R>(
     const result = await add(word, postponeQuestions(user, postpone));
     isStopped ||= shouldStop(result);
     await onResult?.(word, result);
+    active.delete(word);
     done++;
     report();
     leavePlace();

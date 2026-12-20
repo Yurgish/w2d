@@ -29,6 +29,7 @@ describe("w2d add --file", { timeout: TIMEOUT_MS }, () => {
     expect(output).toContain("Already in the deck (2): word0, word1");
     expect(output).toContain("Not found (6)");
     expect(output).toContain("Left (4): typo0, typo1, typo2, typo3");
+    expect(output).toContain("No answer to the question");
     expect(code).toBe(1);
     expect(anki.words().toSorted()).toEqual(wordsOf("word", 90).toSorted());
     expect(ai.state.mostActive).toBeLessThanOrEqual(3);

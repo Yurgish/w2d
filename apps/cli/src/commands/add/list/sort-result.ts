@@ -9,11 +9,12 @@ export function sortResult(result: AddWordResult): WordOutcome {
     : [result.error];
   const outcomes = problems.map(sortProblem);
   const left = outcomes.filter((outcome) => outcome.kind === "left");
-  if (left.length > 0) {
-    return left.find((outcome) => outcome.stop) ?? { kind: "left" };
+  const [firstLeft] = left;
+  if (firstLeft) {
+    return left.find((outcome) => outcome.stopsList) ?? firstLeft;
   }
 
-  const notes = result.ok ? result.value.flatMap((note) => (note.ok ? [note.value.word] : [])) : [];
+  const notes = result.ok ? result.value.flatMap((note) => (note.ok ? [note.value] : [])) : [];
   const [problem] = outcomes;
   return problem && notes.length === 0 ? problem : { kind: "added", notes };
 }
@@ -29,7 +30,7 @@ function sortProblem(error: Diagnosis): WordOutcome {
     case "llm_rate_limited":
     case "llm_no_answer":
     case "llm_model_missing":
-      return { kind: "left", stop: error };
+      return { kind: "left", error, stopsList: true };
 
     case "llm_invalid_response":
     case "llm_unavailable":
@@ -38,7 +39,7 @@ function sortProblem(error: Diagnosis): WordOutcome {
     case "cancelled":
     case "unanswered":
     case "unexpected":
-      return { kind: "left" };
+      return { kind: "left", error };
 
     case "not_found":
     case "unclear":

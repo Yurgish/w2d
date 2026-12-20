@@ -2,6 +2,7 @@ import { err, ok } from "@w2d/core";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { CommandDeps } from "#commands/commands.types.ts";
 import type { ListReport } from "#shared/list-report.types.ts";
+import { stubAddedWord } from "#testing/stub-added-word.ts";
 import { addCommand } from "./add.command.ts";
 import type { PreparedAdd } from "./add-word.types.ts";
 
@@ -11,7 +12,7 @@ beforeEach(() => {
 });
 
 const report: ListReport = {
-  words: [{ text: "ordeal", outcome: { kind: "added", notes: ["ordeal"] } }],
+  words: [{ text: "ordeal", outcome: { kind: "added", notes: [stubAddedWord("ordeal")] } }],
   stopped: undefined,
   earlier: undefined,
   fileError: undefined,
@@ -84,7 +85,7 @@ it("adds a list from a file", async () => {
   expect(addList).toHaveBeenCalledWith([{ text: "ordeal" }], 5);
   expect(add).not.toHaveBeenCalled();
   expect(show).toHaveBeenCalledWith({
-    messages: [{ kind: "success", text: "Added 1 of 1: ordeal" }],
+    messages: [{ kind: "success", text: "Added 1 of 1 to English: ordeal" }],
     failed: false,
   });
 });

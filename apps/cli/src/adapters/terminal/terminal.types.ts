@@ -8,6 +8,8 @@ export interface Choice {
   readonly label: string;
 }
 
+export type LineMark = "done" | "skipped" | "failed" | "question";
+
 /** One line that says what is going on; nothing without a terminal. */
 export interface Progress {
   /** Replaces the text that is already there. */
@@ -20,6 +22,8 @@ export interface Progress {
 export interface Terminal {
   info(message: string): void;
   warn(message: string): void;
+  /** One of many short lines in a row, e.g. for each word of a list. */
+  line(mark: LineMark, message: string): void;
   /** "No" is the same as cancelling. `suggested` is the answer for a plain Enter. */
   confirm(message: string, suggested?: boolean): Promise<Result<undefined, TerminalError>>;
   /** `suggested` is the value for a plain Enter; without it, the first one. */

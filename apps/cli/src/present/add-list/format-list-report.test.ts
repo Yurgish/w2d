@@ -1,9 +1,13 @@
 import { expect, it } from "vitest";
 import type { Diagnosis } from "#shared/diagnosis.schema.ts";
 import type { ListedWord, ListReport } from "#shared/list-report.types.ts";
+import { stubAddedWord } from "#testing/stub-added-word.ts";
 import { formatListReport } from "./format-list-report.ts";
 
-const added = (text: string): ListedWord => ({ text, outcome: { kind: "added", notes: [text] } });
+const added = (text: string): ListedWord => ({
+  text,
+  outcome: { kind: "added", notes: [stubAddedWord(text)] },
+});
 const rejected = (text: string, error: Diagnosis): ListedWord => ({
   text,
   outcome: { kind: "rejected", error },
@@ -18,7 +22,7 @@ const earlier = { count: 20, since: "2026-12-18T10:00:00.000Z" };
 
 it("names the added words", () => {
   expect(formatListReport(report, true)).toEqual({
-    messages: [{ kind: "success", text: "Added 2 of 2: ordeal, to give up" }],
+    messages: [{ kind: "success", text: "Added 2 of 2 to English: ordeal, to give up" }],
     failed: false,
   });
 });
@@ -67,6 +71,38 @@ it("explains what was not added and how to go on", () => {
   expect(messages[2]?.text).toContain("The limit of Gemini is reached");
   expect(messages[3]?.text).toBe(
     "Add the rest, also 20 words from before (since 18 Dec 2026): w2d add --left",
+  );
+});
+
+it("says why a word is left, but a reason that stopped the list only once", () => {
+  const closed: Diagnosis = { code: "anki_unauthorized", detail: "wrong key" };
+  const { messages } = formatListReport(
+    {
+      ...report,
+      words: [
+        {
+          text: "March",
+          outcome: { kind: "left", error: { code: "rejected", detail: "disk is full" } },
+        },
+        {
+          text: "recieve",
+          outcome: { kind: "left", error: { code: "cancelled", detail: "Cancelled" } },
+        },
+        { text: "bow", outcome: { kind: "left", error: closed, stopsList: true } },
+        { text: "lead", outcome: { kind: "left" } },
+      ],
+      stopped: closed,
+    },
+    false,
+  );
+  expect(messages[1]?.text).toBe(
+    [
+      "Left (1): March",
+      "  disk is full",
+      "Left (1): recieve",
+      "  No answer to the question",
+      "Left (2): bow, lead",
+    ].join("\n"),
   );
 });
 

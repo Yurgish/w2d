@@ -43,13 +43,15 @@ bank | We sat on the river bank
 w2d add --file words.txt
 ```
 
+Each finished word gets a line at once: added, already in the deck, or why not. Under the lines you see which words are being worked on now. Anki has the note as soon as its line appears.
+
 Your file is never changed. Empty and repeated lines are skipped.
 
 - **Questions come at the end.** First all clear words are added. Then you answer about the others: a typo, several pronunciations, a new meaning of a word from the deck.
 - **A word that is already in the deck** with the same meaning is skipped without a question. To replace its note, add this word alone.
 - **When the AI reaches its limit**, the program waits and goes on by itself. If that does not help, or Anki is closed, it stops. How long to wait and how many words to work on at once is in the [settings](settings.md#limits).
 
-Nothing is lost after a stop, Ctrl+C, or a question without an answer: the words that were not added are saved, and the next command goes on with them:
+Nothing is lost after a stop, Esc or Ctrl+C, or a question without an answer: the words that were not added are saved, and the next command goes on with them:
 
 ```bash
 w2d add --left

@@ -81,8 +81,11 @@ it("asks one question at a time after the other words", async () => {
     "ask typo3",
     "answer typo3",
   ]);
-  expect(progress).toContainEqual({ done: 2, waiting: 3, total: 5 });
-  expect(progress.at(-1)).toEqual({ done: 5, waiting: 0, total: 5 });
+  expect(progress).toContainEqual(
+    expect.objectContaining({ active: [{ text: "typo1" }, { text: "typo2" }] }),
+  );
+  expect(progress).toContainEqual({ done: 2, active: [], waiting: 3, total: 5 });
+  expect(progress.at(-1)).toEqual({ done: 5, active: [], waiting: 0, total: 5 });
 });
 
 it("finishes the started words and asks nothing after a stop", async () => {

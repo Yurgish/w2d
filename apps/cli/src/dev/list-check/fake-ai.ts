@@ -80,7 +80,7 @@ function analyze(request: string): Analysis {
     forms: [],
     literalTranslation: null,
     senses: isOk ? [senseOf(word)] : [],
-    clarification: null,
+    clarification: kind === "typo" ? { question: "Це помилка?", options: [] } : null,
   };
 }
 
