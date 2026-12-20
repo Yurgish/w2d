@@ -19,11 +19,8 @@ export type DuplicateDecision =
 export interface UserChoice {
   /** The AI fixed a typo: go on with `corrected`? "No" is a refusal. */
   confirmSpelling(corrected: string): Promise<Result<undefined, Refusal>>;
-  /** The AI could not tell what to learn, e.g. in a sentence: each chosen phrase becomes a note. */
-  chooseOptions(
-    question: string,
-    options: readonly string[],
-  ): Promise<Result<readonly string[], Refusal>>;
+  /** A sentence has several phrases worth learning: each chosen one becomes a note. */
+  choosePhrases(phrases: readonly string[]): Promise<Result<readonly string[], Refusal>>;
   /** Asked only when the word has several pronunciations: each chosen one becomes a note. */
   chooseReadings(
     lemma: string,

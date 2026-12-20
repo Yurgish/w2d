@@ -35,8 +35,8 @@ describe("Analysis", () => {
     expect(issuePaths({ ...bank, senses: [] })).toEqual(["senses"]);
   });
 
-  it('requires a clarification when status is "needs_clarification"', () => {
-    expect(issuePaths({ ...recieve, clarification: null })).toEqual(["clarification"]);
+  it('requires a correction or options when status is "needs_clarification"', () => {
+    expect(issuePaths({ ...recieve, correctedSpelling: null })).toEqual(["clarification"]);
   });
 
   it("rejects an answer with a missing field", () => {

@@ -85,7 +85,7 @@ async function clarify(
   if (!clarification || clarification.options.length === 0) {
     return err({ code: "unclear", text: input.text });
   }
-  const chosen = await user.chooseOptions(clarification.question, clarification.options);
+  const chosen = await user.choosePhrases(clarification.options);
   if (!chosen.ok) {
     return chosen;
   }

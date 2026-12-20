@@ -238,7 +238,7 @@ describe("buildNote", () => {
       ...ordeal,
       status: "needs_clarification",
       senses: [],
-      clarification: { question: "?", options: [] },
+      clarification: { options: [] },
     };
 
     expect(buildNote(analysis, { text: "ordeel" }, profile)).toEqual({

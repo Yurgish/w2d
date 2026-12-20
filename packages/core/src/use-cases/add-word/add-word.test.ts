@@ -68,7 +68,7 @@ function setup({ answers = [ordeal], deck, user = {} }: Setup = {}) {
     openDeck: async () => deck ?? ok(fakeDeck),
     user: {
       confirmSpelling: async () => ok(undefined),
-      chooseOptions: async (_, options) => ok(options),
+      choosePhrases: async (phrases) => ok(phrases),
       chooseReadings: async (_, readings) => ok(readings),
       decideDuplicate: async () => ok({ kind: "skip" }),
       ...user,
@@ -119,11 +119,11 @@ describe("addWord", () => {
     const sentence = {
       ...recieve,
       correctedSpelling: null,
-      clarification: { question: "?", options: ["turn down", "set off", "at dawn"] },
+      clarification: { options: ["turn down", "set off", "at dawn"] },
     };
     const text = "She turned down the offer and set off at dawn";
     const choosing = {
-      chooseOptions: async (_: string, options: readonly string[]) => ok(options.slice(0, 2)),
+      choosePhrases: async (phrases: readonly string[]) => ok(phrases.slice(0, 2)),
     };
 
     it("adds a note for each chosen one, with the sentence as its context", async () => {

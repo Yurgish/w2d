@@ -19,8 +19,7 @@ export const Question = z.discriminatedUnion("kind", [
   }),
   z.object({
     kind: z.literal("option"),
-    /** The AI wrote the question and the options. */
-    question: z.string(),
+    /** Phrases of a sentence. */
     options: z.array(z.string()).readonly(),
     answer: z.union([
       z.array(z.string()).readonly(),

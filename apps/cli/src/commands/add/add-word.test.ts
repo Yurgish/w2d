@@ -52,12 +52,12 @@ const typo: Analysis = {
   status: "needs_clarification",
   correctedSpelling: "ordeal",
   senses: [],
-  clarification: { question: "Можливо, ordeal?", options: ["ordeal"] },
+  clarification: null,
 };
 const sentence: Analysis = {
   ...typo,
   correctedSpelling: null,
-  clarification: { question: "Що вивчити?", options: ["turn down", "set off"] },
+  clarification: { options: ["turn down", "set off"] },
 };
 const old = {
   id: 7,

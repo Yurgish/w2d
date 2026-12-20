@@ -12,7 +12,6 @@ it.each<[Question, string]>([
   [
     {
       kind: "option",
-      question: "Що вивчити?",
       options: ["turn down", "set off"],
       answer: ["turn down", "set off"],
     },

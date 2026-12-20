@@ -10,7 +10,7 @@ export type Postpone = <T>(
 export function postponeQuestions(user: UserChoice, postpone: Postpone): UserChoice {
   return {
     confirmSpelling: (corrected) => postpone(() => user.confirmSpelling(corrected)),
-    chooseOptions: (question, options) => postpone(() => user.chooseOptions(question, options)),
+    choosePhrases: (phrases) => postpone(() => user.choosePhrases(phrases)),
     chooseReadings: (lemma, readings) => postpone(() => user.chooseReadings(lemma, readings)),
     decideDuplicate: async (entry, existing, suggested) =>
       suggested === "skip"
