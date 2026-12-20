@@ -1,7 +1,10 @@
-import type { AddWordDeps as CoreDeps, DeckError, LlmError, LookupInput } from "@w2d/core";
+import type { AddWordDeps as CoreDeps, DeckError, LlmError, LookupInput, Result } from "@w2d/core";
 import type { ProviderId } from "@w2d/llm-openai-compatible";
+import type { LeftWord } from "#adapters/left-words/left-words.types.ts";
 import type { AddWordResult } from "#shared/add-word-result.types.ts";
+import type { CliError } from "#shared/cli-error.types.ts";
 import type { Diagnosis } from "#shared/diagnosis.schema.ts";
+import type { ListReport } from "#shared/list-report.types.ts";
 
 /** Finds out why something failed, e.g. whether Anki is closed or not installed. */
 export interface Diagnose {
@@ -21,6 +24,10 @@ export interface ProviderOverrides {
 
 export interface PreparedAdd {
   readonly add: (input: LookupInput) => Promise<AddWordResult>;
+  /** `parallel` wins over the settings. */
+  readonly addList: (words: readonly LookupInput[], parallel?: number) => Promise<ListReport>;
+  /** Words of earlier lists that are still not added. */
+  readonly findLeftWords: () => Promise<Result<readonly LeftWord[], CliError>>;
   /** True if `w2d why` can tell about the word later. */
   readonly isLogged: boolean;
 }

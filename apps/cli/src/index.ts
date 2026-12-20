@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 import { createTerminal } from "#adapters/terminal/create-terminal.ts";
 import { showOutput } from "#adapters/terminal/show-output.ts";
+import { readWordList } from "#adapters/word-list/read-word-list.ts";
 import { createProgram } from "#commands/create-program.ts";
 import { createAdd } from "#composition/create-add.ts";
 import { createSetup } from "#composition/create-setup.ts";
@@ -15,6 +16,7 @@ try {
     configPath: environment.configPath,
     logPath: environment.logPath,
     prepareAdd: (overrides) => createAdd(overrides, environment, terminal),
+    readList: (path) => readWordList(path, process.stdin),
     setup: createSetup(environment, terminal),
     show: showOutput,
   });

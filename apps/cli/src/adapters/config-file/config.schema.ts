@@ -1,6 +1,6 @@
 import { primaryLanguage, TranscriptionStyle } from "@w2d/core";
 import { AnkiConnectOptions, CardOptions, NoteOptions } from "@w2d/deck-anki-connect";
-import { ProviderId } from "@w2d/llm-openai-compatible";
+import { LlmLimits, ProviderId } from "@w2d/llm-openai-compatible";
 import { z } from "zod";
 import { languageName } from "#shared/language-name.ts";
 import { SourceName } from "./source-name.schema.ts";
@@ -19,7 +19,12 @@ export const Config = z.strictObject({
       "nativeLang and learningLang must be different languages",
     ),
   llm: z
-    .strictObject({ provider: ProviderId.default("gemini"), model: z.string().min(1).optional() })
+    .strictObject({
+      provider: ProviderId.default("gemini"),
+      model: z.string().min(1).optional(),
+      /** Each provider has its own defaults, so only the changed ones are here. */
+      limits: z.partialRecord(ProviderId, LlmLimits.partial()).default({}),
+    })
     .prefault({}),
   anki: z
     .strictObject({

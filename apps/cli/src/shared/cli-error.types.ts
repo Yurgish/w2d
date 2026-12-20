@@ -22,5 +22,12 @@ export type CliError =
   | { readonly code: "log_unreadable" | "log_turned_off"; readonly detail: string }
   | { readonly code: "log_empty" }
   | { readonly code: "word_not_in_log"; readonly word: string }
+  | { readonly code: "no_word" | "word_and_list" | "list_empty" }
+  | {
+      readonly code: "list_unreadable" | "left_words_failed";
+      readonly path: string;
+      readonly detail: string;
+    }
+  | { readonly code: "list_line_without_word"; readonly line: number }
   | { readonly code: "no_terminal"; readonly question: string }
   | { readonly code: "cancelled" };

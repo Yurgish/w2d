@@ -10,7 +10,7 @@ Run the commands at the root of the repo. Tests of the CLI alone: `pnpm --filter
 
 |                            | `w2d`                                   | `pnpm dev:cli`               |
 | -------------------------- | --------------------------------------- | ---------------------------- |
-| Settings, log              | `%APPDATA%\w2d\` or `~/.config/w2d/`    | `.sandbox/w2d/` in this repo |
+| Settings, log, left words  | `%APPDATA%\w2d\` or `~/.config/w2d/`    | `.sandbox/w2d/` in this repo |
 | Anki deck                  | `words2deck::en-uk`, or the one you set | always `w2d-test`            |
 | After a change in the code | needs `pnpm build`                      | works at once                |
 
@@ -19,7 +19,7 @@ The AI key, the Anki collection, the note type, and the media folder are the sam
 ```bash
 pnpm dev:cli add bow             # any arguments of w2d; the first run starts setup
 pnpm dev:cli why bow             # reads the log of the sandbox; `w2d why` reads your own
-pnpm dev:cli:reset               # delete config, log, and deck, without asking
+pnpm dev:cli:reset               # delete config, log, left words, and deck, without asking
 pnpm dev:cli:reset log deck      # only the named parts
 ```
 

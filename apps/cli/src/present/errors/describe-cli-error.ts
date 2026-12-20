@@ -25,6 +25,19 @@ export function describeCliError(error: CliError): string {
     case "word_not_in_log":
       return `"${error.word}" is not in the log`;
 
+    case "no_word":
+      return "Nothing to add: give a word, a list with --file, or use --left";
+    case "word_and_list":
+      return "Give either a word, or a list with --file or --left";
+    case "list_empty":
+      return "The list has no words";
+    case "list_unreadable":
+      return `Cannot read ${error.path} as a text file in UTF-8: ${error.detail}`;
+    case "list_line_without_word":
+      return `Line ${error.line} of the list has no word. A line is "word" or "word | sentence"`;
+    case "left_words_failed":
+      return `Cannot use ${error.path}, where the words that are left are saved: ${error.detail}`;
+
     case "no_terminal":
       return `Run in a terminal to answer: ${error.question}`;
     case "cancelled":

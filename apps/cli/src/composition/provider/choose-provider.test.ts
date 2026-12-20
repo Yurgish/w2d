@@ -3,7 +3,11 @@ import { describe, expect, it } from "vitest";
 import { stubSecrets } from "#testing/stub-secrets.ts";
 import { chooseProvider } from "./choose-provider.ts";
 
-const config = { provider: "gemini", model: "my-gemini" } as const;
+const config = {
+  provider: "gemini",
+  model: "my-gemini",
+  limits: { ollama: { parallel: 2 } },
+} as const;
 const GEMINI_KEY = "llm:https://generativelanguage.googleapis.com/v1beta/openai";
 
 describe("chooseProvider", () => {
@@ -32,6 +36,16 @@ describe("chooseProvider", () => {
     const { store } = stubSecrets();
     expect(await chooseProvider(config, { provider: "ollama" }, {}, store)).toMatchObject({
       value: { options: { model: "gemma3" }, apiKey: undefined },
+    });
+  });
+
+  it("takes the limits of the chosen provider", async () => {
+    const { store } = stubSecrets({ [GEMINI_KEY]: "saved" });
+    expect(await chooseProvider(config, { provider: "ollama" }, {}, store)).toMatchObject({
+      value: { limits: { parallel: 2, pauseSeconds: 60 } },
+    });
+    expect(await chooseProvider(config, {}, {}, store)).toMatchObject({
+      value: { limits: { parallel: 3 } },
     });
   });
 

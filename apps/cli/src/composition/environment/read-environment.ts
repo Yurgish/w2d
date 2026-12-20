@@ -1,5 +1,5 @@
 import { homedir } from "node:os";
-import { configPath, logPath } from "#adapters/config-file/config-path.ts";
+import { configPath, leftWordsPath, logPath } from "#adapters/config-file/config-path.ts";
 import type { Environment } from "./environment.types.ts";
 
 export function readEnvironment(): Environment {
@@ -10,5 +10,6 @@ export function readEnvironment(): Environment {
     home: homedir(),
     configPath: configPath(env, platform),
     logPath: logPath(env, platform),
+    leftWordsPath: leftWordsPath(env, platform),
   };
 }

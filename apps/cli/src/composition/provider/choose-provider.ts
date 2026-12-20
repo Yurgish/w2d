@@ -16,9 +16,13 @@ export async function chooseProvider(
   const provider = overrides.provider ?? config.provider;
   // The model in the file belongs to the provider in the file.
   const configModel = provider === config.provider ? config.model : undefined;
-  const { options, needsKey } = resolvePreset(provider, overrides.model ?? configModel);
+  const { options, needsKey, limits } = resolvePreset(
+    provider,
+    overrides.model ?? configModel,
+    config.limits[provider],
+  );
   if (!needsKey) {
-    return ok({ provider, options, apiKey: undefined, keyFrom: undefined });
+    return ok({ provider, options, limits, apiKey: undefined, keyFrom: undefined });
   }
 
   const found = await findApiKey(provider, options.baseUrl, env, secrets);
@@ -26,6 +30,6 @@ export async function chooseProvider(
     return found;
   }
   return found.value
-    ? ok({ provider, options, apiKey: found.value.value, keyFrom: found.value.from })
+    ? ok({ provider, options, limits, apiKey: found.value.value, keyFrom: found.value.from })
     : err({ code: "api_key_missing", provider });
 }

@@ -10,7 +10,7 @@ Only `profile` is required. This file has the default values of everything else:
 ```json
 {
   "profile": { "nativeLang": "uk", "learningLang": "en" },
-  "llm": { "provider": "gemini", "model": "gemini-3.5-flash-lite" },
+  "llm": { "provider": "gemini", "model": "gemini-3.5-flash-lite", "limits": {} },
   "anki": { "deck": "words2deck::en-uk", "url": "http://127.0.0.1:8765", "timeoutMs": 10000 },
   "note": { "addReverse": true },
   "cards": {
@@ -36,6 +36,28 @@ Only `profile` is required. This file has the default values of everything else:
 ## AI
 
 `llm.provider` is `gemini` or `ollama`. Without `llm.model`, the default model of the provider is used: `gemini-3.5-flash-lite` or `gemma3`.
+
+### Limits
+
+`llm.limits` says how fast to work on [a list of words](commands.md#a-list-of-words). Each AI has its own, so a change for one does not touch the others. Write only what you change:
+
+```json
+"llm": {
+  "limits": {
+    "gemini": { "parallel": 10, "requestsPerMinute": 100 },
+    "ollama": { "parallel": 2 }
+  }
+}
+```
+
+| Setting             | Meaning                                                     | Gemini   | Ollama   |
+| ------------------- | ----------------------------------------------------------- | -------- | -------- |
+| `parallel`          | How many words to work on at once                           | 3        | 1        |
+| `requestsPerMinute` | Send no more requests a minute than this                    | no limit | no limit |
+| `pauseSeconds`      | How long to wait after a refusal if the AI does not say     | 60       | 60       |
+| `maxPauses`         | How many pauses in a row may not help before the list stops | 3        | 3        |
+
+A word needs one or more requests. The limits of your Gemini key are in [Google AI Studio](https://aistudio.google.com/rate-limit): with `requestsPerMinute` a little below them there are fewer pauses.
 
 ### API key
 
@@ -66,7 +88,7 @@ Audio and transcriptions come from dictionaries, not from the AI.
 
 ## Log
 
-`log.jsonl` next to `config.json` has your last attempts, for `w2d why`. `log.limit` is how many to keep, or 0 to turn the log off.
+`log.jsonl` next to `config.json` has your last attempts, for `w2d why`. `log.limit` is how many to keep, or 0 to turn the log off. Each word of a list is an attempt, so for long lists make it bigger.
 
 It has your words, sentences, and the answers of the AI as plain text, and never API keys. Delete the file to clear the log.
 

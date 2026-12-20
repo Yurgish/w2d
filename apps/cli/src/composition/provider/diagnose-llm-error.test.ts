@@ -4,15 +4,18 @@ import { describe, expect, it, vi } from "vitest";
 import type { ChosenProvider } from "./choose-provider.types.ts";
 import { diagnoseLlmError } from "./diagnose-llm-error.ts";
 
+const limits = { parallel: 1, pauseSeconds: 60, maxPauses: 3 };
 const gemini: ChosenProvider = {
   provider: "gemini",
   options: { baseUrl: "https://example.com/v1", model: "gemini-x" },
+  limits,
   apiKey: "secret",
   keyFrom: "keychain",
 };
 const ollama: ChosenProvider = {
   provider: "ollama",
   options: { baseUrl: "http://localhost:11434/v1", model: "gemma3" },
+  limits,
   apiKey: undefined,
   keyFrom: undefined,
 };

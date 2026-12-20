@@ -7,6 +7,7 @@ it("describes every environment variable and the commands in the help", () => {
     configPath: "config.json",
     logPath: "log.jsonl",
     prepareAdd: vi.fn(),
+    readList: vi.fn(),
     setup: vi.fn(),
     show: vi.fn(),
   }).outputHelp();
