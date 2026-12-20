@@ -7,6 +7,7 @@ export function stubTerminal(...answers: (string | boolean | string[])[]) {
   const questions: string[] = [];
   const warnings: string[] = [];
   const notes: string[] = [];
+  const shown: string[] = [];
   const reply = (message: string) => {
     questions.push(message);
     const answer = answers.shift();
@@ -28,7 +29,8 @@ export function stubTerminal(...answers: (string | boolean | string[])[]) {
     selectMany: vi.fn(async (message) => reply(message)),
     ask: vi.fn(async (message) => reply(message)),
     secret: vi.fn(async (message) => reply(message)),
+    progress: () => ({ show: (message) => void shown.push(message), hide() {} }),
     withProgress: (_message, task) => task(),
   };
-  return { terminal, questions, warnings, notes };
+  return { terminal, questions, warnings, notes, shown };
 }
