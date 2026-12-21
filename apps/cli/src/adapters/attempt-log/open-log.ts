@@ -1,12 +1,10 @@
 import { randomUUID } from "node:crypto";
-import { appendFile, rename, writeFile } from "node:fs/promises";
+import { rename, writeFile } from "node:fs/promises";
+import { appendLines, FILE_MODE } from "#adapters/lines-file/append-lines.ts";
+import { readLines } from "#adapters/lines-file/read-lines.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { errorMessage } from "#shared/error-message.ts";
 import type { AttemptLog } from "./log.types.ts";
-import { readLines } from "./read-lines.ts";
-
-// The lines may hold private sentences, so only the owner can read the file.
-const FILE_MODE = 0o600;
 
 /**
  * Keeps about `limit` last attempts; with 0 it does not use the file at all.
@@ -39,9 +37,7 @@ export async function openLog(
   });
 
   return {
-    // Only append: another window may be writing to the same file.
-    add: (attempt) =>
-      tryFile(() => appendFile(path, `${JSON.stringify(attempt)}\n`, { mode: FILE_MODE })),
+    add: (attempt) => tryFile(() => appendLines(path, [attempt])),
   };
 }
 

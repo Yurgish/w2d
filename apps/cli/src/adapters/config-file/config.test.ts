@@ -52,6 +52,11 @@ describe("config file", () => {
       "a pronunciation source for an unknown language",
       JSON.stringify({ profile, pronunciation: { sourcesByLanguage: { english: [] } } }),
     ],
+    [
+      "a limit for an unknown provider",
+      JSON.stringify({ profile, llm: { limits: { claude: { parallel: 2 } } } }),
+    ],
+    ["an unknown limit", JSON.stringify({ profile, llm: { limits: { gemini: { paralel: 2 } } } })],
     ["an unknown language", JSON.stringify({ profile: { ...profile, nativeLang: "english" } })],
     ["the same language twice", JSON.stringify({ profile: { ...profile, nativeLang: "en" } })],
   ])("reports %s", async (_name, text, code = "config_invalid") => {

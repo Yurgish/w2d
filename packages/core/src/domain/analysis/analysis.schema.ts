@@ -36,7 +36,7 @@ export const Analysis = z
     literalTranslation: z.string().nullable().describe("For idioms"),
     // The prompt asks for at most 3. Gemini rejects the whole schema when this limit is too high.
     senses: z.array(Sense).max(4),
-    clarification: z.object({ question: z.string(), options: z.array(z.string()) }).nullable(),
+    clarification: z.object({ options: z.array(z.string()) }).nullable(),
   })
   // Not expressible in JSON Schema, so these run only when the answer is parsed.
   .superRefine((analysis, ctx) => {
@@ -47,11 +47,16 @@ export const Analysis = z
         message: 'At least one sense is required when status is "ok"',
       });
     }
-    if (analysis.status === "needs_clarification" && analysis.clarification === null) {
+    if (
+      analysis.status === "needs_clarification" &&
+      analysis.correctedSpelling === null &&
+      analysis.clarification === null
+    ) {
       ctx.addIssue({
         code: "custom",
         path: ["clarification"],
-        message: 'Clarification is required when status is "needs_clarification"',
+        message:
+          'Clarification or correctedSpelling is required when status is "needs_clarification"',
       });
     }
   });

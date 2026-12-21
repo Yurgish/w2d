@@ -16,6 +16,11 @@ describe("resolvePreset", () => {
       needsKey: false,
     });
   });
+
+  it("changes only the given limits of the provider", () => {
+    const { limits } = resolvePreset("gemini", undefined, { parallel: 10 });
+    expect(limits).toEqual({ ...resolvePreset("gemini", undefined).limits, parallel: 10 });
+  });
 });
 
 describe("apiKeyVariable", () => {

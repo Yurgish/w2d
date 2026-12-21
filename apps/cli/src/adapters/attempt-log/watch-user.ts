@@ -12,10 +12,10 @@ export function watchUser(user: UserChoice, { questions }: AttemptEvents): UserC
       return reply;
     },
 
-    async chooseOption(question, options) {
-      const reply = await user.chooseOption(question, options);
+    async choosePhrases(phrases) {
+      const reply = await user.choosePhrases(phrases);
       const answer = reply.ok ? reply.value : refused(reply.error);
-      questions.push({ kind: "option", question, options, answer });
+      questions.push({ kind: "option", options: phrases, answer });
       return reply;
     },
 

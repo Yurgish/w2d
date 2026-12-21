@@ -2,10 +2,10 @@ import { mkdtemp, readdir, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { readLines } from "#adapters/lines-file/read-lines.ts";
 import { stubAttempt } from "#testing/stub-attempt.ts";
 import { Attempt } from "./attempt.schema.ts";
 import { openLog } from "./open-log.ts";
-import { readLines } from "./read-lines.ts";
 
 const warn = vi.fn();
 let folder: string;

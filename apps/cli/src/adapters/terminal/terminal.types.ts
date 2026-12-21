@@ -8,10 +8,22 @@ export interface Choice {
   readonly label: string;
 }
 
+export type LineMark = "done" | "skipped" | "failed" | "question";
+
+/** One line that says what is going on; nothing without a terminal. */
+export interface Progress {
+  /** Replaces the text that is already there. */
+  show(message: string): void;
+  /** Before a question or the end; `show` brings it back. */
+  hide(): void;
+}
+
 /** A question fails when the user cancels it or there is nobody to ask. */
 export interface Terminal {
   info(message: string): void;
   warn(message: string): void;
+  /** One of many short lines in a row, e.g. for each word of a list. */
+  line(mark: LineMark, message: string): void;
   /** "No" is the same as cancelling. `suggested` is the answer for a plain Enter. */
   confirm(message: string, suggested?: boolean): Promise<Result<undefined, TerminalError>>;
   /** `suggested` is the value for a plain Enter; without it, the first one. */
@@ -20,7 +32,7 @@ export interface Terminal {
     choices: readonly Choice[],
     suggested?: string,
   ): Promise<Result<string, TerminalError>>;
-  /** At least one value. `suggested` are those for a plain Enter. */
+  /** At least one value. `suggested` are already marked. */
   selectMany(
     message: string,
     choices: readonly Choice[],
@@ -36,5 +48,7 @@ export interface Terminal {
     message: string,
     validate?: (value: string) => string | undefined,
   ): Promise<Result<string, TerminalError>>;
+  /** `whenCancelled` is printed when the user stops the program with Ctrl+C. */
+  progress(whenCancelled: string): Progress;
   withProgress<T>(message: string, task: () => Promise<T>): Promise<T>;
 }

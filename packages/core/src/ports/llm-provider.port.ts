@@ -16,6 +16,8 @@ export interface LlmError {
     | "invalid_response";
   /** Details for the user. Must never contain the API key. */
   readonly message: string;
+  /** For `rate_limited`: when to try again, if the provider says. */
+  readonly retryAfterMs?: number;
 }
 
 export interface LlmProvider {

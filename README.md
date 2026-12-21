@@ -68,11 +68,11 @@ This is a monorepo. Today it holds one app, but more are coming (i hope).
 - [x] Your native language and the one you learn
 - [x] Audio and transcription from Wiktionary
 - [x] Reversed cards
+- [x] Many words at once, from a file
 - [x] A question instead of a silent duplicate when you already have the word
 
 ### Now: the road to 1.0
 
-- [ ] Add many words at once, from a list or a file
 - [ ] Pick the deck, also one you already have
 - [ ] Your own note types, not only ours
 - [ ] Choose which fields to show and the language of definitions, also for cards you already made

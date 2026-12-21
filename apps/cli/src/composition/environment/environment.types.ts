@@ -5,4 +5,5 @@ export interface Environment extends AnkiSystem {
   readonly platform: NodeJS.Platform;
   readonly configPath: string;
   readonly logPath: string;
+  readonly leftWordsPath: string;
 }

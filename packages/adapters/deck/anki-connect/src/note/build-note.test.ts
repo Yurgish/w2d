@@ -211,12 +211,34 @@ describe("buildNote", () => {
     });
   });
 
+  it("names the audio of a capitalized word in lower case, as Anki saves it", () => {
+    const pronunciation: WordPronunciation = {
+      transcription: err("not_found"),
+      audio: ok({
+        value: {
+          data: new Uint8Array([1]),
+          extension: "mp3",
+          author: null,
+          license: null,
+          pageUrl: null,
+        },
+        source: "wikimedia",
+        accent: null,
+        substitutions: [],
+      }),
+    };
+    const { fields, media } = build({ lemma: "March" }, undefined, undefined, pronunciation);
+
+    expect(media?.fileName).toMatch(/^w2d_en_march_[\da-f]{8}\.mp3$/u);
+    expect(fields.Audio).toBe(`[sound:${media?.fileName}]`);
+  });
+
   it("returns an error when the input needs clarification", () => {
     const analysis: Analysis = {
       ...ordeal,
       status: "needs_clarification",
       senses: [],
-      clarification: { question: "?", options: [] },
+      clarification: { options: [] },
     };
 
     expect(buildNote(analysis, { text: "ordeel" }, profile)).toEqual({

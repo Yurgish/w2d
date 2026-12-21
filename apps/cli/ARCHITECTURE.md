@@ -2,16 +2,16 @@
 
 The packages around it: [ARCHITECTURE.md](../../ARCHITECTURE.md). In `src/` folders are grouped by role:
 
-| Folder             | What is there                                                                                                    | May import                                                 |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| `index.ts`         | Puts the program together, catches unexpected errors                                                             | everything                                                 |
-| `commands/<name>/` | One command: its flags and its scenario                                                                          | its own files, `adapters/`, `present/`, `shared/`          |
-| `composition/`     | Reads the environment, creates adapters, finds out the cause of an error                                         | everything except `index.ts` and `dev/`                    |
-| `adapters/`        | What only the CLI needs: terminal, log, config file, key lookup                                                  | `present/`, `shared/`                                      |
-| `present/`         | Typed data to text, no I/O: `add-result/` for `w2d add`, `attempt/` for `w2d why`, `errors/`, the rest is shared | `shared/`, `*.schema.ts` and `*.types.ts` from `adapters/` |
-| `shared/`          | Types and small functions for all of them                                                                        | no other folder                                            |
-| `testing/`         | Stubs for tests                                                                                                  | types from any folder                                      |
-| `dev/`             | Scripts behind `pnpm dev:cli` and `dev:cli:reset`; `package/`: the build and check of the npm package            | everything                                                 |
+| Folder             | What is there                                                                                                                                                | May import                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| `index.ts`         | Puts the program together, catches unexpected errors                                                                                                         | everything                                                 |
+| `commands/<name>/` | One command: its flags and its scenario                                                                                                                      | its own files, `adapters/`, `present/`, `shared/`          |
+| `composition/`     | Reads the environment, creates adapters, finds out the cause of an error                                                                                     | everything except `index.ts` and `dev/`                    |
+| `adapters/`        | What only the CLI needs: terminal, log, config file, key lookup                                                                                              | `present/`, `shared/`                                      |
+| `present/`         | Typed data to text, no I/O: `add-result/` for `w2d add`, `add-list/` for its lists, `attempt/` for `w2d why`, `errors/`, the rest is shared                  | `shared/`, `*.schema.ts` and `*.types.ts` from `adapters/` |
+| `shared/`          | Types and small functions for all of them                                                                                                                    | no other folder                                            |
+| `testing/`         | Stubs for tests                                                                                                                                              | types from any folder                                      |
+| `dev/`             | Scripts behind `pnpm dev:cli` and `dev:cli:reset`; `package/`: the build and check of the npm package; `list-check/`: the program against a fake AI and Anki | everything                                                 |
 
 ## Rules
 
@@ -35,6 +35,15 @@ Errors carry data, not text, until they are shown:
 
 - `Diagnosis` (`shared/diagnosis.schema.ts`): why a word was not added. It is made before writing to the log, so `w2d why` shows the cause as it was at that moment.
 - `CliError` (`shared/cli-error.types.ts`): problems of the CLI itself with settings, the key, the log, or the terminal.
+
+## A list of words
+
+```
+commands/add/list/ → core addWords (order, questions at the end) → recordAttempt for each word
+                     core paceLlm (pauses at the limit of the AI)
+```
+
+`sort-result.ts` decides from a `Diagnosis` whether to stop, to keep the word for `--left`, or to give it up. Words that are left are in `left.jsonl` (`adapters/left-words/`): the whole list is written before the first word, and a line is added for each finished one. The file is only appended to, so it survives Ctrl+C and a second window.
 
 ## The log
 

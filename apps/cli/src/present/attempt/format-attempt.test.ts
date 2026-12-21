@@ -117,6 +117,36 @@ it("shows every card and how the AI told their pronunciations apart", () => {
   ]);
 });
 
+it("shows the pronunciations of every phrase of a sentence", () => {
+  const lookup = (lemma: string) => ({
+    source: "wikimedia",
+    lemma,
+    language: "en",
+    entry: {
+      isComplete: true,
+      pronunciations: [
+        {
+          partsOfSpeech: [],
+          transcriptions: [],
+          recordings: [{ id: `${lemma}.ogg`, accent: null }],
+        },
+      ],
+    },
+  });
+  const error = { code: "unavailable", message: "timeout" };
+  const lines = format({
+    lookups: [lookup("turn down"), lookup("set off")],
+    downloads: [{ source: "wikimedia", id: "set off.ogg", error }],
+  });
+  expect(lines.slice(2, 7)).toEqual([
+    '  Pronunciation of "turn down": wanted en, simple',
+    "      wikimedia: any part of speech; no transcription; turn down.ogg",
+    '  Pronunciation of "set off": wanted en, simple',
+    "      wikimedia: any part of speech; no transcription; set off.ogg",
+    "      wikimedia: could not load set off.ogg: timeout",
+  ]);
+});
+
 it("gives the reason if the only card was not added", () => {
   const failed = {
     status: "failed" as const,

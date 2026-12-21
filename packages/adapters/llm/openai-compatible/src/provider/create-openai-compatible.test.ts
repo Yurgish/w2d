@@ -9,6 +9,17 @@ const request = {
 };
 const API_KEY = "secret-key";
 
+/** The shape that users show on the forum of Gemini. */
+const geminiLimit = {
+  code: 429,
+  message: "You exceeded your current quota",
+  status: "RESOURCE_EXHAUSTED",
+  details: [
+    { "@type": "type.googleapis.com/google.rpc.Help", links: [] },
+    { "@type": "type.googleapis.com/google.rpc.RetryInfo", retryDelay: "31.5s" },
+  ],
+};
+
 type Reply = { readonly status?: number; readonly body: unknown };
 
 const answer = (content: string, finish_reason = "stop"): Reply => ({
@@ -99,6 +110,16 @@ describe("createOpenAiCompatible", () => {
       ok: false,
       error: { code, message: `${message} (HTTP ${status})` },
     });
+  });
+
+  it.each([
+    ["the body of Gemini", [{ error: geminiLimit }], {}, 31_500],
+    ["the header", { error: { message: "Slow down" } }, { "Retry-After": "20" }, 20_000],
+  ])("reads the pause from %s", async (_name, body, headers, retryAfterMs) => {
+    const { fetch, provider } = setup(answer("{}"));
+    fetch.mockImplementation(async () => Response.json(body, { status: 429, headers }));
+
+    expect(await run(provider)).toMatchObject({ error: { code: "rate_limited", retryAfterMs } });
   });
 
   it("reports a server that does not answer as unavailable", async () => {

@@ -1,11 +1,15 @@
-import type { Result } from "@w2d/core";
-import { ok } from "@w2d/core";
+import { setTimeout } from "node:timers/promises";
+import type { LlmProvider, Result } from "@w2d/core";
+import { ok, paceLlm } from "@w2d/core";
+import { createOpenAiCompatible } from "@w2d/llm-openai-compatible";
 import { createKeyringStore } from "@w2d/platform-node";
 import { openLog } from "#adapters/attempt-log/open-log.ts";
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import { loadConfig } from "#adapters/config-file/load-config.ts";
+import { openLeftWords } from "#adapters/left-words/open-left-words.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { PreparedAdd, ProviderOverrides } from "#commands/add/add-word.types.ts";
+import { addList } from "#commands/add/list/add-list.ts";
 import { recordAttempt } from "#commands/add/record-attempt.ts";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import { FIRST_RUN } from "#present/first-run.ts";
@@ -25,28 +29,60 @@ export async function createAdd(
   if (!config.ok) {
     return config;
   }
-  const { profile, llm, pronunciation, log } = config.value;
+  const { profile, pronunciation, log } = config.value;
 
-  const provider = await chooseProvider(llm, overrides, environment.env, createKeyringStore());
+  const provider = await chooseProvider(
+    config.value.llm,
+    overrides,
+    environment.env,
+    createKeyringStore(),
+  );
   if (!provider.ok) {
     return provider;
   }
 
-  const deps = createAddWordDeps(config.value, provider.value, environment, terminal);
+  const { options, apiKey, limits } = provider.value;
+  const llm = createOpenAiCompatible(options, { apiKey });
+  const createDeps = (usedLlm: LlmProvider, usedTerminal: Terminal) =>
+    createAddWordDeps(config.value, provider.value, usedLlm, environment, usedTerminal);
+  const deps = createDeps(llm, terminal);
   const settings = {
     ...profile,
     provider: provider.value.provider,
-    model: provider.value.options.model,
+    model: options.model,
     transcription: pronunciation.transcription,
     sources: deps.pronunciation.sources.map(({ name }) => name),
   };
   const attemptLog = await openLog(environment.logPath, log.limit, (error) =>
     terminal.warn(describeCliError(error)),
   );
+  const leftWords = openLeftWords(environment.leftWordsPath);
   return ok({
     add: (input) => recordAttempt(input, deps, settings, attemptLog),
+    addList: (words, parallel = limits.parallel) =>
+      addList(words, {
+        parallel,
+        user: deps.user,
+        terminal,
+        leftWords,
+        async checkDeck() {
+          const deck = await deps.openDeck();
+          return deck.ok ? undefined : deps.diagnose.deckError(deck.error);
+        },
+        createAdd(pause) {
+          const paced = paceLlm(llm, limits, { wait: (ms) => setTimeout(ms), pause });
+          const listDeps = createDeps(paced, withoutProgress(terminal));
+          return (word, user) => recordAttempt(word, { ...listDeps, user }, settings, attemptLog);
+        },
+      }),
+    findLeftWords: () => leftWords.list(),
     isLogged: log.limit > 0,
   });
+}
+
+/** A list shows one counter instead of the progress of each word. */
+function withoutProgress(terminal: Terminal): Terminal {
+  return { ...terminal, withProgress: (_message, task) => task() };
 }
 
 async function readConfig(

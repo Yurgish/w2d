@@ -1,15 +1,20 @@
 import type { LlmError } from "@w2d/core";
 import { APICallError, NoObjectGeneratedError, NoOutputGeneratedError, RetryError } from "ai";
 import { llmErrorCode } from "./llm-error-code.ts";
+import { readRetryAfter } from "./read-retry-after.ts";
 import { readServerMessage } from "./read-server-message.ts";
 
 export function toLlmError(error: unknown, apiKey?: string): LlmError {
   const cause = RetryError.isInstance(error) ? error.lastError : error;
   const message = describe(cause);
+  const code = codeOf(cause, message);
+  const retryAfterMs =
+    code === "rate_limited" && APICallError.isInstance(cause) ? readRetryAfter(cause) : undefined;
   // Some servers repeat the key they were given in the error text.
   return {
-    code: codeOf(cause, message),
+    code,
     message: apiKey ? message.replaceAll(apiKey, "***") : message,
+    ...(retryAfterMs !== undefined && { retryAfterMs }),
   };
 }
 

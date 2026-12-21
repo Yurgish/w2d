@@ -1,7 +1,7 @@
 import type { Result } from "@w2d/core";
 import { Analysis, err, ok } from "@w2d/core";
 import { Attempt } from "#adapters/attempt-log/attempt.schema.ts";
-import { readLines } from "#adapters/attempt-log/read-lines.ts";
+import { readLines } from "#adapters/lines-file/read-lines.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { errorMessage } from "#shared/error-message.ts";
 

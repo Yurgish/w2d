@@ -38,7 +38,7 @@ In evals, `--only <text>` runs some of the words. `known` marks a problem that w
 - `.env` at the root is only for development: the scripts read it with `--env-file-if-exists`, the programs themselves do not know about it. Variables that are already set win over it.
 - In development programs run with `--conditions=@w2d/source`: then Node takes our packages from `src/`, not from `dist/`, and nothing has to be built. For this the `package.json` of a package has `@w2d/source` in `imports` and `exports`. The name is our own, because libraries already use plain `source`.
 
-One package: `pnpm --filter @w2d/core test`.
+One package: `pnpm exec turbo run test --filter @w2d/core`. Tests take `#` imports from `dist/`, so `pnpm --filter` alone would check the last build.
 
 ## Commits
 

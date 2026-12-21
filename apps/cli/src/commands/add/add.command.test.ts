@@ -1,6 +1,8 @@
 import { err, ok } from "@w2d/core";
 import { beforeEach, expect, it, vi } from "vitest";
 import type { CommandDeps } from "#commands/commands.types.ts";
+import type { ListReport } from "#shared/list-report.types.ts";
+import { stubAddedWord } from "#testing/stub-added-word.ts";
 import { addCommand } from "./add.command.ts";
 import type { PreparedAdd } from "./add-word.types.ts";
 
@@ -9,13 +11,28 @@ beforeEach(() => {
   vi.stubEnv("W2D_MODEL", undefined);
 });
 
+const report: ListReport = {
+  words: [{ text: "ordeal", outcome: { kind: "added", notes: [stubAddedWord("ordeal")] } }],
+  stopped: undefined,
+  earlier: undefined,
+  fileError: undefined,
+};
+
 function setup() {
   const add = vi.fn<PreparedAdd["add"]>(async () => ok([]));
-  const prepareAdd = vi.fn<CommandDeps["prepareAdd"]>(async () => ok({ add, isLogged: true }));
+  const addList = vi.fn<PreparedAdd["addList"]>(async () => report);
+  const findLeftWords = vi.fn<PreparedAdd["findLeftWords"]>(async () => ok([]));
+  const prepareAdd = vi.fn<CommandDeps["prepareAdd"]>(async () =>
+    ok({ add, addList, findLeftWords, isLogged: true }),
+  );
+  const readList = vi.fn<CommandDeps["readList"]>(async () => ok([{ text: "ordeal" }]));
   const show = vi.fn<CommandDeps["show"]>();
   const run = (...args: string[]) =>
-    addCommand({ prepareAdd, show }).parseAsync(args, { from: "user" });
-  return { add, prepareAdd, show, run };
+    addCommand({ prepareAdd, readList, show })
+      .exitOverride()
+      .configureOutput({ writeErr() {} })
+      .parseAsync(args, { from: "user" });
+  return { add, addList, findLeftWords, prepareAdd, readList, show, run };
 }
 
 it("passes the flags of the command", async () => {
@@ -59,4 +76,57 @@ it("does not look for the word when the settings are wrong", async () => {
     messages: [{ kind: "error", text: "Wrong settings in config.json\ndetails" }],
     failed: true,
   });
+});
+
+it("adds a list from a file", async () => {
+  const { run, add, addList, readList, show } = setup();
+  await run("--file", "words.txt", "--parallel", "5");
+  expect(readList).toHaveBeenCalledWith("words.txt");
+  expect(addList).toHaveBeenCalledWith([{ text: "ordeal" }], 5);
+  expect(add).not.toHaveBeenCalled();
+  expect(show).toHaveBeenCalledWith({
+    messages: [{ kind: "success", text: "Added 1 of 1 to English: ordeal" }],
+    failed: false,
+  });
+});
+
+it("adds the words that are left", async () => {
+  const { run, addList, findLeftWords, show } = setup();
+  await run("--left");
+  expect(addList).not.toHaveBeenCalled();
+  expect(show).toHaveBeenCalledWith({
+    messages: [{ kind: "info", text: "No words are left" }],
+    failed: false,
+  });
+
+  findLeftWords.mockResolvedValue(ok([{ word: { text: "bow" }, since: "2026-12-18T10:00:00Z" }]));
+  await run("--left");
+  expect(addList).toHaveBeenCalledWith([{ text: "bow" }], undefined);
+});
+
+it("does not start with a list that cannot be read", async () => {
+  const { run, readList, prepareAdd, show } = setup();
+  readList.mockResolvedValue(err({ code: "list_empty" }));
+  await run("--file", "words.txt");
+  expect(prepareAdd).not.toHaveBeenCalled();
+  expect(show).toHaveBeenCalledWith(expect.objectContaining({ failed: true }));
+});
+
+it.each([
+  ["nothing", []],
+  ["a word and a list", ["bow", "--file", "words.txt"]],
+  ["a word and the words that are left", ["bow", "--left"]],
+])("refuses %s", async (_name, args) => {
+  const { run, prepareAdd, show } = setup();
+  await run(...args);
+  expect(prepareAdd).not.toHaveBeenCalled();
+  expect(show).toHaveBeenCalledWith(expect.objectContaining({ failed: true }));
+});
+
+it.each([
+  ["--file", "words.txt", "--left"],
+  ["--file", "words.txt", "--context", "A river bank"],
+  ["--file", "words.txt", "--parallel", "0"],
+])("refuses the flags %s %s %s", async (...args) => {
+  await expect(setup().run(...args)).rejects.toThrow();
 });

@@ -1,5 +1,6 @@
+import type { LlmProvider } from "@w2d/core";
 import { createVocabNoteType, openDeck } from "@w2d/deck-anki-connect";
-import { createOpenAiCompatible, listModels } from "@w2d/llm-openai-compatible";
+import { listModels } from "@w2d/llm-openai-compatible";
 import { analyzePrompt, matchPrompt } from "@w2d/prompts";
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import { deckName } from "#adapters/config-file/deck-name.ts";
@@ -16,6 +17,7 @@ import { diagnoseLlmError } from "./provider/diagnose-llm-error.ts";
 export function createAddWordDeps(
   config: Config,
   provider: ChosenProvider,
+  llm: LlmProvider,
   environment: Environment,
   terminal: Terminal,
 ): AddWordDeps {
@@ -23,7 +25,6 @@ export function createAddWordDeps(
   const { nativeLang, learningLang } = config.profile;
   const { env } = environment;
   const profile = { nativeLang, learningLangs: [learningLang] };
-  const llm = createOpenAiCompatible(provider.options, { apiKey: provider.apiKey });
 
   return {
     profile,

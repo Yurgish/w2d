@@ -9,6 +9,10 @@ export function configPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): s
   return join(folder, "w2d", "config.json");
 }
 
+export function leftWordsPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
+  return join(dirname(configPath(env, platform)), "left.jsonl");
+}
+
 export function logPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
   return join(dirname(configPath(env, platform)), "log.jsonl");
 }
