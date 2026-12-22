@@ -5,10 +5,11 @@ import { createOpenAiCompatible } from "@w2d/llm-openai-compatible";
 import { createKeyringStore } from "@w2d/platform-node";
 import { openLog } from "#adapters/attempt-log/open-log.ts";
 import type { Config } from "#adapters/config-file/config.schema.ts";
+import { deckName } from "#adapters/config-file/deck-name.ts";
 import { loadConfig } from "#adapters/config-file/load-config.ts";
 import { openLeftWords } from "#adapters/left-words/open-left-words.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
-import type { PreparedAdd, ProviderOverrides } from "#commands/add/add-word.types.ts";
+import type { AddOverrides, PreparedAdd } from "#commands/add/add-word.types.ts";
 import { addList } from "#commands/add/list/add-list.ts";
 import { recordAttempt } from "#commands/add/record-attempt.ts";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
@@ -21,7 +22,7 @@ import { chooseProvider } from "./provider/choose-provider.ts";
 
 /** Reads the settings once, so the result can add many words. */
 export async function createAdd(
-  overrides: ProviderOverrides,
+  overrides: AddOverrides,
   environment: Environment,
   terminal: Terminal,
 ): Promise<Result<PreparedAdd, CliError>> {
@@ -43,8 +44,9 @@ export async function createAdd(
 
   const { options, apiKey, limits } = provider.value;
   const llm = createOpenAiCompatible(options, { apiKey });
+  const deck = overrides.deck ?? deckName(config.value);
   const createDeps = (usedLlm: LlmProvider, usedTerminal: Terminal) =>
-    createAddWordDeps(config.value, provider.value, usedLlm, environment, usedTerminal);
+    createAddWordDeps(config.value, deck, provider.value, usedLlm, environment, usedTerminal);
   const deps = createDeps(llm, terminal);
   const settings = {
     ...profile,

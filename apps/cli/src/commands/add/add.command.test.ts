@@ -9,6 +9,7 @@ import type { PreparedAdd } from "./add-word.types.ts";
 beforeEach(() => {
   vi.stubEnv("W2D_PROVIDER", undefined);
   vi.stubEnv("W2D_MODEL", undefined);
+  vi.stubEnv("W2D_ANKI_DECK", undefined);
 });
 
 const report: ListReport = {
@@ -40,6 +41,14 @@ it("passes the flags of the command", async () => {
   await run("give", "up", "-c", "I give up", "-p", "ollama", "-m", "gemma3");
   expect(prepareAdd).toHaveBeenCalledWith({ provider: "ollama", model: "gemma3" });
   expect(add).toHaveBeenCalledWith({ text: "give up", context: "I give up" });
+});
+
+it("takes the deck from the flag before the environment", async () => {
+  const { run, prepareAdd } = setup();
+  vi.stubEnv("W2D_ANKI_DECK", "w2d-test");
+  await run("give", "-d", "Phrasal verbs");
+  await run("give");
+  expect(prepareAdd.mock.calls).toEqual([[{ deck: "Phrasal verbs" }], [{ deck: "w2d-test" }]]);
 });
 
 it("takes a context without quotes up to the next flag", async () => {

@@ -2,16 +2,19 @@ import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { ProviderId, resolvePreset } from "@w2d/llm-openai-compatible";
 import type { Config } from "#adapters/config-file/config.schema.ts";
+import { deckName } from "#adapters/config-file/deck-name.ts";
 import { updateConfigFile } from "#adapters/config-file/update-config-file.ts";
 import { apiKeySecretName } from "#adapters/secrets/api-key-secret-name.ts";
 import { providerLabels } from "#present/provider-labels.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
+import { askAddReverse } from "./anki/ask-add-reverse.ts";
+import { askDeck } from "./anki/ask-deck.ts";
+import { waitForAnki } from "./anki/wait-for-anki.ts";
 import { askLanguage } from "./language/ask-language.ts";
 import { askApiKey } from "./provider/ask-api-key.ts";
 import { askModel } from "./provider/ask-model.ts";
 import { findLocalModels } from "./provider/find-local-models.ts";
 import type { SetupDeps } from "./setup.types.ts";
-import { waitForAnki } from "./wait-for-anki.ts";
 
 /** `current` gives the suggested answers; the file keeps everything the questions do not touch. */
 export async function runSetup(
@@ -61,6 +64,10 @@ export async function runSetup(
   if (!model.ok) {
     return model;
   }
+  const addReverse = await askAddReverse(terminal, current?.note.addReverse ?? true);
+  if (!addReverse.ok) {
+    return addReverse;
+  }
 
   const { newKey } = access.value;
   if (newKey !== undefined) {
@@ -81,12 +88,36 @@ export async function runSetup(
       },
       // The default model is not written, so a better default reaches the user later.
       llm: { ...llm, provider, ...(model.value !== options.model && { model: model.value }) },
+      note: { ...section(file.note), addReverse: addReverse.value },
     };
   });
-  if (config.ok) {
-    await waitForAnki(config.value.anki, deps);
+  if (!config.ok) {
+    return config;
   }
-  return config;
+  return chooseDeck(path, config.value, current, deps);
+}
+
+/** The other answers are already saved, so a deck left without an answer keeps them. */
+async function chooseDeck(
+  path: string,
+  config: Config,
+  current: Config | undefined,
+  deps: SetupDeps,
+): Promise<Result<Config, CliError>> {
+  const isReady = await waitForAnki(config.anki, deps);
+  const deck = await askDeck(deps.terminal, {
+    learningLang: config.profile.learningLang,
+    // Without `anki.deck` the notes went to the deck of the old pair of languages.
+    current: current && deckName(current),
+    decks: isReady ? await deps.listDecks(config.anki) : undefined,
+  });
+  if (!deck.ok) {
+    return ok(config);
+  }
+  return updateConfigFile(path, (file) => ({
+    ...file,
+    anki: { ...section(file.anki), deck: deck.value },
+  }));
 }
 
 function section(value: unknown): Record<string, unknown> {

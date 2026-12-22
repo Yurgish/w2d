@@ -12,6 +12,7 @@ w2d add give up
 w2d add bank --context We sat on the river bank
 w2d add --file words.txt
 w2d add ordeal --provider ollama --model gemma3
+w2d add ordeal --deck "Phrasal verbs"
 ```
 
 | Option                        | Meaning                                                        |
@@ -22,6 +23,7 @@ w2d add ordeal --provider ollama --model gemma3
 | `--parallel <number>`         | How many words of a list to work on at once                    |
 | `-p, --provider <name>`       | The AI for this time: `gemini` or `ollama`                     |
 | `-m, --model <name>`          | The model for this time                                        |
+| `-d, --deck <name>`           | The Anki deck for this time; Anki creates it if there is none  |
 
 `--context` takes everything up to the next flag, so put it after the word. Quotes are needed only if the sentence has characters that are special in your shell: `'`, `"`, `&`, `|`, `>`, `$`, `;`.
 
@@ -77,11 +79,28 @@ One card has one pronunciation. If the meanings of a word sound different, like 
 
 ## `w2d setup`
 
-Asks for your languages, the AI, its API key, and the model. Run it again to change them: it changes only what it asks about and keeps the rest of the [settings](settings.md).
+Asks for your languages, the AI, its API key, the model, whether to add reversed cards, and the Anki deck. Run it again to change them: your answers are suggested, and it changes only what it asks about and keeps the rest of the [settings](settings.md).
 
 The API key is checked and saved in the [keychain of the system](settings.md#api-key).
 
-At the end, setup checks Anki. If Anki does not answer, it tells whether Anki is missing, has no AnkiConnect, or is only closed, and can open the page to install it from. The settings are saved in any case.
+Then setup checks Anki. If Anki does not answer, it tells whether Anki is missing, has no AnkiConnect, or is only closed, and can open the page to install it from. The other answers are saved in any case.
+
+The deck comes last. You choose a new deck, `w2d::English` if you learn English, or one you already have in Anki. If Anki does not answer, you type the name. `::` puts a deck inside another one. Press Esc to keep the deck you had.
+
+## `w2d config`
+
+Shows where the [settings](settings.md) file is and checks it. In Windows Terminal, VS Code, iTerm2, and GNOME Terminal you can click the path.
+
+```bash
+w2d config
+w2d config --open
+```
+
+| Option       | Meaning                                        |
+| ------------ | ---------------------------------------------- |
+| `-o, --open` | Also open the file in your program for `.json` |
+
+If the file has a mistake, it says which one, and the exit code is 1. `--open` opens it anyway, so you can fix it.
 
 ## `w2d why [text]`
 

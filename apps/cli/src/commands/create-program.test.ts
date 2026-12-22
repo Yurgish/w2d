@@ -6,6 +6,7 @@ it("describes every environment variable and the commands in the help", () => {
   createProgram({
     configPath: "config.json",
     logPath: "log.jsonl",
+    openFile: vi.fn(),
     prepareAdd: vi.fn(),
     readList: vi.fn(),
     setup: vi.fn(),
@@ -13,7 +14,14 @@ it("describes every environment variable and the commands in the help", () => {
   }).outputHelp();
   const text = help.mock.calls.join("");
   help.mockRestore();
-  for (const part of ["W2D_GEMINI_API_KEY", "W2D_MODEL", "--version", "setup", "Examples"]) {
+  for (const part of [
+    "W2D_GEMINI_API_KEY",
+    "W2D_MODEL",
+    "--version",
+    "setup",
+    "config",
+    "Examples",
+  ]) {
     expect(text).toContain(part);
   }
 });

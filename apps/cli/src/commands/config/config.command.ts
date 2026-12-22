@@ -1,0 +1,34 @@
+import { Command } from "commander";
+import { loadConfig } from "#adapters/config-file/load-config.ts";
+import type { CommandDeps } from "#commands/commands.types.ts";
+import type { CommandMessage } from "#present/command-output.types.ts";
+import { describeCliError } from "#present/errors/describe-cli-error.ts";
+
+type Deps = Pick<CommandDeps, "configPath" | "openFile" | "show">;
+
+export function configCommand({ configPath, openFile, show }: Deps): Command {
+  return new Command("config")
+    .description("Show where the settings are and check them")
+    .option("-o, --open", "also open the file in the program for .json files")
+    .action(async ({ open = false }: { open?: boolean }) => {
+      const path: CommandMessage = { kind: "path", text: configPath };
+      const loaded = await loadConfig(configPath);
+      if (loaded.ok && loaded.value === undefined) {
+        const text = 'No settings yet: run "w2d setup"';
+        show({ messages: [path, { kind: "info", text }], failed: false });
+        return;
+      }
+      // A broken file is the one most worth opening.
+      if (open) {
+        openFile(configPath);
+      }
+      show(
+        loaded.ok
+          ? { messages: [path], failed: false }
+          : {
+              messages: [path, { kind: "error", text: describeCliError(loaded.error) }],
+              failed: true,
+            },
+      );
+    });
+}

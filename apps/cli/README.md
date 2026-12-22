@@ -8,7 +8,7 @@ Give `w2d` a word or a phrase, and you get a ready Anki note: translation, part 
 
 ```console
 $ w2d add ordeal
-Added to words2deck::en-uk
+Added to w2d::English
 ordeal  /ɔːˈdiːl/  noun
 1. тяжке випробування
    Surviving the storm was a terrible ordeal for them.
@@ -40,6 +40,7 @@ That's it. Your new card is in Anki.
 w2d add bank --context We sat on the river bank   # the meaning from your sentence
 w2d add --file words.txt                          # many words, one on each line
 w2d why serendipity                               # what happened with this word, and why
+w2d config --open                                 # open the settings file
 w2d --help                                        # everything else
 ```
 

@@ -29,7 +29,10 @@ export function stubTerminal(...answers: (string | boolean | string[])[]) {
     }),
     select: vi.fn(async (message) => reply(message)),
     selectMany: vi.fn(async (message) => reply(message)),
-    ask: vi.fn(async (message) => reply(message)),
+    ask: vi.fn(async (message, _validate, suggested) => {
+      const answer = reply(message);
+      return answer.ok && answer.value === "" && suggested ? ok(suggested) : answer;
+    }),
     secret: vi.fn(async (message) => reply(message)),
     progress: () => ({ show: (message) => void shown.push(message), hide() {} }),
     withProgress: (_message, task) => task(),

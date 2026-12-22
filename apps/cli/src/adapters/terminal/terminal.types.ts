@@ -38,10 +38,11 @@ export interface Terminal {
     choices: readonly Choice[],
     suggested: readonly string[],
   ): Promise<Result<readonly string[], TerminalError>>;
-  /** `validate` returns what is wrong with the value. */
+  /** `validate` returns what is wrong with the value. `suggested` is shown and taken on a plain Enter. */
   ask(
     message: string,
     validate?: (value: string) => string | undefined,
+    suggested?: string,
   ): Promise<Result<string, TerminalError>>;
   /** Hidden input, for API keys. */
   secret(

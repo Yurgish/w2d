@@ -1,6 +1,6 @@
 # Settings
 
-`w2d setup` creates the file and changes the main settings. The rest you can edit by hand:
+`w2d setup` creates the file and changes the main settings. The rest you can edit by hand: `w2d config --open` opens it.
 
 - Windows: `%APPDATA%\w2d\config.json`
 - macOS and Linux: `~/.config/w2d/config.json`, or `$XDG_CONFIG_HOME/w2d/config.json`
@@ -65,7 +65,7 @@ The key is not in this file. `w2d setup` saves it in the keychain of the system:
 
 ## Anki
 
-- `anki.deck`: the deck for new notes; `::` separates nested decks. Without it, the name comes from your languages.
+- `anki.deck`: the deck for new notes; `::` separates nested decks. `w2d setup` writes it. Without it, the deck is `words2deck::<learning>-<native>`, e.g. `words2deck::en-uk`, as before version 0.2.1.
 - `anki.url`: the address of AnkiConnect.
 - `anki.timeoutMs`: how long to wait for its answer.
 - `note.addReverse`: also add the reversed card.
@@ -101,5 +101,5 @@ They win over the settings, and the flags `--provider` and `--model` win over th
 | `W2D_GEMINI_API_KEY` | The key of Gemini, used instead of the saved one       |
 | `W2D_PROVIDER`       | The AI                                                 |
 | `W2D_MODEL`          | Its model                                              |
-| `W2D_ANKI_DECK`      | The deck for new notes                                 |
+| `W2D_ANKI_DECK`      | The deck for new notes; `--deck` wins over it          |
 | `W2D_ANKI_API_KEY`   | The key of AnkiConnect, if you set one in its settings |

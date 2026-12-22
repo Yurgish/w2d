@@ -2,6 +2,7 @@ import { Command } from "commander";
 import { version } from "#shared/version.ts";
 import { addCommand } from "./add/add.command.ts";
 import type { CommandDeps } from "./commands.types.ts";
+import { configCommand } from "./config/config.command.ts";
 import { helpText } from "./help-text.ts";
 import { setupCommand } from "./setup/setup.command.ts";
 import { whyCommand } from "./why/why.command.ts";
@@ -14,5 +15,6 @@ export function createProgram(deps: CommandDeps): Command {
     .addHelpText("after", helpText)
     .addCommand(addCommand(deps))
     .addCommand(setupCommand(deps))
+    .addCommand(configCommand(deps))
     .addCommand(whyCommand(deps));
 }

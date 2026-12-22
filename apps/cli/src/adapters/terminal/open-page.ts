@@ -5,7 +5,7 @@ const OPENERS: Partial<Record<NodeJS.Platform, string>> = {
   darwin: "open",
 };
 
-/** Only for addresses from the code. If there is no browser, nothing happens. */
+/** Only for addresses and paths from the code. If there is no program for them, nothing happens. */
 export function openPage(url: string, platform: NodeJS.Platform): void {
   const opener = OPENERS[platform] ?? "xdg-open";
   const child = spawn(opener, [url], { detached: true, stdio: "ignore" });

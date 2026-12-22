@@ -10,7 +10,7 @@ export function setupCommand({
   show,
 }: Pick<CommandDeps, "configPath" | "setup" | "show">): Command {
   return new Command("setup")
-    .description("Choose your languages, the AI, its model, and its API key")
+    .description("Choose your languages, the AI, its model and API key, and the Anki deck")
     .action(async () => {
       const current = await loadConfig(configPath);
       const saved = current.ok ? await setup(current.value) : current;

@@ -62,9 +62,14 @@ export function createTerminal(
           maxItems: 10,
         }),
       ),
-    ask: (message, validate) =>
+    ask: (message, validate, suggested = "") =>
       prompt<string>(message, () =>
-        text({ message, defaultValue: "", validate: (value) => validate?.(value ?? "") }),
+        text({
+          message,
+          placeholder: suggested,
+          defaultValue: suggested,
+          validate: (value) => validate?.(value || suggested),
+        }),
       ),
     secret: (message, validate) =>
       prompt<string>(message, () =>

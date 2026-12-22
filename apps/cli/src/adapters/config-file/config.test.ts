@@ -76,9 +76,7 @@ describe("configPath", () => {
 
 describe("deckName", () => {
   it("comes from the language pair unless it is set", () => {
-    expect(deckName(Config.parse({ profile }), {})).toBe("words2deck::en-uk");
-    const named = Config.parse({ profile, anki: { deck: "English" } });
-    expect(deckName(named, {})).toBe("English");
-    expect(deckName(named, { W2D_ANKI_DECK: "w2d-test" })).toBe("w2d-test");
+    expect(deckName(Config.parse({ profile }))).toBe("words2deck::en-uk");
+    expect(deckName(Config.parse({ profile, anki: { deck: "English" } }))).toBe("English");
   });
 });
