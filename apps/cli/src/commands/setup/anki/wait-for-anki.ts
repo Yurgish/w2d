@@ -1,21 +1,21 @@
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import { ankiHelpPage } from "#present/errors/anki-help-page.ts";
 import { describeDiagnosis } from "#present/errors/describe-diagnosis.ts";
-import type { SetupDeps } from "./setup.types.ts";
+import type { AnkiSetupDeps } from "./anki-setup.types.ts";
 
 const AGAIN = "again";
 const PAGE = "page";
 
-/** Helps until Anki answers or the user skips it: the settings are already saved. */
+/** Helps until Anki answers or the user skips it: the settings are already saved. True if it answers. */
 export async function waitForAnki(
   anki: Config["anki"],
-  { terminal, findAnkiProblem, openPage }: SetupDeps,
-): Promise<void> {
+  { terminal, findAnkiProblem, openPage }: AnkiSetupDeps,
+): Promise<boolean> {
   for (;;) {
     const problem = await terminal.withProgress("Looking for Anki", () => findAnkiProblem(anki));
     if (!problem) {
       terminal.info("Anki is ready");
-      return;
+      return true;
     }
     terminal.warn(describeDiagnosis(problem));
 
@@ -29,13 +29,13 @@ export async function waitForAnki(
     }
     const choice = await terminal.select("What to do with Anki?", choices);
     if (!choice.ok || (choice.value !== AGAIN && choice.value !== PAGE)) {
-      return;
+      return false;
     }
     if (choice.value === PAGE && page) {
       openPage(page);
       const done = await terminal.confirm("Check Anki again?");
       if (!done.ok) {
-        return;
+        return false;
       }
     }
   }

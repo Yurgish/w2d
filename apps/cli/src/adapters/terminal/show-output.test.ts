@@ -29,3 +29,15 @@ it("keeps the exit code when everything is fine", () => {
   expect(process.exitCode).toBe(exitCode);
   write.mockRestore();
 });
+
+it("prints a plain path when the output goes to another program", () => {
+  const write = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+  const { isTTY } = process.stdout;
+  process.stdout.isTTY = false;
+  vi.stubEnv("TERM_PROGRAM", "vscode");
+  showOutput({ messages: [{ kind: "path", text: "/w2d/config.json" }], failed: false });
+  expect(write).toHaveBeenCalledWith("/w2d/config.json\n");
+  write.mockRestore();
+  process.stdout.isTTY = isTTY;
+  vi.unstubAllEnvs();
+});

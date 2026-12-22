@@ -9,11 +9,11 @@ import type { CommandOutput } from "#present/command-output.types.ts";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import { describeFailure } from "#present/errors/describe-failure.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
-import type { PreparedAdd, ProviderOverrides } from "./add-word.types.ts";
+import type { AddOverrides, PreparedAdd } from "./add-word.types.ts";
 
 type Deps = Pick<CommandDeps, "prepareAdd" | "readList" | "show">;
 
-interface Flags extends ProviderOverrides {
+interface Flags extends AddOverrides {
   readonly context?: readonly string[];
   readonly file?: string;
   readonly left?: boolean;
@@ -48,6 +48,7 @@ export function addCommand(deps: Deps): Command {
         .env("W2D_PROVIDER"),
     )
     .addOption(new Option("-m, --model <name>", "AI model for this time").env("W2D_MODEL"))
+    .addOption(new Option("-d, --deck <name>", "Anki deck for this time").env("W2D_ANKI_DECK"))
     .action(async (words: string[], flags: Flags) => {
       const added = await runAdd(words.join(" "), flags, deps);
       deps.show(added.ok ? added.value : describeFailure(describeCliError(added.error)));

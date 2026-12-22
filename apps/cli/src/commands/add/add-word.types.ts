@@ -17,9 +17,10 @@ export interface AddWordDeps extends CoreDeps {
 }
 
 /** Flags and environment variables: they win over the config file. */
-export interface ProviderOverrides {
+export interface AddOverrides {
   readonly provider?: ProviderId | undefined;
   readonly model?: string | undefined;
+  readonly deck?: string | undefined;
 }
 
 export interface PreparedAdd {

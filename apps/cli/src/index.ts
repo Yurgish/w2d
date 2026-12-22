@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { createTerminal } from "#adapters/terminal/create-terminal.ts";
+import { openPage } from "#adapters/terminal/open-page.ts";
 import { showOutput } from "#adapters/terminal/show-output.ts";
 import { readWordList } from "#adapters/word-list/read-word-list.ts";
 import { createProgram } from "#commands/create-program.ts";
@@ -15,6 +16,7 @@ try {
   const program = createProgram({
     configPath: environment.configPath,
     logPath: environment.logPath,
+    openFile: (path) => openPage(path, environment.platform),
     prepareAdd: (overrides) => createAdd(overrides, environment, terminal),
     readList: (path) => readWordList(path, process.stdin),
     setup: createSetup(environment, terminal),

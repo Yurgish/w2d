@@ -73,10 +73,10 @@ This is a monorepo. Today it holds one app, but more are coming (i hope).
 
 ### Now: the road to 1.0
 
-- [ ] Pick the deck, also one you already have
+- [x] Pick the deck, also one you already have
+- [x] Reversed card or not: a question in the setup, not a line in a file
 - [ ] Your own note types, not only ours
 - [ ] Choose which fields to show and the language of definitions, also for cards you already made
-- [ ] Reversed card or not: a question in the setup, not a line in a file
 - [ ] Other languages. You can already pick any pair and it may just work, but so far only English for Ukrainian speakers is really tested. German is most likely next, bruh. Expect bugs, and God help us
 - [ ] More AI providers, and local models that are really tested
 - [ ] More audio sources, and a computer voice for words nobody recorded

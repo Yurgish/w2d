@@ -1,6 +1,6 @@
 export interface CommandMessage {
-  /** Errors go to stderr; `plain` is printed as it is. */
-  readonly kind: "success" | "info" | "error" | "plain";
+  /** Errors go to stderr; `plain` is printed as it is; `path` too, but as a link where the terminal can. */
+  readonly kind: "success" | "info" | "error" | "plain" | "path";
   readonly text: string;
 }
 

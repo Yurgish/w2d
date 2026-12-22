@@ -3,13 +3,13 @@ import { err, ok } from "@w2d/core";
 import { resolvePreset } from "@w2d/llm-openai-compatible";
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import { findApiKey } from "#adapters/secrets/find-api-key.ts";
-import type { ProviderOverrides } from "#commands/add/add-word.types.ts";
+import type { AddOverrides } from "#commands/add/add-word.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import type { ChosenProvider } from "./choose-provider.types.ts";
 
 export async function chooseProvider(
   config: Config["llm"],
-  overrides: ProviderOverrides,
+  overrides: AddOverrides,
   env: Readonly<Record<string, string | undefined>>,
   secrets: SecretStore,
 ): Promise<Result<ChosenProvider, CliError>> {

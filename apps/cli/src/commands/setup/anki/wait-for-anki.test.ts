@@ -1,8 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { Config } from "#adapters/config-file/config.schema.ts";
-import { stubSecrets } from "#testing/stub-secrets.ts";
 import { stubTerminal } from "#testing/stub-terminal.ts";
-import type { SetupDeps } from "./setup.types.ts";
+import type { AnkiSetupDeps } from "./anki-setup.types.ts";
 import { waitForAnki } from "./wait-for-anki.ts";
 
 const { anki } = Config.parse({ profile: { nativeLang: "uk", learningLang: "en" } });
@@ -10,14 +9,12 @@ const closed = { code: "anki_unavailable", url: anki.url, isLocal: true, detail:
 
 function setup(...answers: (string | boolean)[]) {
   const stub = stubTerminal(...answers);
-  const findAnkiProblem = vi.fn<SetupDeps["findAnkiProblem"]>(async () => undefined);
-  const openPage = vi.fn<SetupDeps["openPage"]>();
-  const deps: SetupDeps = {
+  const findAnkiProblem = vi.fn<AnkiSetupDeps["findAnkiProblem"]>(async () => undefined);
+  const openPage = vi.fn<AnkiSetupDeps["openPage"]>();
+  const deps: AnkiSetupDeps = {
     terminal: stub.terminal,
-    secrets: stubSecrets().store,
-    env: {},
-    listModels: vi.fn(),
     findAnkiProblem,
+    listDecks: vi.fn(),
     openPage,
   };
   return { ...stub, findAnkiProblem, openPage, deps };
@@ -26,7 +23,7 @@ function setup(...answers: (string | boolean)[]) {
 describe("waitForAnki", () => {
   it("asks nothing when Anki answers", async () => {
     const { deps, questions } = setup();
-    await waitForAnki(anki, deps);
+    expect(await waitForAnki(anki, deps)).toBe(true);
     expect(questions).toEqual([]);
   });
 
@@ -48,7 +45,7 @@ describe("waitForAnki", () => {
   it("stops when the user skips it", async () => {
     const { deps, findAnkiProblem } = setup("skip");
     findAnkiProblem.mockResolvedValue(closed);
-    await waitForAnki(anki, deps);
+    expect(await waitForAnki(anki, deps)).toBe(false);
     expect(findAnkiProblem).toHaveBeenCalledTimes(1);
   });
 });

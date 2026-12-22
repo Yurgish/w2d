@@ -1,4 +1,5 @@
 import type { Result } from "@w2d/core";
+import { listDecks } from "@w2d/deck-anki-connect";
 import { listModels } from "@w2d/llm-openai-compatible";
 import { createKeyringStore } from "@w2d/platform-node";
 import type { Config } from "#adapters/config-file/config.schema.ts";
@@ -22,6 +23,10 @@ export function createSetup(
       env,
       listModels,
       findAnkiProblem: (anki) => findAnkiProblem(anki, environment),
+      async listDecks(anki) {
+        const decks = await listDecks(anki, { apiKey: env.W2D_ANKI_API_KEY });
+        return decks.ok ? decks.value : undefined;
+      },
       openPage: (url) => openPage(url, platform),
     });
 }

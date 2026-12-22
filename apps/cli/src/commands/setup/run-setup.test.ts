@@ -14,6 +14,8 @@ const GEMINI_KEY = "llm:https://generativelanguage.googleapis.com/v1beta/openai"
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const profile = { nativeLang: "uk", learningLang: "en" };
 const rejected = err({ code: "unauthorized" as const, message: "API key not valid" });
+/** Reversed cards, then a new deck with the suggested name. */
+const ANKI_ANSWERS = ["yes", "new", ""];
 
 let folder: string;
 let path: string;
@@ -35,32 +37,41 @@ function setup({ answers, saved, env = {}, keychainError }: Scene) {
   const { store, secrets } = stubSecrets(saved, keychainError);
   const listModels = vi.fn<SetupDeps["listModels"]>(async () => ok([DEFAULT_MODEL, "gemini-pro"]));
   const findAnkiProblem = vi.fn<SetupDeps["findAnkiProblem"]>(async () => undefined);
+  const listDecks = vi.fn<SetupDeps["listDecks"]>(async () => ["Default"]);
   const deps: SetupDeps = {
     terminal: stub.terminal,
     secrets: store,
     env,
     listModels,
     findAnkiProblem,
+    listDecks,
     openPage: vi.fn(),
   };
-  return { ...stub, secrets, listModels, findAnkiProblem, deps };
+  return { ...stub, secrets, listModels, findAnkiProblem, listDecks, deps };
 }
 
 const readSettings = () => readFile(path, "utf8");
 
 describe("runSetup", () => {
   it("saves the answers in the file and the key only in the keychain", async () => {
-    const { deps, secrets } = setup({ answers: ["uk", "en", "gemini", " my-key ", DEFAULT_MODEL] });
+    const { deps, secrets } = setup({
+      answers: ["uk", "en", "gemini", " my-key ", DEFAULT_MODEL, ...ANKI_ANSWERS],
+    });
     const result = await runSetup(path, undefined, deps);
 
     expect(result.ok).toBe(true);
     expect(secrets.get(GEMINI_KEY)).toBe("my-key");
-    expect(JSON.parse(await readSettings())).toEqual({ profile, llm: { provider: "gemini" } });
+    expect(JSON.parse(await readSettings())).toEqual({
+      profile,
+      llm: { provider: "gemini" },
+      note: { addReverse: true },
+      anki: { deck: "w2d::English" },
+    });
   });
 
   it("asks for the key again when the provider rejects it", async () => {
     const { deps, secrets, listModels, warnings } = setup({
-      answers: ["uk", "en", "gemini", "wrong", "right", "gemini-pro"],
+      answers: ["uk", "en", "gemini", "wrong", "right", "gemini-pro", ...ANKI_ANSWERS],
     });
     listModels.mockResolvedValueOnce(rejected);
     await runSetup(path, undefined, deps);
@@ -72,7 +83,7 @@ describe("runSetup", () => {
 
   it("saves a key it could not check", async () => {
     const { deps, secrets, listModels, warnings } = setup({
-      answers: ["uk", "en", "gemini", "my-key", DEFAULT_MODEL],
+      answers: ["uk", "en", "gemini", "my-key", DEFAULT_MODEL, ...ANKI_ANSWERS],
     });
     listModels.mockResolvedValue(err({ code: "unavailable", message: "offline" }));
 
@@ -83,7 +94,7 @@ describe("runSetup", () => {
 
   it("uses a key from the environment without asking or saving it", async () => {
     const { deps, secrets, listModels } = setup({
-      answers: ["uk", "en", "gemini", DEFAULT_MODEL],
+      answers: ["uk", "en", "gemini", DEFAULT_MODEL, ...ANKI_ANSWERS],
       env: { W2D_GEMINI_API_KEY: "env-key" },
     });
 
@@ -105,7 +116,7 @@ describe("runSetup", () => {
 
   it("asks for a new key when the provider rejects the saved one", async () => {
     const { deps, secrets, listModels } = setup({
-      answers: ["uk", "en", "gemini", "keep", "new-key", DEFAULT_MODEL],
+      answers: ["uk", "en", "gemini", "keep", "new-key", DEFAULT_MODEL, ...ANKI_ANSWERS],
       saved: { [GEMINI_KEY]: "old-key" },
     });
     listModels.mockResolvedValueOnce(rejected);
@@ -113,14 +124,26 @@ describe("runSetup", () => {
     expect(secrets.get(GEMINI_KEY)).toBe("new-key");
   });
 
-  it("saves the settings even when Anki is closed", async () => {
-    const { deps, findAnkiProblem } = setup({
-      answers: ["uk", "en", "gemini", "my-key", DEFAULT_MODEL, "skip"],
+  it("asks for the name of the deck when Anki is closed", async () => {
+    const { deps, findAnkiProblem, listDecks } = setup({
+      answers: ["uk", "en", "gemini", "my-key", DEFAULT_MODEL, "yes", "skip", "Words"],
     });
     findAnkiProblem.mockResolvedValue({ code: "anki_not_installed", detail: "Closed" });
 
     expect((await runSetup(path, undefined, deps)).ok).toBe(true);
-    expect(JSON.parse(await readSettings())).toMatchObject({ profile });
+    expect(listDecks).not.toHaveBeenCalled();
+    expect(JSON.parse(await readSettings())).toMatchObject({ profile, anki: { deck: "Words" } });
+  });
+
+  it("keeps the other answers when the deck is not chosen", async () => {
+    const { deps } = setup({ answers: ["uk", "en", "gemini", "my-key", DEFAULT_MODEL, "no"] });
+
+    expect((await runSetup(path, undefined, deps)).ok).toBe(true);
+    expect(JSON.parse(await readSettings())).toEqual({
+      profile,
+      llm: { provider: "gemini" },
+      note: { addReverse: false },
+    });
   });
 
   it("keeps the saved key and the settings it does not ask about", async () => {
@@ -131,7 +154,7 @@ describe("runSetup", () => {
     );
     const current = await loadConfig(path);
     const { deps, secrets } = setup({
-      answers: ["uk", "de", "gemini", "keep", DEFAULT_MODEL],
+      answers: ["uk", "de", "gemini", "keep", DEFAULT_MODEL, "no", "existing", "Default"],
       saved: { [GEMINI_KEY]: "saved" },
     });
     await runSetup(path, current.ok ? current.value : undefined, deps);
@@ -141,15 +164,19 @@ describe("runSetup", () => {
       profile: { nativeLang: "uk", learningLang: "de" },
       llm: { provider: "gemini" },
       log: { limit: 10 },
+      note: { addReverse: false },
+      anki: { deck: "Default" },
     });
   });
 
   it("offers the installed models of a local provider", async () => {
-    const { deps, listModels } = setup({ answers: ["uk", "en", "ollama", "qwen3:8b"] });
+    const { deps, listModels } = setup({
+      answers: ["uk", "en", "ollama", "qwen3:8b", ...ANKI_ANSWERS],
+    });
     listModels.mockResolvedValue(ok(["gemma3:latest", "qwen3:8b"]));
     await runSetup(path, undefined, deps);
 
-    expect(deps.terminal.select).toHaveBeenLastCalledWith(
+    expect(deps.terminal.select).toHaveBeenCalledWith(
       "Which model?",
       [
         expect.objectContaining({ value: "gemma3:latest" }),

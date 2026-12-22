@@ -3,7 +3,6 @@ import { createVocabNoteType, openDeck } from "@w2d/deck-anki-connect";
 import { listModels } from "@w2d/llm-openai-compatible";
 import { analyzePrompt, matchPrompt } from "@w2d/prompts";
 import type { Config } from "#adapters/config-file/config.schema.ts";
-import { deckName } from "#adapters/config-file/deck-name.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import { terminalChoice } from "#adapters/terminal/terminal-choice.ts";
 import { terminalProgress } from "#adapters/terminal/terminal-progress.ts";
@@ -14,8 +13,10 @@ import type { Environment } from "./environment/environment.types.ts";
 import type { ChosenProvider } from "./provider/choose-provider.types.ts";
 import { diagnoseLlmError } from "./provider/diagnose-llm-error.ts";
 
+/** `deck` is the name for this run: the flag, the environment, or the settings. */
 export function createAddWordDeps(
   config: Config,
+  deck: string,
   provider: ChosenProvider,
   llm: LlmProvider,
   environment: Environment,
@@ -39,7 +40,7 @@ export function createAddWordDeps(
     progress: terminalProgress(terminal),
     openDeck: () =>
       openDeck(
-        { ...anki, deck: deckName(config, env) },
+        { ...anki, deck },
         { noteType: createVocabNoteType(cards), profile, note },
         { apiKey: env.W2D_ANKI_API_KEY },
       ),
