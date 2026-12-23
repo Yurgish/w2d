@@ -9,7 +9,9 @@ export type AddOne = (word: LookupInput, user: UserChoice) => Promise<AddWordRes
 export interface AddListDeps {
   readonly parallel: number;
   readonly user: UserChoice;
-  readonly terminal: Pick<Terminal, "info" | "line" | "progress">;
+  readonly terminal: Pick<Terminal, "interactive" | "info" | "line" | "progress">;
+  /** False when no source of pronunciation is set for the language. */
+  readonly looksUpAudio: boolean;
   readonly leftWords: LeftWords;
   /** Before the first word, so no tokens are spent when Anki is closed. */
   readonly checkDeck: () => Promise<Diagnosis | undefined>;

@@ -1,21 +1,25 @@
+import type { WordPronunciation } from "@w2d/core";
 import type { CommandMessage, CommandOutput } from "#present/command-output.types.ts";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import { describeDiagnosis } from "#present/errors/describe-diagnosis.ts";
+import { MISSING } from "#present/pronunciation-reasons.ts";
 import type { ListedWord, ListReport, WordOutcome } from "#shared/list-report.types.ts";
 import { formatReason } from "./format-outcome.ts";
 import { CONTINUE_COMMAND } from "./format-progress.ts";
 
 const MAX_LEFT_WORDS = 10;
+const KNOWN = "Already in the deck";
 
-/** With `isLogged`, says how to learn why a word was not added. */
+/** With `isLogged`, says how to learn why a word was not added or has no audio. */
 export function formatListReport(
   { words, stopped, earlier, fileError }: ListReport,
   isLogged: boolean,
 ): CommandOutput {
   const left = words.filter(({ outcome }) => outcome.kind === "left").length;
   const isRejected = words.some(({ outcome }) => outcome.kind === "rejected");
-  const details = formatGroups(words);
-  if (isLogged && (left > 0 || isRejected)) {
+  const groups = collectGroups(words);
+  const details = groups.map(formatGroup);
+  if (isLogged && groups.some(({ label }) => label !== KNOWN)) {
     details.push("Details of a word: w2d why <word>");
   }
 
@@ -36,9 +40,9 @@ export function formatListReport(
 }
 
 function formatAdded(words: readonly ListedWord[]): CommandMessage {
-  const added = words.flatMap(({ outcome }) => (outcome.kind === "added" ? [outcome.notes] : []));
+  const added = words.filter(({ outcome }) => outcome.kind === "added");
   const count = `Added ${added.length} of ${words.length}`;
-  const notes = added.flat();
+  const notes = addedNotes(words);
   const [first] = notes;
   return first
     ? {
@@ -54,26 +58,52 @@ interface Group {
   readonly reason: string | undefined;
 }
 
-/** A line for each reason why words were not added. */
-function formatGroups(words: readonly ListedWord[]): string[] {
+/** A group for each reason why words were not added, then for each part of a note that is missing. */
+function collectGroups(words: readonly ListedWord[]): Group[] {
   const groups = new Map<string, Group>();
-  for (const { text, outcome } of words) {
-    if (outcome.kind === "added") {
-      continue;
-    }
-    const { label, reason } = groupOf(outcome);
+  const addTo = ({ label, reason }: Omit<Group, "texts">, text: string) => {
     const key = `${label}\n${reason}`;
     const group = groups.get(key) ?? { label, reason, texts: [] };
-    group.texts.push(text);
+    if (!group.texts.includes(text)) {
+      group.texts.push(text);
+    }
     groups.set(key, group);
+  };
+  for (const { text, outcome } of words) {
+    if (outcome.kind !== "added") {
+      addTo(groupOf(outcome), text);
+    }
   }
-  return [...groups.values()].map(formatGroup);
+  for (const { word, pronunciation } of addedNotes(words)) {
+    for (const part of missingParts(pronunciation)) {
+      addTo(part, word);
+    }
+  }
+  return [...groups.values()];
+}
+
+function addedNotes(words: readonly ListedWord[]) {
+  return words.flatMap(({ outcome }) => (outcome.kind === "added" ? outcome.notes : []));
+}
+
+/** Nothing when the pronunciation was not looked up. */
+function missingParts(pronunciation: WordPronunciation | undefined): Omit<Group, "texts">[] {
+  if (!pronunciation) {
+    return [];
+  }
+  const parts = [
+    { label: "No audio", part: pronunciation.audio },
+    { label: "No transcription", part: pronunciation.transcription },
+  ];
+  return parts.flatMap(({ label, part }) =>
+    part.ok ? [] : [{ label, reason: MISSING[part.error] }],
+  );
 }
 
 function groupOf(outcome: Exclude<WordOutcome, { kind: "added" }>): Omit<Group, "texts"> {
   switch (outcome.kind) {
     case "known":
-      return { label: "Already in the deck", reason: undefined };
+      return { label: KNOWN, reason: undefined };
     case "rejected":
       return { label: formatReason(outcome.error), reason: undefined };
     case "left": {

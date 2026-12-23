@@ -1,7 +1,7 @@
 import { setTimeout } from "node:timers/promises";
 import type { ListProgress, LookupInput } from "@w2d/core";
 import type { LineMark, Terminal } from "#adapters/terminal/terminal.types.ts";
-import { formatOutcome, formatPostponed } from "#present/add-list/format-outcome.ts";
+import { formatLegend, formatOutcome, formatPostponed } from "#present/add-list/format-outcome.ts";
 import {
   formatListProgress,
   formatPause,
@@ -19,7 +19,13 @@ const MARKS = {
 } as const satisfies Record<WordOutcome["kind"], LineMark>;
 
 /** A line for each word, and what is going on now under them. A question hides both. */
-export function showListProgress(terminal: Pick<Terminal, "info" | "line" | "progress">) {
+export function showListProgress(
+  terminal: Pick<Terminal, "interactive" | "info" | "line" | "progress">,
+  looksUpAudio: boolean,
+) {
+  if (terminal.interactive) {
+    terminal.info(formatLegend(looksUpAudio));
+  }
   const progress = terminal.progress(LIST_CANCELLED);
   let current = "";
   let pause: string | undefined;
@@ -50,9 +56,9 @@ export function showListProgress(terminal: Pick<Terminal, "info" | "line" | "pro
       current = formatListProgress(now);
       refresh();
     },
-    postpone: (word: LookupInput) => addLine("question", formatPostponed(word)),
+    postpone: (word: LookupInput) => addLine("question", formatPostponed(word, looksUpAudio)),
     finish: (word: LookupInput, outcome: WordOutcome) =>
-      addLine(MARKS[outcome.kind], formatOutcome(word.text, outcome)),
+      addLine(MARKS[outcome.kind], formatOutcome(word.text, outcome, looksUpAudio)),
     async pause(ms: number): Promise<void> {
       const end = Date.now() + ms;
       for (let left = ms; left > 0; left = end - Date.now()) {

@@ -47,6 +47,15 @@ w2d add --file words.txt
 
 Each finished word gets a line at once: added, already in the deck, or why not. Under the lines you see which words are being worked on now. Anki has the note as soon as its line appears.
 
+```text
+✓ added | – in deck | ✗ failed | ? will ask later | ♪ has audio
+✓ ♪ slur  упередження, образливий вираз
+✓   gestalt  гештальт, цілісний образ
+?   preciding  a question, it comes after the other words
+```
+
+`♪` marks a note with audio. When no [source of pronunciation](settings.md#pronunciation) is set for the language, this column is not there. At the end, the summary names the added words that have no audio or no transcription, and why: not found, several pronunciations, or the source did not answer. `w2d why <word>` tells more.
+
 Your file is never changed. Empty and repeated lines are skipped.
 
 - **Questions come at the end.** First all clear words are added. Then you answer about the others: a typo, several pronunciations, a new meaning of a word from the deck.
