@@ -85,6 +85,7 @@ Audio and transcriptions come from dictionaries, not from the AI.
 - `sources`: the dictionaries in the order of priority, now only `wikimedia` (Wiktionary and Wikimedia Commons). The words you add are sent to them. An empty list turns audio and transcriptions off.
 - `sourcesByLanguage`: replaces the list for a language, e.g. `{ "en": [] }`.
 - `transcription`: `simple` (`/…/`), `detailed` (`[…]`), or `both`.
+- `wikimedia.contact`: your email or Wikimedia user name, optional. Wikimedia asks programs for a contact, so it can write to you instead of blocking the program if something goes wrong. Only Wikimedia gets it, in the `User-Agent` header. Besides it, w2d sends a random id of your installation, kept in the file `install-id` next to the settings: then Wikimedia can stop one installation without stopping everyone.
 
 ## Log
 

@@ -14,8 +14,8 @@ const GEMINI_KEY = "llm:https://generativelanguage.googleapis.com/v1beta/openai"
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const profile = { nativeLang: "uk", learningLang: "en" };
 const rejected = err({ code: "unauthorized" as const, message: "API key not valid" });
-/** Reversed cards, then a new deck with the suggested name. */
-const ANKI_ANSWERS = ["yes", "new", ""];
+/** Reversed cards, no contact for Wikimedia, then a new deck with the suggested name. */
+const ANKI_ANSWERS = ["yes", "", "new", ""];
 
 let folder: string;
 let path: string;
@@ -126,7 +126,7 @@ describe("runSetup", () => {
 
   it("asks for the name of the deck when Anki is closed", async () => {
     const { deps, findAnkiProblem, listDecks } = setup({
-      answers: ["uk", "en", "gemini", "my-key", DEFAULT_MODEL, "yes", "skip", "Words"],
+      answers: ["uk", "en", "gemini", "my-key", DEFAULT_MODEL, "yes", "", "skip", "Words"],
     });
     findAnkiProblem.mockResolvedValue({ code: "anki_not_installed", detail: "Closed" });
 
@@ -136,7 +136,7 @@ describe("runSetup", () => {
   });
 
   it("keeps the other answers when the deck is not chosen", async () => {
-    const { deps } = setup({ answers: ["uk", "en", "gemini", "my-key", DEFAULT_MODEL, "no"] });
+    const { deps } = setup({ answers: ["uk", "en", "gemini", "my-key", DEFAULT_MODEL, "no", ""] });
 
     expect((await runSetup(path, undefined, deps)).ok).toBe(true);
     expect(JSON.parse(await readSettings())).toEqual({
@@ -154,7 +154,7 @@ describe("runSetup", () => {
     );
     const current = await loadConfig(path);
     const { deps, secrets } = setup({
-      answers: ["uk", "de", "gemini", "keep", DEFAULT_MODEL, "no", "existing", "Default"],
+      answers: ["uk", "de", "gemini", "keep", DEFAULT_MODEL, "no", "", "existing", "Default"],
       saved: { [GEMINI_KEY]: "saved" },
     });
     await runSetup(path, current.ok ? current.value : undefined, deps);
@@ -167,6 +167,22 @@ describe("runSetup", () => {
       note: { addReverse: false },
       anki: { deck: "Default" },
     });
+  });
+
+  it("saves the contact for Wikimedia and removes it when asked", async () => {
+    const answers = ["uk", "en", "gemini", "my-key", DEFAULT_MODEL, "yes"];
+    const first = setup({ answers: [...answers, " me@example.org ", "new", ""] });
+    await runSetup(path, undefined, first.deps);
+
+    expect(JSON.parse(await readSettings())).toMatchObject({
+      pronunciation: { wikimedia: { contact: "me@example.org" } },
+    });
+
+    const current = await loadConfig(path);
+    const second = setup({ answers: [...answers, "-", "new", ""] });
+    await runSetup(path, current.ok ? current.value : undefined, second.deps);
+
+    expect(JSON.parse(await readSettings())).not.toHaveProperty("pronunciation");
   });
 
   it("offers the installed models of a local provider", async () => {

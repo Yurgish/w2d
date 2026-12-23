@@ -7,6 +7,7 @@ import { openLog } from "#adapters/attempt-log/open-log.ts";
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import { deckName } from "#adapters/config-file/deck-name.ts";
 import { loadConfig } from "#adapters/config-file/load-config.ts";
+import { readInstallId } from "#adapters/install-id/read-install-id.ts";
 import { openLeftWords } from "#adapters/left-words/open-left-words.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { AddOverrides, PreparedAdd } from "#commands/add/add-word.types.ts";
@@ -18,6 +19,7 @@ import type { CliError } from "#shared/cli-error.types.ts";
 import { createAddWordDeps } from "./create-add-word-deps.ts";
 import { createFormatList } from "./create-format-list.ts";
 import { createSetup } from "./create-setup.ts";
+import { createSources } from "./create-sources.ts";
 import type { Environment } from "./environment/environment.types.ts";
 import { chooseProvider } from "./provider/choose-provider.ts";
 
@@ -45,9 +47,16 @@ export async function createAdd(
 
   const { options, apiKey, limits } = provider.value;
   const llm = createOpenAiCompatible(options, { apiKey });
-  const deck = overrides.deck ?? deckName(config.value);
+  const installId = await readInstallId(environment.installIdPath);
+  const run = {
+    config: config.value,
+    deck: overrides.deck ?? deckName(config.value),
+    sources: createSources(pronunciation, profile.learningLang, installId),
+    provider: provider.value,
+    environment,
+  };
   const createDeps = (usedLlm: LlmProvider, usedTerminal: Terminal) =>
-    createAddWordDeps(config.value, deck, provider.value, usedLlm, environment, usedTerminal);
+    createAddWordDeps(run, usedLlm, usedTerminal);
   const deps = createDeps(llm, terminal);
   const settings = {
     ...profile,

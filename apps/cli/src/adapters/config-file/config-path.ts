@@ -16,3 +16,8 @@ export function leftWordsPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform)
 export function logPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
   return join(dirname(configPath(env, platform)), "log.jsonl");
 }
+
+/** Lets Wikimedia tell one installation from another. */
+export function installIdPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
+  return join(dirname(configPath(env, platform)), "install-id");
+}

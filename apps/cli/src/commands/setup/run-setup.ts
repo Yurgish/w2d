@@ -11,6 +11,7 @@ import { askAddReverse } from "./anki/ask-add-reverse.ts";
 import { askDeck } from "./anki/ask-deck.ts";
 import { waitForAnki } from "./anki/wait-for-anki.ts";
 import { askLanguage } from "./language/ask-language.ts";
+import { askWikimediaContact } from "./pronunciation/ask-wikimedia-contact.ts";
 import { askApiKey } from "./provider/ask-api-key.ts";
 import { askModel } from "./provider/ask-model.ts";
 import { findLocalModels } from "./provider/find-local-models.ts";
@@ -68,6 +69,10 @@ export async function runSetup(
   if (!addReverse.ok) {
     return addReverse;
   }
+  const contact = await askWikimediaContact(terminal, current?.pronunciation.wikimedia.contact);
+  if (!contact.ok) {
+    return contact;
+  }
 
   const { newKey } = access.value;
   if (newKey !== undefined) {
@@ -89,6 +94,7 @@ export async function runSetup(
       // The default model is not written, so a better default reaches the user later.
       llm: { ...llm, provider, ...(model.value !== options.model && { model: model.value }) },
       note: { ...section(file.note), addReverse: addReverse.value },
+      pronunciation: withContact(file.pronunciation, contact.value),
     };
   });
   if (!config.ok) {
@@ -118,6 +124,19 @@ async function chooseDeck(
     ...file,
     anki: { ...section(file.anki), deck: deck.value },
   }));
+}
+
+/** `undefined` is not written, so a removed contact leaves no empty sections. */
+function withContact(file: unknown, contact: string | undefined) {
+  const { wikimedia, ...pronunciation } = section(file);
+  const { contact: _previous, ...rest } = section(wikimedia);
+  const updated = contact === undefined ? rest : { ...rest, contact };
+  const merged = isEmpty(updated) ? pronunciation : { ...pronunciation, wikimedia: updated };
+  return isEmpty(merged) ? undefined : merged;
+}
+
+function isEmpty(value: object): boolean {
+  return Object.keys(value).length === 0;
 }
 
 function section(value: unknown): Record<string, unknown> {

@@ -15,6 +15,7 @@ it.each([
     sources: [...sources],
     sourcesByLanguage: structuredClone(sourcesByLanguage) as Record<string, "wikimedia"[]>,
     transcription: "simple" as const,
+    wikimedia: {},
   };
-  expect(createSources(settings, "en-GB")).toHaveLength(count);
+  expect(createSources(settings, "en-GB", undefined)).toHaveLength(count);
 });

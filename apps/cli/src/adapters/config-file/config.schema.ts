@@ -4,6 +4,7 @@ import { LlmLimits, ProviderId } from "@w2d/llm-openai-compatible";
 import { z } from "zod";
 import { languageName } from "#shared/language-name.ts";
 import { SourceName } from "./source-name.schema.ts";
+import { WikimediaContact } from "./wikimedia-contact.schema.ts";
 
 const LanguageCode = z
   .string()
@@ -42,6 +43,12 @@ export const Config = z.strictObject({
       /** Replaces `sources` for a language. */
       sourcesByLanguage: z.record(LanguageCode, z.array(SourceName)).default({}),
       transcription: TranscriptionStyle.default("simple"),
+      wikimedia: z
+        .strictObject({
+          /** An email or a Wikimedia user name: Wikimedia writes there instead of blocking. */
+          contact: WikimediaContact.optional(),
+        })
+        .prefault({}),
     })
     .prefault({}),
   log: z

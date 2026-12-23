@@ -116,7 +116,7 @@ A long list goes in parts of 100 lines, with the same [limits](settings.md#limit
 
 ## `w2d setup`
 
-Asks for your languages, the AI, its API key, the model, whether to add reversed cards, and the Anki deck. Run it again to change them: your answers are suggested, and it changes only what it asks about and keeps the rest of the [settings](settings.md).
+Asks for your languages, the AI, its API key, the model, whether to add reversed cards, an optional [contact for Wikimedia](settings.md#pronunciation), and the Anki deck. Run it again to change them: your answers are suggested, and it changes only what it asks about and keeps the rest of the [settings](settings.md).
 
 The API key is checked and saved in the [keychain of the system](settings.md#api-key).
 
