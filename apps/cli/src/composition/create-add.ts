@@ -16,6 +16,7 @@ import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import { FIRST_RUN } from "#present/first-run.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { createAddWordDeps } from "./create-add-word-deps.ts";
+import { createFormatList } from "./create-format-list.ts";
 import { createSetup } from "./create-setup.ts";
 import type { Environment } from "./environment/environment.types.ts";
 import { chooseProvider } from "./provider/choose-provider.ts";
@@ -77,6 +78,7 @@ export async function createAdd(
           return (word, user) => recordAttempt(word, { ...listDeps, user }, settings, attemptLog);
         },
       }),
+    formatList: createFormatList(llm, limits, deps.profile, { terminal, diagnose: deps.diagnose }),
     findLeftWords: () => leftWords.list(),
     isLogged: log.limit > 0,
   });

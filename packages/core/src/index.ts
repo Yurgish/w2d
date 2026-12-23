@@ -34,6 +34,8 @@ export type { LlmError, LlmProvider, StructuredRequest } from "#ports/llm-provid
 export type {
   AnalyzePrompt,
   AnalyzeRequest,
+  FormatPrompt,
+  FormatRequest,
   MatchPrompt,
   MatchRequest,
   Prompt,
@@ -67,5 +69,12 @@ export type {
 export { loadReading } from "#use-cases/find-readings/load-reading.ts";
 export type { MatchDeps } from "#use-cases/find-readings/match-senses.types.ts";
 export { PronunciationMatch } from "#use-cases/find-readings/pronunciation-match.schema.ts";
+export { FormatAnswer } from "#use-cases/format-list/format-answer.schema.ts";
+export { formatList } from "#use-cases/format-list/format-list.ts";
+export type {
+  FormatDeps,
+  FormatError,
+  FormattedList,
+} from "#use-cases/format-list/format-list.types.ts";
 export { paceLlm } from "#use-cases/pace-llm/pace-llm.ts";
 export type { LlmPace, PaceDeps } from "#use-cases/pace-llm/pace-llm.types.ts";

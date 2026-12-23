@@ -5,7 +5,7 @@ The packages around it: [ARCHITECTURE.md](../../ARCHITECTURE.md). In `src/` fold
 | Folder             | What is there                                                                                                                                                | May import                                                 |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
 | `index.ts`         | Puts the program together, catches unexpected errors                                                                                                         | everything                                                 |
-| `commands/<name>/` | One command: its flags and its scenario                                                                                                                      | its own files, `adapters/`, `present/`, `shared/`          |
+| `commands/<name>/` | One command: its flags and its scenario; `add/format/` also has `w2d format`, which is the same scenario with the division always on                         | its own files, `adapters/`, `present/`, `shared/`          |
 | `composition/`     | Reads the environment, creates adapters, finds out the cause of an error                                                                                     | everything except `index.ts` and `dev/`                    |
 | `adapters/`        | What only the CLI needs: terminal, log, config file, key lookup                                                                                              | `present/`, `shared/`                                      |
 | `present/`         | Typed data to text, no I/O: `add-result/` for `w2d add`, `add-list/` for its lists, `attempt/` for `w2d why`, `errors/`, the rest is shared                  | `shared/`, `*.schema.ts` and `*.types.ts` from `adapters/` |
@@ -39,9 +39,12 @@ Errors carry data, not text, until they are shown:
 ## A list of words
 
 ```
-commands/add/list/ → core addWords (order, questions at the end) → recordAttempt for each word
-                     core paceLlm (pauses at the limit of the AI)
+commands/add/format/ → core formatList, only if lines look like several words and the user agrees
+commands/add/list/   → core addWords (order, questions at the end) → recordAttempt for each word
+                       core paceLlm (pauses at the limit of the AI)
 ```
+
+`find-mixed-lines.ts` (`adapters/word-list/`) only guesses, so `add --file` asks before the AI divides the list. What the AI made of it is shown and then added or saved next to the list as `<name>.w2d.txt`: it is not kept anywhere else, because the words go to `left.jsonl` anyway.
 
 `sort-result.ts` decides from a `Diagnosis` whether to stop, to keep the word for `--left`, or to give it up. Words that are left are in `left.jsonl` (`adapters/left-words/`): the whole list is written before the first word, and a line is added for each finished one. The file is only appended to, so it survives Ctrl+C and a second window.
 

@@ -33,6 +33,10 @@ export function describeCliError(error: CliError): string {
       return "The list has no words";
     case "list_unreadable":
       return `Cannot read ${error.path} as a text file in UTF-8: ${error.detail}`;
+    case "list_exists":
+      return `${error.path} already exists`;
+    case "list_not_saved":
+      return `Cannot save ${error.path}: ${error.detail}`;
     case "list_line_without_word":
       return `Line ${error.line} of the list has no word. A line is "word" or "word | sentence"`;
     case "left_words_failed":

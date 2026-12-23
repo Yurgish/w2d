@@ -16,6 +16,12 @@ export function formatListProgress({ done, active, waiting, total }: ListProgres
     .join(" · ");
 }
 
+/** `total` is 0 until the first part is done: a short list has only one. */
+export function formatFormatProgress(done: number, total: number): string {
+  const text = "Dividing the list into words with the AI";
+  return total > 1 ? `${text}: part ${Math.min(done + 1, total)} of ${total}` : text;
+}
+
 export function formatPause(ms: number): string {
   return `The AI takes no more requests now, going on in ${Math.ceil(ms / 1000)} s`;
 }

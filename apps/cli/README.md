@@ -39,6 +39,7 @@ That's it. Your new card is in Anki.
 ```bash
 w2d add bank --context We sat on the river bank   # the meaning from your sentence
 w2d add --file words.txt                          # many words, one on each line
+w2d format notes.txt                              # a list in any format: the AI divides it
 w2d why serendipity                               # what happened with this word, and why
 w2d config --open                                 # open the settings file
 w2d --help                                        # everything else

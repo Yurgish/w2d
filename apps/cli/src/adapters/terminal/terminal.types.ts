@@ -20,6 +20,8 @@ export interface Progress {
 
 /** A question fails when the user cancels it or there is nobody to ask. */
 export interface Terminal {
+  /** False when nobody can answer, e.g. the input or output goes to another program. */
+  readonly interactive: boolean;
   info(message: string): void;
   warn(message: string): void;
   /** One of many short lines in a row, e.g. for each word of a list. */

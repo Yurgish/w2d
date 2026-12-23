@@ -23,8 +23,9 @@ export type CliError =
   | { readonly code: "log_empty" }
   | { readonly code: "word_not_in_log"; readonly word: string }
   | { readonly code: "no_word" | "word_and_list" | "list_empty" }
+  | { readonly code: "list_exists"; readonly path: string }
   | {
-      readonly code: "list_unreadable" | "left_words_failed";
+      readonly code: "list_unreadable" | "list_not_saved" | "left_words_failed";
       readonly path: string;
       readonly detail: string;
     }

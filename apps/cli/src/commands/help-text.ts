@@ -6,6 +6,7 @@ Examples:
   w2d add bank --context We sat on the river bank
   w2d add --file words.txt
   w2d add --left
+  w2d format notes.txt
   w2d add ordeal --provider ollama --model gemma3
   w2d add ordeal --deck "Phrasal verbs"
   w2d why ordeal

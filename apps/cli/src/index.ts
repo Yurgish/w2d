@@ -2,7 +2,7 @@
 import { createTerminal } from "#adapters/terminal/create-terminal.ts";
 import { openPage } from "#adapters/terminal/open-page.ts";
 import { showOutput } from "#adapters/terminal/show-output.ts";
-import { readWordList } from "#adapters/word-list/read-word-list.ts";
+import { readListText } from "#adapters/word-list/read-list-text.ts";
 import { createProgram } from "#commands/create-program.ts";
 import { createAdd } from "#composition/create-add.ts";
 import { createSetup } from "#composition/create-setup.ts";
@@ -18,9 +18,10 @@ try {
     logPath: environment.logPath,
     openFile: (path) => openPage(path, environment.platform),
     prepareAdd: (overrides) => createAdd(overrides, environment, terminal),
-    readList: (path) => readWordList(path, process.stdin),
+    readText: (path) => readListText(path, process.stdin),
     setup: createSetup(environment, terminal),
     show: showOutput,
+    terminal,
   });
   await program.parseAsync();
 } catch (error) {
