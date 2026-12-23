@@ -1,6 +1,7 @@
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import type { Voice } from "@w2d/pronunciation-piper";
+import type { Playback } from "#adapters/audio-player/playback.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { describeVoice } from "./describe-voice.ts";
 import { orderVoices } from "./order-voices.ts";
@@ -10,6 +11,7 @@ import { tryVoice } from "./try-voice.ts";
 const SITE = "site";
 const USE = "use";
 const LISTEN = "listen";
+const STOP = "stop";
 
 /** Returns the key of the voice that the user heard and kept. */
 export async function askPiperVoice(
@@ -92,26 +94,38 @@ async function findVoices(
   return voices.length > 0 ? ok(voices) : err({ code: "piper_no_voices", language: learningLang });
 }
 
-/** `true` to try the voice, `false` to go back to the list. */
+/** `true` to try the voice, `false` to go back to the list. Any answer stops the sample. */
 async function askAction(voice: Voice, deps: PiperDeps): Promise<Result<boolean, CliError>> {
+  let sample: Playback | undefined;
   for (;;) {
+    const listen =
+      sample === undefined
+        ? { value: LISTEN, label: "Listen to its sample first" }
+        : { value: STOP, label: "Stop the sample" };
     const action = await deps.terminal.select(
       voice.key,
       [
         { value: USE, label: "Use this voice" },
-        { value: LISTEN, label: "Listen to its sample first" },
+        ...(voice.sample === undefined ? [] : [listen]),
         { value: "back", label: "Back to the list" },
       ],
       USE,
     );
+    sample?.stop();
+    sample = undefined;
     if (!action.ok) {
       return action;
+    }
+    if (action.value === STOP) {
+      continue;
     }
     if (action.value !== LISTEN) {
       return ok(action.value === USE);
     }
     const played = await deps.playSample(voice);
-    if (!played.ok) {
+    if (played.ok) {
+      sample = played.value;
+    } else {
       deps.terminal.warn(`Cannot play the sample: ${played.error}`);
     }
   }

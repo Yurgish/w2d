@@ -6,7 +6,12 @@ export function describeVoice(voice: Voice): string {
   const note = RECOMMENDED_VOICES[primaryLanguage(voice.language)]?.find(
     ({ key }) => key === voice.key,
   )?.note;
-  return [voice.key, megabytes(voice), ...(note ? [`recommended: ${note}`] : [])].join(" · ");
+  return [
+    voice.key,
+    megabytes(voice),
+    ...(note ? [`recommended: ${note}`] : []),
+    ...(voice.sample === undefined ? ["not on the Piper site, no sample"] : []),
+  ].join(" · ");
 }
 
 export function megabytes({ size }: Voice): string {

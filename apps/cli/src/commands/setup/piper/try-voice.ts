@@ -29,7 +29,7 @@ export async function tryVoice(voice: Voice, deps: PiperDeps): Promise<Verdict> 
     return err({ code: "piper_failed", detail: spoken.error });
   }
   for (;;) {
-    await deps.play(spoken.value);
+    const playback = deps.play(spoken.value);
     const heard = await terminal.select(
       `The voice said "${word}". Did you hear it?`,
       [
@@ -39,6 +39,7 @@ export async function tryVoice(voice: Voice, deps: PiperDeps): Promise<Verdict> 
       ],
       KEEP,
     );
+    playback.stop();
     if (!heard.ok) {
       return heard;
     }
@@ -57,14 +58,18 @@ export async function tryVoice(voice: Voice, deps: PiperDeps): Promise<Verdict> 
 
 /** The sample on the site tells whether the voice or the player of the terminal is at fault. */
 async function askWhenSilent(
-  voice: Voice,
+  { sample }: Voice,
   path: string,
   deps: PiperDeps,
 ): Promise<Result<string, CliError>> {
-  deps.openPage(deps.sampleUrl(voice));
-  deps.terminal.info(
-    `The sample of the voice is open in your browser. If you hear it there, the terminal cannot play sound; the word is in ${path}`,
-  );
+  if (sample === undefined) {
+    deps.terminal.info(`Open the word in a player to check your sound: ${path}`);
+  } else {
+    deps.openPage(sample);
+    deps.terminal.info(
+      `The sample of the voice is open in your browser. If you hear it there, the terminal cannot play sound; the word is in ${path}`,
+    );
+  }
   return deps.terminal.select("What now?", [
     { value: AGAIN, label: "Play the word again" },
     { value: "other", label: "Choose another voice" },

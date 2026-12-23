@@ -1,5 +1,7 @@
+import type { ChildProcess } from "node:child_process";
 import { spawn } from "node:child_process";
 import { openPage } from "#adapters/terminal/open-page.ts";
+import type { Playback } from "./playback.types.ts";
 
 interface Player {
   readonly command: string;
@@ -31,26 +33,31 @@ const LINUX_PLAYERS: readonly Player[] = [
   { command: "paplay", args: (path) => [path] },
 ];
 
-/**
- * Plays a file in the terminal, or opens it in the program the system chooses.
- * `opened` cannot tell whether that program played it.
- */
-export async function playAudio(
-  path: string,
-  platform: NodeJS.Platform,
-): Promise<"played" | "opened"> {
-  for (const player of PLAYERS[platform] ?? LINUX_PLAYERS) {
-    if (await runs(player, path)) {
-      return "played";
+/** Plays a file in the terminal without waiting, or opens it in the program the system chooses. */
+export function playAudio(path: string, platform: NodeJS.Platform): Playback {
+  let child: ChildProcess | undefined;
+  let isStopped = false;
+  const play = async () => {
+    for (const { command, args } of PLAYERS[platform] ?? LINUX_PLAYERS) {
+      child = spawn(command, args(path), { stdio: "ignore", windowsHide: true });
+      if ((await succeeds(child)) || isStopped) {
+        return "played";
+      }
     }
-  }
-  openPage(path, platform);
-  return "opened";
+    openPage(path, platform);
+    return "opened";
+  };
+  return {
+    ended: play(),
+    stop() {
+      isStopped = true;
+      child?.kill();
+    },
+  };
 }
 
-function runs({ command, args }: Player, path: string): Promise<boolean> {
+function succeeds(child: ChildProcess): Promise<boolean> {
   return new Promise((resolve) => {
-    const child = spawn(command, args(path), { stdio: "ignore", windowsHide: true });
     child.on("error", () => resolve(false));
     child.on("exit", (code) => resolve(code === 0));
   });

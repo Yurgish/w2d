@@ -11,4 +11,6 @@ export interface Voice {
   readonly url: string;
   readonly sha256: string;
   readonly size: number;
+  /** The address of its sample on the samples site, if it has one. */
+  readonly sample: string | undefined;
 }

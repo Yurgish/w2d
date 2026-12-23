@@ -9,6 +9,8 @@ const asset = (name: string, digestValue: string | null = digest("a")) => ({
   digest: digestValue,
 });
 
+const samples = { "en_US-joe-medium": {} };
+
 it("takes the int8 copy and leaves out what it cannot check or read", async () => {
   const release = {
     assets: [
@@ -20,7 +22,9 @@ it("takes the int8 copy and leaves out what it cannot check or read", async () =
       asset("kokoro-en-v0_19.tar.bz2"),
     ],
   };
-  const fetch = vi.fn<typeof globalThis.fetch>(async () => Response.json(release));
+  const fetch = vi.fn<typeof globalThis.fetch>(async (url) =>
+    Response.json(String(url).endsWith("voices.json") ? samples : release),
+  );
   const voices = await listVoices("test", fetch);
 
   expect(voices).toEqual({
@@ -32,11 +36,15 @@ it("takes the int8 copy and leaves out what it cannot check or read", async () =
         name: "joe",
         quality: "medium",
         sha256: "c".repeat(64),
+        sample: "https://rhasspy.github.io/piper-samples/samples/en/en_US/joe/medium/speaker_0.mp3",
       }),
-      expect.objectContaining({ key: "de_DE-thorsten-high", language: "de-DE", quality: "high" }),
+      expect.objectContaining({ key: "de_DE-thorsten-high", sample: undefined }),
     ],
   });
-  expect(fetch.mock.calls[0]?.[1]).toEqual({ headers: { "User-Agent": "test" } });
+  expect(fetch.mock.calls.map(([, init]) => init)).toEqual([
+    { headers: { "User-Agent": "test" } },
+    { headers: { "User-Agent": "test" } },
+  ]);
 });
 
 it("reports when GitHub does not answer", async () => {

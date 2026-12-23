@@ -14,7 +14,6 @@ import {
   listVoices,
   removeVoice,
   SAMPLES_PAGE,
-  sampleUrl,
 } from "@w2d/pronunciation-piper";
 import { playAudio } from "#adapters/audio-player/play-audio.ts";
 import { openPage } from "#adapters/terminal/open-page.ts";
@@ -55,24 +54,26 @@ export function createPiperDeps(environment: Environment, terminal: Terminal): P
     },
     async playSample(voice) {
       const sample = await downloadSample(voice);
-      return sample.ok ? ok(await play(sample.value)) : sample;
+      return sample.ok ? ok(play(sample.value)) : sample;
     },
     play,
-    sampleUrl,
     samplesPage: SAMPLES_PAGE,
     openPage: (url) => openPage(url, platform),
     removeVoice: (voiceKey) => removeVoice(folder, voiceKey),
   };
 }
 
-async function downloadSample(voice: Voice): Promise<Result<string, string>> {
+async function downloadSample({ key, sample }: Voice): Promise<Result<string, string>> {
+  if (sample === undefined) {
+    return err("the voice has no sample");
+  }
   try {
-    const response = await fetch(sampleUrl(voice));
+    const response = await fetch(sample);
     if (!response.ok) {
       return err(`HTTP ${response.status}`);
     }
     const data = new Uint8Array(await response.arrayBuffer());
-    return ok(await saveTemporary(`${voice.key}-sample.mp3`, data));
+    return ok(await saveTemporary(`${key}-sample.mp3`, data));
   } catch (error) {
     return err(String(error));
   }

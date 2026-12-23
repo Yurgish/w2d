@@ -1,13 +1,7 @@
+import type { VoiceKeyParts } from "./voice-key-parts.types.ts";
 import { VoiceQuality } from "./voice-quality.schema.ts";
 
 const KEY = /^([a-z]{2,3})_([A-Z]{2})-(.+)-([a-z_]+)$/;
-
-export interface VoiceKeyParts {
-  readonly language: string;
-  readonly region: string;
-  readonly name: string;
-  readonly quality: VoiceQuality;
-}
 
 /** `en_GB-alba-medium`; `undefined` for a name of another shape. */
 export function parseVoiceKey(key: string): VoiceKeyParts | undefined {
