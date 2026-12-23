@@ -3,6 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 import type { CommandDeps } from "#commands/commands.types.ts";
 import type { ListReport } from "#shared/list-report.types.ts";
 import { stubAddedWord } from "#testing/stub-added-word.ts";
+import { stubTerminal } from "#testing/stub-terminal.ts";
 import { addCommand } from "./add.command.ts";
 import type { PreparedAdd } from "./add-word.types.ts";
 
@@ -19,21 +20,37 @@ const report: ListReport = {
   fileError: undefined,
 };
 
-function setup() {
+function setup(...answers: string[]) {
   const add = vi.fn<PreparedAdd["add"]>(async () => ok([]));
   const addList = vi.fn<PreparedAdd["addList"]>(async () => report);
   const findLeftWords = vi.fn<PreparedAdd["findLeftWords"]>(async () => ok([]));
-  const prepareAdd = vi.fn<CommandDeps["prepareAdd"]>(async () =>
-    ok({ add, addList, findLeftWords, isLogged: true }),
+  const formatList = vi.fn<PreparedAdd["formatList"]>(async () =>
+    ok({ words: [{ text: "apple" }, { text: "pear" }], invented: [] }),
   );
-  const readList = vi.fn<CommandDeps["readList"]>(async () => ok([{ text: "ordeal" }]));
+  const prepareAdd = vi.fn<CommandDeps["prepareAdd"]>(async () =>
+    ok({ add, addList, formatList, findLeftWords, isLogged: true }),
+  );
+  const readText = vi.fn<CommandDeps["readText"]>(async () => ok("ordeal\n"));
   const show = vi.fn<CommandDeps["show"]>();
+  const stub = stubTerminal(...answers);
+  const deps = { prepareAdd, readText, show, terminal: stub.terminal };
   const run = (...args: string[]) =>
-    addCommand({ prepareAdd, readList, show })
+    addCommand(deps)
       .exitOverride()
       .configureOutput({ writeErr() {} })
       .parseAsync(args, { from: "user" });
-  return { add, addList, findLeftWords, prepareAdd, readList, show, run };
+  return {
+    ...stub,
+    deps,
+    add,
+    addList,
+    formatList,
+    findLeftWords,
+    prepareAdd,
+    readText,
+    show,
+    run,
+  };
 }
 
 it("passes the flags of the command", async () => {
@@ -88,15 +105,45 @@ it("does not look for the word when the settings are wrong", async () => {
 });
 
 it("adds a list from a file", async () => {
-  const { run, add, addList, readList, show } = setup();
+  const { run, add, addList, readText, formatList, show } = setup();
   await run("--file", "words.txt", "--parallel", "5");
-  expect(readList).toHaveBeenCalledWith("words.txt");
+  expect(readText).toHaveBeenCalledWith("words.txt");
+  expect(formatList).not.toHaveBeenCalled();
   expect(addList).toHaveBeenCalledWith([{ text: "ordeal" }], 5);
   expect(add).not.toHaveBeenCalled();
   expect(show).toHaveBeenCalledWith({
     messages: [{ kind: "success", text: "Added 1 of 1 to English: ordeal" }],
     failed: false,
   });
+});
+
+it("divides lines with several words after the user agrees and sees them", async () => {
+  const { run, readText, formatList, addList, questions } = setup("divide", "add");
+  readText.mockResolvedValue(ok("apple, pear, plum\n"));
+  await run("--file", "words.txt");
+
+  expect(formatList).toHaveBeenCalledWith("apple, pear, plum\n");
+  expect(questions).toEqual(["Divide them into words with the AI?", "What to do with them?"]);
+  expect(addList).toHaveBeenCalledWith([{ text: "apple" }, { text: "pear" }], undefined);
+});
+
+it("adds mixed lines as they are when the user says so", async () => {
+  const { run, readText, formatList, addList } = setup("as-is");
+  readText.mockResolvedValue(ok("apple, pear, plum\n"));
+  await run("--file", "words.txt");
+
+  expect(formatList).not.toHaveBeenCalled();
+  expect(addList).toHaveBeenCalledWith([{ text: "apple, pear, plum" }], undefined);
+});
+
+it("only warns about mixed lines when nobody can answer", async () => {
+  const { run, readText, deps, warnings, addList } = setup();
+  readText.mockResolvedValue(ok("apple, pear, plum\n"));
+  deps.terminal = { ...deps.terminal, interactive: false };
+  await run("--file", "-");
+
+  expect(warnings).toEqual([expect.stringContaining("w2d format -")]);
+  expect(addList).toHaveBeenCalledWith([{ text: "apple, pear, plum" }], undefined);
 });
 
 it("adds the words that are left", async () => {
@@ -114,8 +161,8 @@ it("adds the words that are left", async () => {
 });
 
 it("does not start with a list that cannot be read", async () => {
-  const { run, readList, prepareAdd, show } = setup();
-  readList.mockResolvedValue(err({ code: "list_empty" }));
+  const { run, readText, prepareAdd, show } = setup();
+  readText.mockResolvedValue(ok("\n"));
   await run("--file", "words.txt");
   expect(prepareAdd).not.toHaveBeenCalled();
   expect(show).toHaveBeenCalledWith(expect.objectContaining({ failed: true }));

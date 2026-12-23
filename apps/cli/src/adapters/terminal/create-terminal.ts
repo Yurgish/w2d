@@ -31,6 +31,7 @@ export function createTerminal(
   const progress = interactive ? spinnerProgress : silentProgress;
 
   return {
+    interactive,
     info: (message) => log.info(message),
     warn: (message) => log.warn(message),
     line: (mark, message) => log.message(message, { symbol: LINE_MARKS[mark], spacing: 0 }),

@@ -3,7 +3,7 @@ import { err, normalizeInput, ok } from "@w2d/core";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { wordKey } from "#shared/word-key.ts";
 
-const SEPARATOR = "|";
+export const CONTEXT_SEPARATOR = "|";
 
 /** One word or phrase on a line, with its sentence after `|`. A repeated line counts once. */
 export function parseWordList(list: string): Result<readonly LookupInput[], CliError> {
@@ -12,8 +12,8 @@ export function parseWordList(list: string): Result<readonly LookupInput[], CliE
     if (line.trim() === "") {
       continue;
     }
-    const [text = "", ...context] = line.split(SEPARATOR);
-    const word = normalizeInput({ text, context: context.join(SEPARATOR) });
+    const [text = "", ...context] = line.split(CONTEXT_SEPARATOR);
+    const word = normalizeInput({ text, context: context.join(CONTEXT_SEPARATOR) });
     if (!word.ok) {
       return err({ code: "list_line_without_word", line: index + 1 });
     }

@@ -17,6 +17,7 @@ export function stubTerminal(...answers: (string | boolean | string[])[]) {
       : ok(answer as never);
   };
   const terminal: Terminal = {
+    interactive: true,
     info: (message) => void notes.push(message),
     line: (mark, message) => void lines.push(`${mark} ${message}`),
     warn: (message) => void warnings.push(message),

@@ -45,6 +45,7 @@
                     "importNames": [
                       "ankiDataFolders",
                       "checkAnki",
+                      "listDecks",
                       "createVocabNoteType",
                       "openDeck"
                     ],
@@ -56,7 +57,7 @@
                   },
                   "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
                   "@w2d/prompts": {
-                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "importNames": ["analyzePrompt", "formatPrompt", "matchPrompt"],
                     "message": "Only src/composition/ creates and calls adapters."
                   },
                   "@w2d/pronunciation-wikimedia": {
@@ -90,6 +91,7 @@
                     "importNames": [
                       "ankiDataFolders",
                       "checkAnki",
+                      "listDecks",
                       "createVocabNoteType",
                       "openDeck"
                     ],
@@ -101,7 +103,7 @@
                   },
                   "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
                   "@w2d/prompts": {
-                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "importNames": ["analyzePrompt", "formatPrompt", "matchPrompt"],
                     "message": "Only src/composition/ creates and calls adapters."
                   },
                   "@w2d/pronunciation-wikimedia": {
@@ -143,6 +145,7 @@
                     "importNames": [
                       "ankiDataFolders",
                       "checkAnki",
+                      "listDecks",
                       "createVocabNoteType",
                       "openDeck"
                     ],
@@ -154,7 +157,7 @@
                   },
                   "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
                   "@w2d/prompts": {
-                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "importNames": ["analyzePrompt", "formatPrompt", "matchPrompt"],
                     "message": "Only src/composition/ creates and calls adapters."
                   },
                   "@w2d/pronunciation-wikimedia": {
@@ -194,6 +197,7 @@
                     "importNames": [
                       "ankiDataFolders",
                       "checkAnki",
+                      "listDecks",
                       "createVocabNoteType",
                       "openDeck"
                     ],
@@ -205,7 +209,7 @@
                   },
                   "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
                   "@w2d/prompts": {
-                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "importNames": ["analyzePrompt", "formatPrompt", "matchPrompt"],
                     "message": "Only src/composition/ creates and calls adapters."
                   },
                   "@w2d/pronunciation-wikimedia": {
@@ -264,6 +268,7 @@
                     "importNames": [
                       "ankiDataFolders",
                       "checkAnki",
+                      "listDecks",
                       "createVocabNoteType",
                       "openDeck"
                     ],
@@ -275,7 +280,7 @@
                   },
                   "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
                   "@w2d/prompts": {
-                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "importNames": ["analyzePrompt", "formatPrompt", "matchPrompt"],
                     "message": "Only src/composition/ creates and calls adapters."
                   },
                   "@w2d/pronunciation-wikimedia": {
@@ -327,6 +332,7 @@
                     "importNames": [
                       "ankiDataFolders",
                       "checkAnki",
+                      "listDecks",
                       "createVocabNoteType",
                       "openDeck"
                     ],
@@ -338,7 +344,7 @@
                   },
                   "@w2d/platform-node": "Only src/composition/ creates and calls adapters.",
                   "@w2d/prompts": {
-                    "importNames": ["analyzePrompt", "matchPrompt"],
+                    "importNames": ["analyzePrompt", "formatPrompt", "matchPrompt"],
                     "message": "Only src/composition/ creates and calls adapters."
                   },
                   "@w2d/pronunciation-wikimedia": {

@@ -19,6 +19,17 @@ export interface AnalyzePrompt {
   build(request: AnalyzeRequest, previousProblem?: string): Prompt;
 }
 
+export interface FormatRequest {
+  /** Lines of a list in any format, e.g. "apple, pear" or "1. apple — яблуко". */
+  readonly text: string;
+  readonly nativeLang: string;
+  readonly learningLangs: readonly string[];
+}
+
+export interface FormatPrompt {
+  build(request: FormatRequest, previousProblem?: string): Prompt;
+}
+
 export interface MatchRequest {
   readonly lemma: string;
   /** BCP 47 code. */

@@ -63,6 +63,8 @@ A new list does not wait for them. The program only reminds you that they are st
 
 If the list comes from another program (`--file -`), there is nobody to answer the questions. Answer them later with `--left`.
 
+If some lines do not look like one word, phrase, or sentence (`apple, pear, plum`, `1. apple`, many words in a row with no end of a sentence, no letters at all, code, or a link), the program asks whether the AI should divide them. You see what it found and choose: add the words, save them next to your list to fix them first, or nothing. The same as [`w2d format`](#w2d-format-file).
+
 ### A sentence
 
 Without `--context`, a whole sentence is something to learn from. If it has several useful words or phrases, you choose as many as you want with Space, and then press Enter. Each one becomes its own note with the sentence as an example. If one of them fails, none is added, so you can simply try again.
@@ -76,6 +78,32 @@ Replacing writes the new content into the old note. The review history, your pic
 ### The word has several pronunciations
 
 One card has one pronunciation. If the meanings of a word sound different, like `bow`, you choose which cards to add. With `--context` there is usually one meaning, so there is no question. An old note with another pronunciation is not a duplicate.
+
+## `w2d format <file>`
+
+Divides a list in any format into words and phrases with the AI: commas, numbers, bullets, a word with its translation. Then you choose:
+
+- **add** the words, as with `w2d add --file`;
+- **save** them next to your list as `<name>.w2d.txt`, to fix them first and then `w2d add --file <name>.w2d.txt`;
+- **nothing**.
+
+```bash
+w2d format notes.txt
+cat notes.txt | w2d format - > words.txt
+```
+
+| In the list                | It becomes                               |
+| -------------------------- | ---------------------------------------- |
+| `apple, pear, plum`        | `apple`, `pear`, `plum`                  |
+| `1. apple — яблуко`        | `apple`                                  |
+| `груша`                    | `груша`, a word in your language is fine |
+| `give up: I never give up` | `give up \| I never give up`             |
+| `carrot I pulled carrots`  | `carrot \| I pulled carrots`             |
+| `easy come, easy go`       | stays one idiom                          |
+
+The AI only divides the list. It does not fix typos or change the form of a word: `add` does this later and asks you. A word that is not in your list is left out with a warning.
+
+A long list goes in parts of 100 lines, with the same [limits](settings.md#limits) as adding a list. Without a terminal (`-`, or in a script) it asks nothing and prints the result.
 
 ## `w2d setup`
 

@@ -1,4 +1,5 @@
 import { expect, it, vi } from "vitest";
+import { stubTerminal } from "#testing/stub-terminal.ts";
 import { createProgram } from "./create-program.ts";
 
 it("describes every environment variable and the commands in the help", () => {
@@ -8,9 +9,10 @@ it("describes every environment variable and the commands in the help", () => {
     logPath: "log.jsonl",
     openFile: vi.fn(),
     prepareAdd: vi.fn(),
-    readList: vi.fn(),
+    readText: vi.fn(),
     setup: vi.fn(),
     show: vi.fn(),
+    terminal: stubTerminal().terminal,
   }).outputHelp();
   const text = help.mock.calls.join("");
   help.mockRestore();
@@ -20,6 +22,7 @@ it("describes every environment variable and the commands in the help", () => {
     "--version",
     "setup",
     "config",
+    "format",
     "Examples",
   ]) {
     expect(text).toContain(part);
