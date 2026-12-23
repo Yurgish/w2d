@@ -46,6 +46,7 @@
   "devDependencies": {
     "@clack/prompts": "^1.9.0",
     "@types/node": "^24.0.0",
+    "@w2d/audio-lame": "workspace:*",
     "@w2d/core": "workspace:*",
     "@w2d/deck-anki-connect": "workspace:*",
     "@w2d/llm-openai-compatible": "workspace:*",

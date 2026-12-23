@@ -29,6 +29,7 @@ function addSounds(element: HtmlElement, outer: Accent | null, sounds: Sounds): 
       sounds.recordings.push({
         id: title.replaceAll("_", " "),
         accent: readAccent(element) ?? outer,
+        synthetic: false,
       });
     }
     return;

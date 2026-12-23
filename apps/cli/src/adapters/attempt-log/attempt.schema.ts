@@ -20,7 +20,7 @@ const Accent = z.object({ label: z.string(), regions: list(z.string()) }).nullab
 const Pronunciation = z.object({
   partsOfSpeech: list(z.string()),
   transcriptions: list(z.object({ ipa: z.string(), accent: Accent })),
-  recordings: list(z.object({ id: z.string(), accent: Accent })),
+  recordings: list(z.object({ id: z.string(), accent: Accent, synthetic: z.boolean().optional() })),
 });
 
 const Lookup = z.object({
@@ -41,6 +41,7 @@ const Download = z.object({
   author: z.string().nullable().optional(),
   license: z.string().nullable().optional(),
   pageUrl: z.string().nullable().optional(),
+  synthetic: z.boolean().optional(),
   error: Failure.optional(),
 });
 

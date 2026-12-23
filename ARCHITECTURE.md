@@ -17,6 +17,7 @@ An arrow means "imports". No arrow goes out of the core.
 | `packages/adapters/llm/openai-compatible`   | Port `LlmProvider`: Gemini, Ollama, and other servers with the OpenAI API                                                        |
 | `packages/adapters/prompts/default`         | Ports `AnalyzePrompt` and `MatchPrompt`: versioned prompts                                                                       |
 | `packages/adapters/pronunciation/wikimedia` | Port `WordSource`: audio and transcriptions from Wiktionary and Commons                                                          |
+| `packages/adapters/audio/lame`              | Port `AudioEncoder`: WAV to MP3, so files of any source are small                                                                |
 | `packages/adapters/platform/node`           | Port `SecretStore`: the keychain of the system                                                                                   |
 | `apps/cli`                                  | The terminal client, [its structure](apps/cli/ARCHITECTURE.md)                                                                   |
 | `apps/evals`                                | Checks of a real AI and of Wikimedia on test words                                                                               |

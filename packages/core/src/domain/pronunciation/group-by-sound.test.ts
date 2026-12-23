@@ -12,7 +12,7 @@ function say(
       ipa,
       accent: region ? { label: region, regions: [region] } : null,
     })),
-    recordings: recordings.map((id) => ({ id, accent: null })),
+    recordings: recordings.map((id) => ({ id, accent: null, synthetic: false })),
   };
 }
 

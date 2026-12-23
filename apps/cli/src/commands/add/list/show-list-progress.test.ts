@@ -38,6 +38,7 @@ const withAudio = (word: string, hasAudio: boolean): AddedWord => {
             author: null,
             license: null,
             pageUrl: null,
+            synthetic: false,
           },
           source: "wikimedia",
           accent: null,

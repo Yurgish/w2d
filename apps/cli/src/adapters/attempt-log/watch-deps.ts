@@ -64,8 +64,8 @@ function watchSource(source: WordSource, { lookups, downloads }: AttemptEvents):
       const loaded = await source.loadRecording(recording);
       const file = { source: name, id: recording.id };
       if (loaded.ok) {
-        const { author, license, pageUrl } = loaded.value;
-        downloads.push({ ...file, author, license, pageUrl });
+        const { author, license, pageUrl, synthetic } = loaded.value;
+        downloads.push({ ...file, author, license, pageUrl, synthetic });
       } else {
         downloads.push({ ...file, error: loaded.error });
       }

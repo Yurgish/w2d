@@ -113,7 +113,7 @@ describe("findWord", () => {
 });
 
 describe("loadRecording", () => {
-  const recording = { id: "LL-Q188 (deu)-Djknusper-Kind.wav", accent: null };
+  const recording = { id: "LL-Q188 (deu)-Djknusper-Kind.wav", accent: null, synthetic: false };
   const info = (changes: object) => ({
     query: {
       pages: [
@@ -147,6 +147,7 @@ describe("loadRecording", () => {
         author: "Djknusper",
         license: "CC BY-SA 4.0",
         pageUrl: "https://commons.wikimedia.org/wiki/File:Kind.wav",
+        synthetic: false,
       },
     });
     expect(fetch.mock.calls[1]?.[0]).toBe("https://upload.wikimedia.org/Kind.wav.mp3");

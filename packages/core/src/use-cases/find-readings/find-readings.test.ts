@@ -9,6 +9,7 @@ import type {
   WordEntry,
 } from "#domain/pronunciation/word-entry.types.ts";
 import { err, ok } from "#domain/shared/result.ts";
+import type { AudioEncoder } from "#ports/audio-encoder.port.ts";
 import type { MatchPrompt } from "#ports/prompts.port.ts";
 import type { WordSource } from "#ports/word-source.port.ts";
 import { findReadings } from "./find-readings.ts";
@@ -24,6 +25,7 @@ const file: AudioFile = {
   author: null,
   license: null,
   pageUrl: null,
+  synthetic: false,
 };
 
 function word(...partsOfSpeech: PartOfSpeech[]): Analysis {
@@ -51,8 +53,8 @@ const tomato = pronunciation({
     { ipa: "[tʰəˈmeɪ̯ɾo]", accent: US },
   ],
   recordings: [
-    { id: "uk.ogg", accent: UK },
-    { id: "us.ogg", accent: US },
+    { id: "uk.ogg", accent: UK, synthetic: false },
+    { id: "us.ogg", accent: US, synthetic: false },
   ],
 });
 
@@ -65,7 +67,7 @@ async function find(
   }: { analysis?: Analysis; language?: string; style?: TranscriptionStyle } = {},
 ) {
   const [first] = (await findReadings(analysis, language, { sources, style })) ?? [];
-  return first && loadReading(first, sources);
+  return first && loadReading(first, { sources });
 }
 
 describe("findReadings", () => {
@@ -83,7 +85,7 @@ describe("findReadings", () => {
 
   it("takes another accent and says so; the transcription follows the audio", async () => {
     const source = stubSource("a", [
-      pronunciation({ ...tomato, recordings: [{ id: "uk.ogg", accent: UK }] }),
+      pronunciation({ ...tomato, recordings: [{ id: "uk.ogg", accent: UK, synthetic: false }] }),
     ]);
     expect(await find([source])).toMatchObject({
       transcription: { value: { value: "/təˈmɑː.təʊ/", substitutions: ["other_accent"] } },
@@ -110,8 +112,8 @@ describe("findReadings", () => {
 
   it("prefers a recording without an accent to one with a wrong accent", async () => {
     const recordings = [
-      { id: "dialect.ogg", accent: DIALECT },
-      { id: "plain.ogg", accent: null },
+      { id: "dialect.ogg", accent: DIALECT, synthetic: false },
+      { id: "plain.ogg", accent: null, synthetic: false },
     ];
     const source = stubSource("a", [pronunciation({ recordings })]);
     expect(await find([source], { language: "pl" })).toMatchObject({
@@ -279,6 +281,81 @@ describe("findReadings", () => {
         transcription: err("source_failed"),
         audio: err("source_failed"),
       });
+    });
+  });
+
+  describe("with a voice program", () => {
+    const voice = (id: string, accent = UK) =>
+      pronunciation({ recordings: [{ id, accent, synthetic: true }] });
+
+    it("takes a person in another accent before a voice in the wanted one", async () => {
+      const person = pronunciation({
+        recordings: [{ id: "us.ogg", accent: US, synthetic: false }],
+      });
+      const program = stubSource("voice", [voice("uk.wav")]);
+      const people = stubSource("people", [person]);
+      await find([program, people], { language: "en-GB" });
+
+      expect(people.loadRecording.mock.calls[0]?.[0].id).toBe("us.ogg");
+      expect(program.loadRecording).not.toHaveBeenCalled();
+    });
+
+    it("takes the voice when nobody said the word", async () => {
+      const onlyText = pronunciation({ transcriptions: tomato.transcriptions });
+      const program = stubSource("voice", [voice("tomato.wav")]);
+      const found = await find([stubSource("a", [onlyText]), program]);
+
+      expect(found).toMatchObject({ audio: { value: { source: "voice" } } });
+    });
+
+    it("does not offer the voice to the AI as one more pronunciation of a heteronym", async () => {
+      const noun = (ipa: string) =>
+        pronunciation({ partsOfSpeech: ["noun"], transcriptions: [{ ipa, accent: null }] });
+      const build = vi.fn<MatchPrompt["build"]>(() => ({ system: "", prompt: "" }));
+      await findReadings(word("noun", "noun"), "en", {
+        sources: [
+          stubSource("voice", [voice("bow.wav")]),
+          stubSource("a", [noun("/boʊ/"), noun("/baʊ/")]),
+        ],
+        style: "simple",
+        matcher: {
+          llm: { generateStructured: async () => ok({ matches: [] }) },
+          prompt: { build },
+        },
+      });
+
+      expect(build.mock.calls[0]?.[0].pronunciations).toHaveLength(2);
+    });
+  });
+
+  describe("with an encoder", () => {
+    const encoded: AudioFile = { ...file, data: new Uint8Array([2]), extension: "mp3" };
+    const wav: AudioFile = { ...file, extension: "wav" };
+
+    async function load(encode: AudioEncoder["encode"], loaded = wav) {
+      const source = stubSource("a", [tomato]);
+      source.loadRecording.mockResolvedValue(ok(loaded));
+      const encoder = { extension: "mp3", encode: vi.fn(encode) };
+      const [first] =
+        (await findReadings(word("noun"), "en", { sources: [source], style: "simple" })) ?? [];
+      const sound = first && (await loadReading(first, { sources: [source], encoder }));
+      return { audio: sound?.audio, encoder };
+    }
+
+    it("encodes a file of another format", async () => {
+      const { audio } = await load(async () => ok(encoded));
+      expect(audio).toMatchObject({ value: { value: encoded } });
+    });
+
+    it("keeps a file that is already in its format", async () => {
+      const { audio, encoder } = await load(async () => ok(encoded), file);
+      expect(audio).toMatchObject({ value: { value: file } });
+      expect(encoder.encode).not.toHaveBeenCalled();
+    });
+
+    it("keeps the file it could not encode", async () => {
+      const { audio } = await load(async () => err({ code: "failed", message: "broken" }));
+      expect(audio).toMatchObject({ value: { value: wav } });
     });
   });
 

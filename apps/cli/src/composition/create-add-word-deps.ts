@@ -1,3 +1,4 @@
+import { createLameEncoder } from "@w2d/audio-lame";
 import type { LlmProvider, WordSource } from "@w2d/core";
 import { createVocabNoteType, openDeck } from "@w2d/deck-anki-connect";
 import { listModels } from "@w2d/llm-openai-compatible";
@@ -40,6 +41,7 @@ export function createAddWordDeps(
       sources,
       style: pronunciation.transcription,
       matcher: { llm, prompt: matchPrompt },
+      encoder: createLameEncoder(),
     },
     user: terminalChoice(terminal),
     progress: terminalProgress(terminal),

@@ -52,7 +52,7 @@ const accent = { label: "US", regions: ["US"] };
 const weapon: Pronunciation = {
   partsOfSpeech: ["noun"],
   transcriptions: [{ ipa: "/boʊ/", accent }],
-  recordings: [{ id: "bow.ogg", accent }],
+  recordings: [{ id: "bow.ogg", accent, synthetic: false }],
 };
 const old = {
   id: 7,
@@ -76,6 +76,7 @@ function setup(answers: (string | boolean | string[])[] = []) {
       author: "Ann",
       license: "CC0",
       pageUrl: null,
+      synthetic: false,
     }),
   );
   const add = vi.fn<Deck["add"]>(async () => ok({ id: 1, word: "bow" }));

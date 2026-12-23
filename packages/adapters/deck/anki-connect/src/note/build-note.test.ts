@@ -160,6 +160,7 @@ describe("buildNote", () => {
         author: "A & B",
         license: "CC BY-SA 4.0",
         pageUrl: 'https://commons.wikimedia.org/wiki/File:"x".wav?a=1&b=2',
+        synthetic: false,
       },
     };
     const pronounce = (changes: Partial<Analysis>, pronunciation: WordPronunciation) =>
@@ -187,6 +188,28 @@ describe("buildNote", () => {
         dst: "uk",
         ipa: origin,
         audio: origin,
+      });
+    });
+
+    it("says that a voice program made the audio", () => {
+      const voice = { author: "Piper · en_GB-alba-medium", license: "CC BY 4.0", pageUrl: null };
+      const { fields } = pronounce(
+        {},
+        {
+          transcription: err("not_found"),
+          audio: ok({
+            ...audio,
+            source: "piper",
+            value: { ...audio.value, ...voice, synthetic: true },
+          }),
+        },
+      );
+
+      expect(fields.AudioSource).toBe(
+        "Synthetic voice · UK · Piper · en_GB-alba-medium · CC BY 4.0 · piper",
+      );
+      expect(JSON.parse(fields.W2dMeta)).toMatchObject({
+        audio: { from: "piper", synthetic: true },
       });
     });
 
@@ -221,6 +244,7 @@ describe("buildNote", () => {
           author: null,
           license: null,
           pageUrl: null,
+          synthetic: false,
         },
         source: "wikimedia",
         accent: null,

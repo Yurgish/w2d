@@ -19,6 +19,8 @@ export interface Recording {
   readonly id: string;
   /** `null` if the source does not name it. */
   readonly accent: Accent | null;
+  /** Made by a voice program, not said by a person. */
+  readonly synthetic: boolean;
 }
 
 /** One way to say the word, in different accents: "record" has two, for the noun and the verb. */
@@ -43,4 +45,5 @@ export interface AudioFile {
   readonly license: string | null;
   /** The page that describes the file. */
   readonly pageUrl: string | null;
+  readonly synthetic: boolean;
 }

@@ -53,7 +53,8 @@ export async function findReadings<S extends SenseToPronounce>(
   if (!isAmbiguous) {
     return [toReading(senses, fitting, all, choosePronunciation(answers, wish))];
   }
-  const variants = groupBySound(fitting, wish.region);
+  // A voice program cannot be told which of the readings to say.
+  const variants = groupBySound(fitting.filter(isSaidByPerson), wish.region);
   const matches = await matchSenses({ lemma, language }, senses, variants, matcher);
   return matches
     ? splitSenses(senses, matches).map(([index, own]) => {
@@ -72,6 +73,10 @@ function fitPartsOfSpeech(
     senses.some(({ partOfSpeech }) => partsOfSpeech.includes(partOfSpeech)),
   );
   return fitting.length > 0 ? fitting : pronunciations;
+}
+
+function isSaidByPerson({ transcriptions, recordings }: Pronunciation): boolean {
+  return transcriptions.length > 0 || recordings.some(({ synthetic }) => !synthetic);
 }
 
 function isSettled({ transcription, recording }: PronunciationChoice): boolean {
