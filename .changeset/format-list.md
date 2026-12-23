@@ -2,5 +2,5 @@
 "words2deck": patch
 ---
 
-- `w2d format <file>` divides a list in any format into words with the AI: commas, numbers, bullets, a word with its translation. Then you add the words, or save them next to your list to fix them first.
-- `w2d add --file` notices lines that look like several words and offers the same.
+- New command `w2d format <file>`: your list no longer has to be one word on each line. Write it as you like, e.g. `apple, pear, plum`, `1. apple — яблуко`, or all words in one line, and the AI turns it into one word on each line. It does not change the words themselves. You see the result and choose: add the words, or save them as `<file>.w2d.txt` to fix them first.
+- `w2d add --file` does the same when your list looks like it is in another format: it asks first, and adds nothing you have not seen.
