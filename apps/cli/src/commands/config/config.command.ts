@@ -3,11 +3,13 @@ import { loadConfig } from "#adapters/config-file/load-config.ts";
 import type { CommandDeps } from "#commands/commands.types.ts";
 import type { CommandMessage } from "#present/command-output.types.ts";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
+import { piperCommand } from "./piper/piper.command.ts";
 
-type Deps = Pick<CommandDeps, "configPath" | "openFile" | "show">;
+type Deps = Pick<CommandDeps, "configPath" | "configurePiper" | "openFile" | "show">;
 
-export function configCommand({ configPath, openFile, show }: Deps): Command {
+export function configCommand({ configPath, configurePiper, openFile, show }: Deps): Command {
   return new Command("config")
+    .addCommand(piperCommand({ configurePiper, show }))
     .description("Show where the settings are and check them")
     .option("-o, --open", "also open the file in the program for .json files")
     .action(async ({ open = false }: { open?: boolean }) => {

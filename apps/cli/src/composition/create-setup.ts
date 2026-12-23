@@ -9,6 +9,7 @@ import { runSetup } from "#commands/setup/run-setup.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { findAnkiProblem } from "./anki/find-anki-problem.ts";
 import type { Environment } from "./environment/environment.types.ts";
+import { createPiperDeps } from "./piper/create-piper-deps.ts";
 
 /** The result asks the questions; `current` gives the suggested answers. */
 export function createSetup(
@@ -28,5 +29,6 @@ export function createSetup(
         return decks.ok ? decks.value : undefined;
       },
       openPage: (url) => openPage(url, platform),
+      piper: createPiperDeps(environment, terminal),
     });
 }

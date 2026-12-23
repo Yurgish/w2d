@@ -187,3 +187,19 @@ it("succeeds and tells how to learn more when only the audio is missing", () => 
     ].join("\n"),
   );
 });
+
+it("suggests the generated voice only when a word has no audio", () => {
+  const pronunciation: WordPronunciation = {
+    transcription: ok({ value: "/x/", source: "wikimedia", accent: null, substitutions: [] }),
+    audio: err("not_found"),
+  };
+  const bow: ListedWord = {
+    text: "bow",
+    outcome: { kind: "added", notes: [{ ...stubAddedWord("bow"), pronunciation }] },
+  };
+  const hint = "A generated voice for words without a recording: w2d config piper";
+  expect(formatListReport({ ...report, words: [bow] }, false, true).messages[1]?.text).toContain(
+    hint,
+  );
+  expect(formatListReport(report, false, true).messages[1]?.text ?? "").not.toContain(hint);
+});

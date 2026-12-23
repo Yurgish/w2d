@@ -1,6 +1,7 @@
 import { apiKeyVariable } from "@w2d/llm-openai-compatible";
 import { providerLabels } from "#present/provider-labels.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
+import { languageName } from "#shared/language-name.ts";
 
 export function describeCliError(error: CliError): string {
   switch (error.code) {
@@ -24,6 +25,19 @@ export function describeCliError(error: CliError): string {
       return "The log is empty";
     case "word_not_in_log":
       return `"${error.word}" is not in the log`;
+
+    case "piper_not_ready":
+      return 'The generated voice is not installed, so words without a recording get no audio: run "w2d config piper"';
+    case "settings_missing":
+      return 'No settings yet: run "w2d setup"';
+    case "piper_unsupported":
+      return "The generated voice has no build for this system";
+    case "piper_no_voices":
+      return `Piper has no voice for ${languageName(error.language) ?? error.language}`;
+    case "piper_unknown_voice":
+      return `Piper has no voice ${error.voice} for ${languageName(error.language) ?? error.language}: run "w2d config piper" to choose one`;
+    case "piper_failed":
+      return `The generated voice does not work: ${error.detail}`;
 
     case "no_word":
       return "Nothing to add: give a word, a list with --file, or use --left";

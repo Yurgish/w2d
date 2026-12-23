@@ -33,7 +33,14 @@ function setup(...answers: (string | boolean)[]) {
   const formatList = vi.fn<PreparedAdd["formatList"]>(async () => ok(formatted));
   const addList = vi.fn<PreparedAdd["addList"]>(async () => report);
   const prepareAdd = vi.fn<CommandDeps["prepareAdd"]>(async () =>
-    ok({ add: vi.fn(), addList, formatList, findLeftWords: vi.fn(), isLogged: true }),
+    ok({
+      add: vi.fn(),
+      addList,
+      formatList,
+      findLeftWords: vi.fn(),
+      isLogged: true,
+      suggestsVoice: false,
+    }),
   );
   const show = vi.fn<CommandDeps["show"]>();
   const stub = stubTerminal(...answers);

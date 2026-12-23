@@ -43,6 +43,12 @@ export const Config = z.strictObject({
       /** Replaces `sources` for a language. */
       sourcesByLanguage: z.record(LanguageCode, z.array(SourceName)).default({}),
       transcription: TranscriptionStyle.default("simple"),
+      piper: z
+        .strictObject({
+          /** The voice for each language, e.g. `{ "en-GB": "en_GB-alba-medium" }`. */
+          voices: z.record(LanguageCode, z.string().min(1)).default({}),
+        })
+        .prefault({}),
       wikimedia: z
         .strictObject({
           /** An email or a Wikimedia user name: Wikimedia writes there instead of blocking. */

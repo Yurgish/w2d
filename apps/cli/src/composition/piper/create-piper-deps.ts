@@ -1,0 +1,87 @@
+import { mkdir, writeFile } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import type { Result } from "@w2d/core";
+import { err, ok } from "@w2d/core";
+import type { Voice } from "@w2d/pronunciation-piper";
+import {
+  createPiperSource,
+  installEngine,
+  installVoice,
+  isEngineInstalled,
+  isEngineSupported,
+  isVoiceInstalled,
+  listVoices,
+  removeVoice,
+  SAMPLES_PAGE,
+  sampleUrl,
+} from "@w2d/pronunciation-piper";
+import { playAudio } from "#adapters/audio-player/play-audio.ts";
+import { openPage } from "#adapters/terminal/open-page.ts";
+import type { Terminal } from "#adapters/terminal/terminal.types.ts";
+import type { PiperDeps } from "#commands/setup/piper/piper.types.ts";
+import type { Environment } from "#composition/environment/environment.types.ts";
+import { version } from "#shared/version.ts";
+
+const USER_AGENT = `words2deck/${version} (https://github.com/Yurgish/w2d)`;
+
+export function createPiperDeps(environment: Environment, terminal: Terminal): PiperDeps {
+  const { piperFolder: folder, platform } = environment;
+  const { arch } = process;
+  const play = (path: string) => playAudio(path, platform);
+  return {
+    terminal,
+    isSupported: isEngineSupported(platform, arch),
+    async listVoices() {
+      const voices = await listVoices(USER_AGENT, fetch);
+      return voices.ok ? voices : err(voices.error.message);
+    },
+    async install(voice) {
+      const engine = isEngineInstalled(folder)
+        ? ok(undefined)
+        : await installEngine(folder, { platform, arch, fetch });
+      const installed =
+        engine.ok && !isVoiceInstalled(folder, voice.key)
+          ? await installVoice(folder, voice, fetch)
+          : engine;
+      return installed.ok ? installed : err(installed.error.message);
+    },
+    async speak(voiceKey, text) {
+      const source = createPiperSource({ folder, voice: voiceKey });
+      const file = await source.loadRecording({ id: text, accent: null, synthetic: true });
+      return file.ok
+        ? ok(await saveTemporary(`${voiceKey}.wav`, file.value.data))
+        : err(file.error.message);
+    },
+    async playSample(voice) {
+      const sample = await downloadSample(voice);
+      return sample.ok ? ok(await play(sample.value)) : sample;
+    },
+    play,
+    sampleUrl,
+    samplesPage: SAMPLES_PAGE,
+    openPage: (url) => openPage(url, platform),
+    removeVoice: (voiceKey) => removeVoice(folder, voiceKey),
+  };
+}
+
+async function downloadSample(voice: Voice): Promise<Result<string, string>> {
+  try {
+    const response = await fetch(sampleUrl(voice));
+    if (!response.ok) {
+      return err(`HTTP ${response.status}`);
+    }
+    const data = new Uint8Array(await response.arrayBuffer());
+    return ok(await saveTemporary(`${voice.key}-sample.mp3`, data));
+  } catch (error) {
+    return err(String(error));
+  }
+}
+
+async function saveTemporary(name: string, data: Uint8Array): Promise<string> {
+  const folder = join(tmpdir(), "w2d");
+  await mkdir(folder, { recursive: true });
+  const path = join(folder, name);
+  await writeFile(path, data);
+  return path;
+}

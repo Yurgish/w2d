@@ -116,7 +116,7 @@ A long list goes in parts of 100 lines, with the same [limits](settings.md#limit
 
 ## `w2d setup`
 
-Asks for your languages, the AI, its API key, the model, whether to add reversed cards, an optional [contact for Wikimedia](settings.md#pronunciation), and the Anki deck. Run it again to change them: your answers are suggested, and it changes only what it asks about and keeps the rest of the [settings](settings.md).
+Asks for your languages, the AI, its API key, the model, whether to add reversed cards, an optional [contact for Wikimedia](settings.md#pronunciation), whether a [generated voice](#w2d-config-piper) should say the words that nobody recorded, and the Anki deck. Run it again to change them: your answers are suggested, and it changes only what it asks about and keeps the rest of the [settings](settings.md).
 
 The API key is checked and saved in the [keychain of the system](settings.md#api-key).
 
@@ -138,6 +138,28 @@ w2d config --open
 | `-o, --open` | Also open the file in your program for `.json` |
 
 If the file has a mistake, it says which one, and the exit code is 1. `--open` opens it anyway, so you can fix it.
+
+## `w2d config piper [voice]`
+
+Chooses a generated voice ([Piper](https://github.com/OHF-Voice/piper1-gpl)) for the language you learn. It says a word only when no dictionary has a person saying it, and the card marks its audio as "Synthetic voice". It does not say examples, and it skips a word with several pronunciations until you choose one.
+
+```bash
+w2d config piper                      # choose from a list and listen
+w2d config piper en_GB-alba-medium    # without questions, e.g. in a script
+w2d config piper --off
+w2d config piper --remove
+```
+
+| Option     | Meaning                                                         |
+| ---------- | --------------------------------------------------------------- |
+| `--off`    | Stop using the voice. Its files stay, so it turns on again fast |
+| `--remove` | Stop using the voice and delete its files                       |
+
+The list puts the voices of your region first, and has a link to the [Piper samples](https://rhasspy.github.io/piper-samples/) site, where you can listen to all of them. The first voice downloads the program that speaks (about 10 MB, checked against a fixed checksum), each voice about 20 MB more. Then the voice says a word, and you tell whether you heard it, so a voice that does not work is never saved. If you hear nothing, the sample of the voice opens in your browser: if it plays there, your terminal cannot play sound, and the voice is fine.
+
+The files are in `%LOCALAPPDATA%\w2d\piper` on Windows, `~/Library/Application Support/w2d/piper` on macOS, and `~/.local/share/w2d/piper` on Linux. When you choose another voice, it asks whether to delete the old one.
+
+`w2d add` never downloads anything: if the voice is in the settings but its files are missing, it warns and adds the words without it. After a list, words without audio get a hint about this command.
 
 ## `w2d why [text]`
 

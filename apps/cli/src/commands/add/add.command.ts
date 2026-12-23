@@ -91,7 +91,8 @@ async function runAdd(
   if (chosen.value.kind === "done") {
     return ok(chosen.value.output);
   }
-  return ok(formatListReport(await prepared.value.addList(chosen.value.words, parallel), isLogged));
+  const report = await prepared.value.addList(chosen.value.words, parallel);
+  return ok(formatListReport(report, isLogged, prepared.value.suggestsVoice));
 }
 
 async function readListFile(

@@ -1,12 +1,16 @@
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { ok } from "@w2d/core";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import type { CommandDeps } from "#commands/commands.types.ts";
 import { configCommand } from "./config.command.ts";
 
 const openFile = vi.fn<CommandDeps["openFile"]>();
 const show = vi.fn<CommandDeps["show"]>();
+const configurePiper = vi.fn<CommandDeps["configurePiper"]>(async () =>
+  ok({ kind: "off" as const, folder: "piper" }),
+);
 
 let folder: string;
 let configPath: string;
@@ -19,7 +23,7 @@ beforeEach(async () => {
 afterEach(() => rm(folder, { recursive: true }));
 
 const run = (...args: string[]) =>
-  configCommand({ configPath, openFile, show }).parseAsync(args, { from: "user" });
+  configCommand({ configPath, configurePiper, openFile, show }).parseAsync(args, { from: "user" });
 
 it("shows the path of good settings and opens them only when asked", async () => {
   await writeFile(
@@ -57,4 +61,15 @@ it("sends to setup when there are no settings", async () => {
     ],
     failed: false,
   });
+});
+
+it("passes the voice and the switches of piper on", async () => {
+  await run("piper", "--off");
+  await run("piper", "en_GB-alba-medium");
+
+  expect(configurePiper.mock.calls).toEqual([
+    [{ voice: undefined, off: true, remove: false }],
+    [{ voice: "en_GB-alba-medium", off: false, remove: false }],
+  ]);
+  expect(show.mock.calls[0]?.[0]).toMatchObject({ failed: false });
 });

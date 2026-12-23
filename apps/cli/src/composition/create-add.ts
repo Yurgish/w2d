@@ -48,10 +48,18 @@ export async function createAdd(
   const { options, apiKey, limits } = provider.value;
   const llm = createOpenAiCompatible(options, { apiKey });
   const installId = await readInstallId(environment.installIdPath);
+  const { piperFolder } = environment;
+  const { sources, notReady } = createSources(pronunciation, profile.learningLang, {
+    installId,
+    piperFolder,
+  });
+  if (notReady.includes("piper")) {
+    terminal.warn(describeCliError({ code: "piper_not_ready" }));
+  }
   const run = {
     config: config.value,
     deck: overrides.deck ?? deckName(config.value),
-    sources: createSources(pronunciation, profile.learningLang, installId),
+    sources,
     provider: provider.value,
     environment,
   };
@@ -91,6 +99,7 @@ export async function createAdd(
     formatList: createFormatList(llm, limits, deps.profile, { terminal, diagnose: deps.diagnose }),
     findLeftWords: () => leftWords.list(),
     isLogged: log.limit > 0,
+    suggestsVoice: !sources.some(({ name }) => name === "piper"),
   });
 }
 

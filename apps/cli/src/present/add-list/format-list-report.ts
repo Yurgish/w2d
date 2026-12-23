@@ -9,11 +9,16 @@ import { CONTINUE_COMMAND } from "./format-progress.ts";
 
 const MAX_LEFT_WORDS = 10;
 const KNOWN = "Already in the deck";
+const NO_AUDIO = "No audio";
 
-/** With `isLogged`, says how to learn why a word was not added or has no audio. */
+/**
+ * With `isLogged`, says how to learn why a word was not added or has no audio.
+ * With `suggestsVoice`, tells how to give audio to words that nobody recorded.
+ */
 export function formatListReport(
   { words, stopped, earlier, fileError }: ListReport,
   isLogged: boolean,
+  suggestsVoice = false,
 ): CommandOutput {
   const left = words.filter(({ outcome }) => outcome.kind === "left").length;
   const isRejected = words.some(({ outcome }) => outcome.kind === "rejected");
@@ -21,6 +26,9 @@ export function formatListReport(
   const details = groups.map(formatGroup);
   if (isLogged && groups.some(({ label }) => label !== KNOWN)) {
     details.push("Details of a word: w2d why <word>");
+  }
+  if (suggestsVoice && groups.some(({ label }) => label === NO_AUDIO)) {
+    details.push("A generated voice for words without a recording: w2d config piper");
   }
 
   const messages = [formatAdded(words)];
@@ -92,7 +100,7 @@ function missingParts(pronunciation: WordPronunciation | undefined): Omit<Group,
     return [];
   }
   const parts = [
-    { label: "No audio", part: pronunciation.audio },
+    { label: NO_AUDIO, part: pronunciation.audio },
     { label: "No transcription", part: pronunciation.transcription },
   ];
   return parts.flatMap(({ label, part }) =>

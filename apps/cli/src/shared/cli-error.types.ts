@@ -31,4 +31,8 @@ export type CliError =
     }
   | { readonly code: "list_line_without_word"; readonly line: number }
   | { readonly code: "no_terminal"; readonly question: string }
-  | { readonly code: "cancelled" };
+  | { readonly code: "cancelled" }
+  | { readonly code: "piper_not_ready" | "piper_unsupported" | "settings_missing" }
+  | { readonly code: "piper_no_voices"; readonly language: string }
+  | { readonly code: "piper_unknown_voice"; readonly voice: string; readonly language: string }
+  | { readonly code: "piper_failed"; readonly detail: string };

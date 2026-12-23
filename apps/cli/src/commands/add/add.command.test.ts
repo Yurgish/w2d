@@ -28,7 +28,7 @@ function setup(...answers: string[]) {
     ok({ words: [{ text: "apple" }, { text: "pear" }], invented: [] }),
   );
   const prepareAdd = vi.fn<CommandDeps["prepareAdd"]>(async () =>
-    ok({ add, addList, formatList, findLeftWords, isLogged: true }),
+    ok({ add, addList, formatList, findLeftWords, isLogged: true, suggestsVoice: false }),
   );
   const readText = vi.fn<CommandDeps["readText"]>(async () => ok("ordeal\n"));
   const show = vi.fn<CommandDeps["show"]>();

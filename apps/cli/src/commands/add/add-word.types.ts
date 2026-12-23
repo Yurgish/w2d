@@ -40,4 +40,6 @@ export interface PreparedAdd {
   readonly findLeftWords: () => Promise<Result<readonly LeftWord[], CliError>>;
   /** True if `w2d why` can tell about the word later. */
   readonly isLogged: boolean;
+  /** No generated voice says the words that nobody recorded. */
+  readonly suggestsVoice: boolean;
 }

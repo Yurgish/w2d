@@ -1,3 +1,5 @@
+// oxlint-disable-next-line triple-slash-reference -- the CLI checks this file from src and sees no declaration otherwise
+/// <reference path="./seek-bzip.d.ts" />
 import { gunzipSync } from "node:zlib";
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";

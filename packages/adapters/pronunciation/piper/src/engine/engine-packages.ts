@@ -27,3 +27,7 @@ export function nativePackage(platform: string, arch: string): string | undefine
   const name = `sherpa-onnx-${platform === "win32" ? "win" : platform}-${arch}`;
   return name in ENGINE_PACKAGES ? name : undefined;
 }
+
+export function isEngineSupported(platform: string, arch: string): boolean {
+  return nativePackage(platform, arch) !== undefined;
+}

@@ -3,6 +3,7 @@ import { err, ok } from "@w2d/core";
 import { ProviderId, resolvePreset } from "@w2d/llm-openai-compatible";
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import { deckName } from "#adapters/config-file/deck-name.ts";
+import { piperVoice, withoutPiper, withPiperVoice } from "#adapters/config-file/piper-settings.ts";
 import { updateConfigFile } from "#adapters/config-file/update-config-file.ts";
 import { apiKeySecretName } from "#adapters/secrets/api-key-secret-name.ts";
 import { providerLabels } from "#present/provider-labels.ts";
@@ -11,6 +12,9 @@ import { askAddReverse } from "./anki/ask-add-reverse.ts";
 import { askDeck } from "./anki/ask-deck.ts";
 import { waitForAnki } from "./anki/wait-for-anki.ts";
 import { askLanguage } from "./language/ask-language.ts";
+import type { PiperAnswer } from "./piper/ask-piper.ts";
+import { askPiper } from "./piper/ask-piper.ts";
+import { askRemoveOldVoice } from "./piper/ask-remove-old-voice.ts";
 import { askWikimediaContact } from "./pronunciation/ask-wikimedia-contact.ts";
 import { askApiKey } from "./provider/ask-api-key.ts";
 import { askModel } from "./provider/ask-model.ts";
@@ -73,6 +77,16 @@ export async function runSetup(
   if (!contact.ok) {
     return contact;
   }
+  const oldVoice = current && piperVoice(current.pronunciation, learningLang.value);
+  const isPiperOn = current?.pronunciation.sources.includes("piper") ?? false;
+  const piper = await askPiper(
+    learningLang.value,
+    { isOn: isPiperOn, voice: oldVoice },
+    deps.piper,
+  );
+  if (!piper.ok) {
+    return piper;
+  }
 
   const { newKey } = access.value;
   if (newKey !== undefined) {
@@ -84,7 +98,7 @@ export async function runSetup(
 
   const config = await updateConfigFile(path, (file) => {
     const { model: _previous, ...llm } = section(file.llm);
-    return {
+    return withPiperAnswer(learningLang.value, piper.value, {
       ...file,
       profile: {
         ...section(file.profile),
@@ -95,10 +109,14 @@ export async function runSetup(
       llm: { ...llm, provider, ...(model.value !== options.model && { model: model.value }) },
       note: { ...section(file.note), addReverse: addReverse.value },
       pronunciation: withContact(file.pronunciation, contact.value),
-    };
+    });
   });
   if (!config.ok) {
     return config;
+  }
+  if (piper.value.kind === "voice") {
+    const used = Object.values(config.value.pronunciation.piper.voices);
+    await askRemoveOldVoice(oldVoice, used, deps.piper);
   }
   return chooseDeck(path, config.value, current, deps);
 }
@@ -124,6 +142,21 @@ async function chooseDeck(
     ...file,
     anki: { ...section(file.anki), deck: deck.value },
   }));
+}
+
+function withPiperAnswer(
+  language: string,
+  answer: PiperAnswer,
+  file: Record<string, unknown>,
+): Record<string, unknown> {
+  switch (answer.kind) {
+    case "voice":
+      return withPiperVoice(file, language, answer.key);
+    case "off":
+      return withoutPiper(file);
+    case "keep":
+      return file;
+  }
 }
 
 /** `undefined` is not written, so a removed contact leaves no empty sections. */

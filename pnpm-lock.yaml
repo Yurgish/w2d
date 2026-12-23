@@ -69,6 +69,9 @@ importers:
       '@w2d/prompts':
         specifier: workspace:*
         version: link:../../packages/adapters/prompts/default
+      '@w2d/pronunciation-piper':
+        specifier: workspace:*
+        version: link:../../packages/adapters/pronunciation/piper
       '@w2d/pronunciation-wikimedia':
         specifier: workspace:*
         version: link:../../packages/adapters/pronunciation/wikimedia

@@ -1,4 +1,5 @@
 export type { DownloadError } from "#download/download.types.ts";
+export { isEngineSupported } from "#engine/engine-packages.ts";
 export { installEngine } from "#engine/install-engine.ts";
 export { isEngineInstalled } from "#engine/load-engine.ts";
 export { createPiperSource } from "#source/create-piper-source.ts";
@@ -6,5 +7,7 @@ export type { PiperOptions } from "#source/piper-options.types.ts";
 export { installVoice } from "#voices/install-voice.ts";
 export { listVoices } from "#voices/list-voices.ts";
 export { isVoiceInstalled } from "#voices/read-voice.ts";
+export { removeVoice } from "#voices/remove-voice.ts";
 export type { Voice } from "#voices/voice.types.ts";
 export { VoiceQuality } from "#voices/voice-quality.schema.ts";
+export { SAMPLES_PAGE, sampleUrl } from "#voices/voice-samples.ts";

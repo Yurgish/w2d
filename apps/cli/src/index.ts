@@ -7,6 +7,7 @@ import { createProgram } from "#commands/create-program.ts";
 import { createAdd } from "#composition/create-add.ts";
 import { createSetup } from "#composition/create-setup.ts";
 import { readEnvironment } from "#composition/environment/read-environment.ts";
+import { configurePiper } from "#composition/piper/configure-piper.ts";
 import { describeFailure } from "#present/errors/describe-failure.ts";
 import { errorMessage } from "#shared/error-message.ts";
 
@@ -15,6 +16,7 @@ try {
   const terminal = createTerminal();
   const program = createProgram({
     configPath: environment.configPath,
+    configurePiper: (request) => configurePiper(request, environment, terminal),
     logPath: environment.logPath,
     openFile: (path) => openPage(path, environment.platform),
     prepareAdd: (overrides) => createAdd(overrides, environment, terminal),
