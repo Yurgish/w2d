@@ -67,6 +67,7 @@ export async function createAdd(
         parallel,
         user: deps.user,
         terminal,
+        looksUpAudio: deps.pronunciation.sources.length > 0,
         leftWords,
         async checkDeck() {
           const deck = await deps.openDeck();

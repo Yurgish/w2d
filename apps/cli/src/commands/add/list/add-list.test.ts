@@ -64,6 +64,7 @@ async function run(
       parallel: 1,
       user: terminalChoice(terminal),
       terminal,
+      looksUpAudio: false,
       leftWords,
       checkDeck: async () => deck,
       createAdd: () => add,
@@ -137,7 +138,10 @@ it("names the word of a question, and keeps the word without an answer", async (
     { recieve: askSpelling, adress: askSpelling },
     { answers: [true, false] },
   );
-  expect(notes.map((title) => stripVTControlCharacters(title))).toEqual(["recieve", "adress"]);
+  expect(notes.slice(1).map((title) => stripVTControlCharacters(title))).toEqual([
+    "recieve",
+    "adress",
+  ]);
   expect(outcomes).toEqual({ recieve: "added", adress: "left", ordeal: "added" });
   expect(lines[0]).toContain("question recieve");
   expect(shown).toContain("0 of 3 · ordeal · 2 with a question");

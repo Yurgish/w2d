@@ -1,3 +1,5 @@
+import type { MissingReason, WordPronunciation } from "@w2d/core";
+import { err, ok } from "@w2d/core";
 import { expect, it } from "vitest";
 import type { Diagnosis } from "#shared/diagnosis.schema.ts";
 import type { ListedWord, ListReport } from "#shared/list-report.types.ts";
@@ -111,5 +113,77 @@ it("reminds about earlier words without a failure", () => {
   expect(failed).toBe(false);
   expect(messages.at(-1)?.text).toBe(
     "Still not added: 20 words from before (since 18 Dec 2026). Add them: w2d add --left",
+  );
+});
+
+it("names the added words without audio or transcription, grouped by the reason", () => {
+  const missing = (
+    text: string,
+    audio: MissingReason,
+    transcription?: MissingReason,
+  ): ListedWord => {
+    const pronunciation: WordPronunciation = {
+      transcription: transcription
+        ? err(transcription)
+        : ok({ value: "/x/", source: "wikimedia", accent: null, substitutions: [] }),
+      audio: err(audio),
+    };
+    return {
+      text,
+      outcome: { kind: "added", notes: [{ ...stubAddedWord(text), pronunciation }] },
+    };
+  };
+  const { messages, failed } = formatListReport(
+    {
+      ...report,
+      words: [
+        rejected("blorft", { code: "not_found", text: "blorft" }),
+        missing("bow", "ambiguous"),
+        missing("ordeal", "not_found", "not_found"),
+        missing("lead", "ambiguous"),
+        added("apple"),
+      ],
+    },
+    true,
+  );
+  expect(failed).toBe(true);
+  expect(messages[1]?.text).toBe(
+    [
+      "Not found (1): blorft",
+      "No audio (2): bow, lead",
+      "  skipped, the word has several pronunciations",
+      "No audio (1): ordeal",
+      "  not found",
+      "No transcription (1): ordeal",
+      "  not found",
+      "Details of a word: w2d why <word>",
+    ].join("\n"),
+  );
+});
+
+it("succeeds and tells how to learn more when only the audio is missing", () => {
+  const pronunciation: WordPronunciation = {
+    transcription: ok({ value: "/x/", source: "wikimedia", accent: null, substitutions: [] }),
+    audio: err("source_failed"),
+  };
+  const { messages, failed } = formatListReport(
+    {
+      ...report,
+      words: [
+        {
+          text: "bow",
+          outcome: { kind: "added", notes: [{ ...stubAddedWord("bow"), pronunciation }] },
+        },
+      ],
+    },
+    true,
+  );
+  expect(failed).toBe(false);
+  expect(messages[1]?.text).toBe(
+    [
+      "No audio (1): bow",
+      "  skipped, the source did not answer",
+      "Details of a word: w2d why <word>",
+    ].join("\n"),
   );
 });

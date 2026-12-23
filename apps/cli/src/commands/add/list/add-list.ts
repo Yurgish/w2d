@@ -11,7 +11,7 @@ import { sortResult } from "./sort-result.ts";
 /** Adds the words, and keeps those that could not be added for the next time. */
 export async function addList(
   words: readonly LookupInput[],
-  { parallel, user, terminal, leftWords, checkDeck, createAdd }: AddListDeps,
+  { parallel, user, terminal, looksUpAudio, leftWords, checkDeck, createAdd }: AddListDeps,
 ): Promise<ListReport> {
   const outcomes = new Map<string, WordOutcome>();
   let fileError: CliError | undefined;
@@ -22,7 +22,7 @@ export async function addList(
   noteFileError(await leftWords.save(words));
   let stopped = await checkDeck();
   if (!stopped) {
-    const progress = showListProgress(terminal);
+    const progress = showListProgress(terminal, looksUpAudio);
     const add = createAdd((ms) => progress.pause(ms));
     await addWords<WordOutcome>(words, {
       parallel,
