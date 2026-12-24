@@ -28,6 +28,8 @@ export function describeCliError(error: CliError): string {
 
     case "piper_not_ready":
       return 'The generated voice is not installed, so words without a recording get no audio: run "w2d config piper"';
+    case "deck_name_empty":
+      return 'Every part of the deck name needs a name, e.g. "w2d::English"';
     case "settings_missing":
       return 'No settings yet: run "w2d setup"';
     case "piper_unsupported":

@@ -1,29 +1,25 @@
 import type { Result } from "@w2d/core";
-import { err, ok } from "@w2d/core";
-import { ProviderId, resolvePreset } from "@w2d/llm-openai-compatible";
+import { ok } from "@w2d/core";
 import type { Config } from "#adapters/config-file/config.schema.ts";
-import { deckName } from "#adapters/config-file/deck-name.ts";
+import { withProvider } from "#adapters/config-file/llm-settings.ts";
 import {
   piperVoice,
   usedVoices,
   withoutPiper,
   withPiperVoice,
 } from "#adapters/config-file/pronunciation/piper-settings.ts";
+import { section } from "#adapters/config-file/section.ts";
 import { updateConfigFile } from "#adapters/config-file/update-config-file.ts";
-import { apiKeySecretName } from "#adapters/secrets/api-key-secret-name.ts";
-import { providerLabels } from "#present/provider-labels.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { askAddReverse } from "./anki/ask-add-reverse.ts";
-import { askDeck } from "./anki/ask-deck.ts";
-import { waitForAnki } from "./anki/wait-for-anki.ts";
+import { chooseDeck } from "./anki/choose-deck.ts";
 import { askLanguage } from "./language/ask-language.ts";
 import type { PiperAnswer } from "./piper/ask-piper.ts";
 import { askPiper } from "./piper/ask-piper.ts";
 import { askRemoveOldVoice } from "./piper/ask-remove-old-voice.ts";
 import { askWikimediaContact } from "./pronunciation/ask-wikimedia-contact.ts";
-import { askApiKey } from "./provider/ask-api-key.ts";
-import { askModel } from "./provider/ask-model.ts";
-import { findLocalModels } from "./provider/find-local-models.ts";
+import { askProvider } from "./provider/ask-provider.ts";
+import { saveApiKey } from "./provider/save-api-key.ts";
 import type { SetupDeps } from "./setup.types.ts";
 
 /** `current` gives the suggested answers; the file keeps everything the questions do not touch. */
@@ -47,32 +43,9 @@ export async function runSetup(
     return learningLang;
   }
 
-  const chosen = await terminal.select(
-    "Which AI should write your notes?",
-    ProviderId.options.map((id) => ({ value: id, label: providerLabels[id].choice })),
-    current?.llm.provider,
-  );
-  if (!chosen.ok) {
-    return chosen;
-  }
-  const provider = ProviderId.parse(chosen.value);
-  const { options, needsKey } = resolvePreset(provider, undefined);
-  const access = needsKey
-    ? await askApiKey(provider, options.baseUrl, deps)
-    : ok(await findLocalModels(provider, options, deps));
-  if (!access.ok) {
-    return access;
-  }
-
-  const model = await askModel(terminal, {
-    providerName: providerLabels[provider].name,
-    defaultModel: options.model,
-    current: current?.llm.provider === provider ? current.llm.model : undefined,
-    models: access.value.models,
-    offerAll: !needsKey,
-  });
-  if (!model.ok) {
-    return model;
+  const provider = await askProvider(current?.llm, deps);
+  if (!provider.ok) {
+    return provider;
   }
   const addReverse = await askAddReverse(terminal, current?.note.addReverse ?? true);
   if (!addReverse.ok) {
@@ -93,28 +66,23 @@ export async function runSetup(
     return piper;
   }
 
-  const { newKey } = access.value;
-  if (newKey !== undefined) {
-    const saved = await deps.secrets.set(apiKeySecretName(options.baseUrl), newKey);
-    if (!saved.ok) {
-      return err({ code: "keychain_failed", provider, reason: saved.error });
-    }
+  const keySaved = await saveApiKey(provider.value, deps.secrets);
+  if (!keySaved.ok) {
+    return keySaved;
   }
 
   const config = await updateConfigFile(path, (file) => {
-    const { model: _previous, ...llm } = section(file.llm);
-    return withPiperAnswer(learningLang.value, piper.value, {
+    const answered = {
       ...file,
       profile: {
         ...section(file.profile),
         nativeLang: nativeLang.value,
         learningLang: learningLang.value,
       },
-      // The default model is not written, so a better default reaches the user later.
-      llm: { ...llm, provider, ...(model.value !== options.model && { model: model.value }) },
       note: { ...section(file.note), addReverse: addReverse.value },
       pronunciation: withContact(file.pronunciation, contact.value),
-    });
+    };
+    return withPiperAnswer(learningLang.value, piper.value, withProvider(answered, provider.value));
   });
   if (!config.ok) {
     return config;
@@ -122,30 +90,11 @@ export async function runSetup(
   if (piper.value.kind === "voice") {
     await askRemoveOldVoice(oldVoice?.voice, usedVoices(config.value.pronunciation), deps.piper);
   }
-  return chooseDeck(path, config.value, current, deps);
-}
-
-/** The other answers are already saved, so a deck left without an answer keeps them. */
-async function chooseDeck(
-  path: string,
-  config: Config,
-  current: Config | undefined,
-  deps: SetupDeps,
-): Promise<Result<Config, CliError>> {
-  const isReady = await waitForAnki(config.anki, deps);
-  const deck = await askDeck(deps.terminal, {
-    learningLang: config.profile.learningLang,
-    // Without `anki.deck` the notes went to the deck of the old pair of languages.
-    current: current && deckName(current),
-    decks: isReady ? await deps.listDecks(config.anki) : undefined,
-  });
-  if (!deck.ok) {
-    return ok(config);
-  }
-  return updateConfigFile(path, (file) => ({
-    ...file,
-    anki: { ...section(file.anki), deck: deck.value },
-  }));
+  // The other answers are already saved, so a deck left without an answer keeps them.
+  const withDeck = await chooseDeck(path, config.value, current, deps);
+  const isUnanswered =
+    !withDeck.ok && (withDeck.error.code === "cancelled" || withDeck.error.code === "no_terminal");
+  return isUnanswered ? ok(config.value) : withDeck;
 }
 
 function withPiperAnswer(
@@ -174,8 +123,4 @@ function withContact(file: unknown, contact: string | undefined) {
 
 function isEmpty(value: object): boolean {
   return Object.keys(value).length === 0;
-}
-
-function section(value: unknown): Record<string, unknown> {
-  return typeof value === "object" && value !== null ? { ...value } : {};
 }

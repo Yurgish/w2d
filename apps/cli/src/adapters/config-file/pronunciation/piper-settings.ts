@@ -1,5 +1,6 @@
 import { primaryLanguage } from "@w2d/core";
 import type { Config } from "#adapters/config-file/config.schema.ts";
+import { section } from "#adapters/config-file/section.ts";
 import type { PiperVoice } from "./piper-voice.schema.ts";
 
 type ConfigJson = Record<string, unknown>;
@@ -19,21 +20,31 @@ export function usedVoices({ piper }: Config["pronunciation"]): string[] {
 
 /** The voice says the words of `language`, after the other sources. */
 export function withPiperVoice(file: ConfigJson, language: string, choice: PiperVoice): ConfigJson {
-  const pronunciation = section(file.pronunciation);
-  const piper = section(pronunciation.piper);
+  const withChoice = withVoice(file, language, choice);
+  const pronunciation = section(withChoice.pronunciation);
   const sources =
     pronunciation.sources === undefined ? ["wikimedia"] : names(pronunciation.sources);
+  return {
+    ...withChoice,
+    pronunciation: {
+      ...pronunciation,
+      sources: sources.includes("piper") ? sources : [...sources, "piper"],
+    },
+  };
+}
+
+/** Only the voice of `language`; whether it is used is up to the sources. */
+export function withVoice(file: ConfigJson, language: string, choice: PiperVoice): ConfigJson {
+  const pronunciation = section(file.pronunciation);
+  const piper = section(pronunciation.piper);
+  const voices = section(piper.voices);
   return {
     ...file,
     pronunciation: {
       ...pronunciation,
-      sources: sources.includes("piper") ? sources : [...sources, "piper"],
       piper: {
         ...piper,
-        voices: {
-          ...section(piper.voices),
-          [language]: choice.speaker === 0 ? choice.voice : choice,
-        },
+        voices: { ...voices, [language]: choice.speaker === 0 ? choice.voice : choice },
       },
     },
   };
@@ -68,8 +79,4 @@ function names(list: unknown): string[] {
     return [];
   }
   return list.filter((name): name is string => typeof name === "string");
-}
-
-function section(value: unknown): ConfigJson {
-  return typeof value === "object" && value !== null && !Array.isArray(value) ? { ...value } : {};
 }

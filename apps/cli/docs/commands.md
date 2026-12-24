@@ -139,6 +139,49 @@ w2d config --open
 
 If the file has a mistake, it says which one, and the exit code is 1. `--open` opens it anyway, so you can fix it.
 
+## `w2d config model [model]`
+
+Asks the questions of setup about the AI: the provider, its key, and the model. The other settings stay.
+
+```bash
+w2d config model                                   # choose from the list
+w2d config model gemini-2.5-pro                    # without questions, for the provider in use
+w2d config model --provider ollama                 # the default model of another provider
+```
+
+| Option            | Meaning                                          |
+| ----------------- | ------------------------------------------------ |
+| `--provider <id>` | `gemini` or `ollama`; without it, the one in use |
+
+With a model or a provider nothing is asked or checked: `w2d add` tells what is wrong with the key or the model. The default model of a provider is not written to the settings, so a better default reaches you with an update.
+
+## `w2d config deck [name]`
+
+Asks the question of setup about the deck: a new one or one you have in Anki. If Anki does not answer, you type the name.
+
+```bash
+w2d config deck
+w2d config deck "w2d::German"
+```
+
+`::` puts a deck inside another one. Only new notes go to the new deck; the cards you made stay where they are.
+
+## `w2d config audio [sources...]`
+
+Chooses where audio and transcriptions come from, in which order, or turns them off for the language you learn.
+
+```bash
+w2d config audio                         # choose and order them
+w2d config audio wikimedia piper         # without questions
+w2d config audio --off                   # no audio and no transcriptions
+```
+
+| Option  | Meaning                                      |
+| ------- | -------------------------------------------- |
+| `--off` | No audio and no transcriptions for new notes |
+
+The sources are `wikimedia` (people's recordings and transcriptions) and `piper` (a [generated voice](#w2d-config-piper-voice)). A person's recording wins over the generated voice in any order. If you choose `piper` without a voice, w2d asks you to choose one; in a script it fails and names `w2d config piper`. If the language you learn has its own list in [`sourcesByLanguage`](settings.md#pronunciation), that list changes, otherwise the common one.
+
 ## `w2d config piper [voice]`
 
 Chooses a generated voice ([Piper](https://github.com/OHF-Voice/piper1-gpl)) for the language you learn. It says a word only when no dictionary has a person saying it, and the card marks its audio as "Synthetic voice". It does not say examples, and it skips a word with several pronunciations until you choose one.

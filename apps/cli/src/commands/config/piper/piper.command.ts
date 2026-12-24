@@ -1,8 +1,6 @@
 import { Command, InvalidArgumentError, Option } from "commander";
 import type { CommandDeps } from "#commands/commands.types.ts";
-import { describeCliError } from "#present/errors/describe-cli-error.ts";
-import { describeFailure } from "#present/errors/describe-failure.ts";
-import { formatPiperOutcome } from "#present/format-piper-outcome.ts";
+import { formatConfigResult } from "#present/config/format-config-result.ts";
 
 export function piperCommand({
   configurePiper,
@@ -29,11 +27,7 @@ export function piperCommand({
         }: { speaker?: number; off?: boolean; remove?: boolean },
       ) => {
         const outcome = await configurePiper({ voice, speaker, off, remove });
-        show(
-          outcome.ok
-            ? formatPiperOutcome(outcome.value)
-            : describeFailure(describeCliError(outcome.error)),
-        );
+        show(formatConfigResult(outcome));
       },
     );
 }

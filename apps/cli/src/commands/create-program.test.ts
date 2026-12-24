@@ -6,6 +6,9 @@ it("describes every environment variable and the commands in the help", () => {
   const help = vi.spyOn(process.stdout, "write").mockReturnValue(true);
   createProgram({
     configPath: "config.json",
+    configureAudio: vi.fn(),
+    configureDeck: vi.fn(),
+    configureModel: vi.fn(),
     configurePiper: vi.fn(),
     logPath: "log.jsonl",
     openFile: vi.fn(),

@@ -1,7 +1,6 @@
 import { rm } from "node:fs/promises";
 import type { Result } from "@w2d/core";
-import { err, ok } from "@w2d/core";
-import { loadConfig } from "#adapters/config-file/load-config.ts";
+import { ok } from "@w2d/core";
 import {
   piperVoice,
   usedVoices,
@@ -15,23 +14,21 @@ import type { PiperRequest } from "#commands/config/piper/piper-request.types.ts
 import { askPiperVoice, installPiperVoice } from "#commands/setup/piper/ask-piper-voice.ts";
 import { askRemoveOldVoice } from "#commands/setup/piper/ask-remove-old-voice.ts";
 import type { Environment } from "#composition/environment/environment.types.ts";
+import { createPiperDeps } from "#composition/piper/create-piper-deps.ts";
+import type { ConfigOutcome } from "#present/config/config-outcome.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
-import type { PiperOutcome } from "#shared/piper-outcome.types.ts";
-import { createPiperDeps } from "./create-piper-deps.ts";
+import { loadSettings } from "./load-settings.ts";
 
 /** `w2d config piper`: the same choice as in setup, or a voice and a switch for scripts. */
 export async function configurePiper(
   { voice, speaker, off, remove }: PiperRequest,
   environment: Environment,
   terminal: Terminal,
-): Promise<Result<PiperOutcome, CliError>> {
+): Promise<Result<ConfigOutcome, CliError>> {
   const { configPath, piperFolder } = environment;
-  const config = await loadConfig(configPath);
+  const config = await loadSettings(configPath);
   if (!config.ok) {
     return config;
-  }
-  if (config.value === undefined) {
-    return err({ code: "settings_missing" });
   }
   if (off || remove) {
     const saved = await updateConfigFile(configPath, withoutPiper);
@@ -41,7 +38,7 @@ export async function configurePiper(
     if (remove) {
       await rm(piperFolder, { recursive: true, force: true });
     }
-    return ok({ kind: remove ? "removed" : "off", folder: piperFolder });
+    return ok({ kind: remove ? "piper_removed" : "piper_off", folder: piperFolder });
   }
 
   const deps = createPiperDeps(environment, terminal);
@@ -61,7 +58,7 @@ export async function configurePiper(
     return saved;
   }
   await askRemoveOldVoice(oldVoice?.voice, usedVoices(saved.value.pronunciation), deps);
-  return ok({ kind: "voice", choice: chosen.value, language: learningLang });
+  return ok({ kind: "piper_voice", choice: chosen.value, language: learningLang });
 }
 
 /** `--speaker` without a voice is the suggested answer for the voice in use. */

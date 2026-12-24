@@ -4,10 +4,13 @@ import { openPage } from "#adapters/terminal/open-page.ts";
 import { showOutput } from "#adapters/terminal/show-output.ts";
 import { readListText } from "#adapters/word-list/read-list-text.ts";
 import { createProgram } from "#commands/create-program.ts";
+import { configureAudio } from "#composition/config/configure-audio.ts";
+import { configureDeck } from "#composition/config/configure-deck.ts";
+import { configureModel } from "#composition/config/configure-model.ts";
+import { configurePiper } from "#composition/config/configure-piper.ts";
 import { createAdd } from "#composition/create-add.ts";
 import { createSetup } from "#composition/create-setup.ts";
 import { readEnvironment } from "#composition/environment/read-environment.ts";
-import { configurePiper } from "#composition/piper/configure-piper.ts";
 import { describeFailure } from "#present/errors/describe-failure.ts";
 import { errorMessage } from "#shared/error-message.ts";
 
@@ -16,6 +19,9 @@ try {
   const terminal = createTerminal();
   const program = createProgram({
     configPath: environment.configPath,
+    configureAudio: (request) => configureAudio(request, environment, terminal),
+    configureDeck: (request) => configureDeck(request, environment, terminal),
+    configureModel: (request) => configureModel(request, environment, terminal),
     configurePiper: (request) => configurePiper(request, environment, terminal),
     logPath: environment.logPath,
     openFile: (path) => openPage(path, environment.platform),
