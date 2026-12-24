@@ -9,7 +9,8 @@ const asset = (name: string, digestValue: string | null = digest("a")) => ({
   digest: digestValue,
 });
 
-const samples = { "en_US-joe-medium": {} };
+const JOE = "https://rhasspy.github.io/piper-samples/samples/en/en_US/joe/medium";
+const samples = { "en_US-joe-medium": { num_speakers: 2 } };
 
 it("takes the int8 copy and leaves out what it cannot check or read", async () => {
   const release = {
@@ -36,9 +37,12 @@ it("takes the int8 copy and leaves out what it cannot check or read", async () =
         name: "joe",
         quality: "medium",
         sha256: "c".repeat(64),
-        sample: "https://rhasspy.github.io/piper-samples/samples/en/en_US/joe/medium/speaker_0.mp3",
+        speakers: [
+          { name: "0", sample: `${JOE}/speaker_0.mp3` },
+          { name: "1", sample: `${JOE}/speaker_1.mp3` },
+        ],
       }),
-      expect.objectContaining({ key: "de_DE-thorsten-high", sample: undefined }),
+      expect.objectContaining({ key: "de_DE-thorsten-high", speakers: undefined }),
     ],
   });
   expect(fetch.mock.calls.map(([, init]) => init)).toEqual([

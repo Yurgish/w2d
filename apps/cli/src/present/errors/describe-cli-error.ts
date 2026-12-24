@@ -36,6 +36,8 @@ export function describeCliError(error: CliError): string {
       return `Piper has no voice for ${languageName(error.language) ?? error.language}`;
     case "piper_unknown_voice":
       return `Piper has no voice ${error.voice} for ${languageName(error.language) ?? error.language}: run "w2d config piper" to choose one`;
+    case "piper_unknown_speaker":
+      return `The voice ${error.voice} has speakers from 0 to ${error.speakers - 1}`;
     case "piper_failed":
       return `The generated voice does not work: ${error.detail}`;
 

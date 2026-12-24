@@ -86,7 +86,7 @@ Audio and transcriptions come from dictionaries, not from the AI.
 - `sourcesByLanguage`: replaces the list for a language, e.g. `{ "en": [] }`.
 - `transcription`: `simple` (`/…/`), `detailed` (`[…]`), or `both`.
 - `wikimedia.contact`: your email or Wikimedia user name, optional. Wikimedia asks programs for a contact, so it can write to you instead of blocking the program if something goes wrong. Only Wikimedia gets it, in the `User-Agent` header. Besides it, w2d sends a random id of your installation, kept in the file `install-id` next to the settings: then Wikimedia can stop one installation without stopping everyone.
-- `piper.voices`: the generated voice for each language, e.g. `{ "en": "en_GB-alba-medium" }`; a voice for `en-GB` wins over one for `en`. Set it with [`w2d config piper`](commands.md#w2d-config-piper), which also downloads it.
+- `piper.voices`: the generated voice for each language, e.g. `{ "en": "en_GB-alba-medium" }`; a voice for `en-GB` wins over one for `en`. For another speaker than the first of a voice made from many people: `{ "en": { "voice": "en_US-libritts_r-medium", "speaker": 12 } }`. Set it with [`w2d config piper`](commands.md#w2d-config-piper), which also downloads it.
 
 ## Log
 

@@ -16,7 +16,7 @@ export const stubVoice = (key: string, size = 21e6): Voice => {
     url: `https://example.org/${key}.tar.bz2`,
     sha256: "0".repeat(64),
     size,
-    sample: `https://samples/${key}.mp3`,
+    speakers: [{ name: "0", sample: `https://samples/${key}/speaker_0.mp3` }],
   };
 };
 
@@ -27,7 +27,8 @@ export function stubPiper(terminal: Terminal, voices: readonly Voice[] = []) {
     isSupported: true,
     listVoices: vi.fn<PiperDeps["listVoices"]>(async () => ok(voices)),
     install: vi.fn<PiperDeps["install"]>(async () => ok(undefined)),
-    speak: vi.fn<PiperDeps["speak"]>(async (key) => ok(`/tmp/${key}.wav`)),
+    listSpeakers: vi.fn<PiperDeps["listSpeakers"]>(async () => ["0"]),
+    speak: vi.fn<PiperDeps["speak"]>(async ({ voice }) => ok(`/tmp/${voice}.wav`)),
     playSample: vi.fn<PiperDeps["playSample"]>(async () => ok(stubPlayback())),
     play: vi.fn<PiperDeps["play"]>(stubPlayback),
     samplesPage: "https://samples/",

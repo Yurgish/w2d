@@ -146,16 +146,18 @@ Chooses a generated voice ([Piper](https://github.com/OHF-Voice/piper1-gpl)) for
 ```bash
 w2d config piper                      # choose from a list and listen
 w2d config piper en_GB-alba-medium    # without questions, e.g. in a script
+w2d config piper en_US-libritts_r-medium --speaker 12
 w2d config piper --off
 w2d config piper --remove
 ```
 
-| Option     | Meaning                                                         |
-| ---------- | --------------------------------------------------------------- |
-| `--off`    | Stop using the voice. Its files stay, so it turns on again fast |
-| `--remove` | Stop using the voice and delete its files                       |
+| Option               | Meaning                                                         |
+| -------------------- | --------------------------------------------------------------- |
+| `--speaker <number>` | Which speaker of a voice made from many people, from 0          |
+| `--off`              | Stop using the voice. Its files stay, so it turns on again fast |
+| `--remove`           | Stop using the voice and delete its files                       |
 
-The list puts the voices of your region first, and has a link to the [Piper samples](https://rhasspy.github.io/piper-samples/) site, where you can listen to all of them. A sample plays in the terminal, and any answer stops it. A few voices, like GLaDOS, are not Piper's own and have no sample: the list says so. The site and HuggingFace show the newest version of each voice, which needs Piper 1.5; w2d installs the version before it, so it sounds a little different and works with the program w2d downloads. The first voice downloads the program that speaks (about 10 MB, checked against a fixed checksum), each voice about 20 MB more. Then the voice says a word, and you tell whether you heard it, so a voice that does not work is never saved. If you hear nothing, the sample of the voice opens in your browser: if it plays there, your terminal cannot play sound, and the voice is fine.
+The list shows the recommended voices, marked with ★, and the one you use. "Find another voice" shows all voices of your language, those of your region first: type a part of the name to narrow the list. A language without recommended voices shows all of them at once. The list also has a link to the [Piper samples](https://rhasspy.github.io/piper-samples/) site, where you can listen to all of them, and "Cancel", which keeps everything as it was, like Esc. A sample plays in the terminal, and any answer stops it. Some voices are made from many people, e.g. `en_US-libritts_r-medium` from 904: the list shows how many and which of them are recommended. A voice with one recommended speaker takes it without a question; with several, you choose among them or type another number. Other voices ask which one after the download, from 0. A voice with a few speakers names them, e.g. `de_DE-thorsten_emotional-medium` has `0 amused, 1 angry, …`, and you can answer with the name. "Listen to its sample first" asks for a speaker too and plays the sample of that one, and the speaker you listened to is suggested after the download. The Piper site has a sample of each. You can try speakers one by one until you keep one. A few voices, like GLaDOS, are not Piper's own and have no sample: the list says so. The site and HuggingFace show the newest version of each voice, which needs Piper 1.5; w2d installs the version before it, so it sounds a little different and works with the program w2d downloads. The first voice downloads the program that speaks (about 10 MB, checked against a fixed checksum), each voice about 20 MB more. Then the voice says a word, and you tell whether you heard it, so a voice that does not work is never saved. If you hear nothing, the sample of the voice opens in your browser: if it plays there, your terminal cannot play sound, and the voice is fine.
 
 The files are in `%LOCALAPPDATA%\w2d\piper` on Windows, `~/Library/Application Support/w2d/piper` on macOS, and `~/.local/share/w2d/piper` on Linux. When you choose another voice, it asks whether to delete the old one.
 

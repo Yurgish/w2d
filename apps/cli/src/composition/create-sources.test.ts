@@ -2,7 +2,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { expect, it } from "vitest";
 import type { Config } from "#adapters/config-file/config.schema.ts";
-import type { SourceName } from "#adapters/config-file/source-name.schema.ts";
+import type { SourceName } from "#adapters/config-file/pronunciation/source-name.schema.ts";
 import { createSources } from "./create-sources.ts";
 
 const places = { installId: undefined, piperFolder: join(tmpdir(), "w2d-no-piper") };
@@ -16,7 +16,7 @@ function settings(
     sourcesByLanguage,
     transcription: "simple",
     wikimedia: {},
-    piper: { voices: { en: "en_GB-alba-medium" } },
+    piper: { voices: { en: { voice: "en_GB-alba-medium", speaker: 0 } } },
   };
 }
 

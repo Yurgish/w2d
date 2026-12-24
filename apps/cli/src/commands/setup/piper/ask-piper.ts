@@ -1,5 +1,6 @@
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
+import type { PiperVoice } from "#adapters/config-file/pronunciation/piper-voice.schema.ts";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { askPiperVoice } from "./ask-piper-voice.ts";
@@ -9,11 +10,11 @@ const YES = "yes";
 
 /** What setup does with the generated voice; `keep` leaves it as it was. */
 export type PiperAnswer =
-  { readonly kind: "voice"; readonly key: string } | { readonly kind: "off" | "keep" };
+  { readonly kind: "voice"; readonly choice: PiperVoice } | { readonly kind: "off" | "keep" };
 
 export interface PiperState {
   readonly isOn: boolean;
-  readonly voice: string | undefined;
+  readonly voice: PiperVoice | undefined;
 }
 
 /** A failed download does not stop setup: the other answers are worth saving. */
@@ -41,7 +42,7 @@ export async function askPiper(
   }
   const chosen = await askPiperVoice(learningLang, voice, deps);
   if (chosen.ok) {
-    return ok({ kind: "voice", key: chosen.value });
+    return ok({ kind: "voice", choice: chosen.value });
   }
   if (chosen.error.code !== "cancelled") {
     deps.terminal.warn(describeCliError(chosen.error));

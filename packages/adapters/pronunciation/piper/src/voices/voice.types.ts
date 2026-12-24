@@ -11,6 +11,15 @@ export interface Voice {
   readonly url: string;
   readonly sha256: string;
   readonly size: number;
-  /** The address of its sample on the samples site, if it has one. */
-  readonly sample: string | undefined;
+  /**
+   * As the samples site has them, each with a sample; `undefined` for a voice that is not there.
+   * The installed voice knows its exact speakers.
+   */
+  readonly speakers: readonly VoiceSpeaker[] | undefined;
+}
+
+export interface VoiceSpeaker {
+  /** Its number if the voice gives no name. */
+  readonly name: string;
+  readonly sample: string;
 }

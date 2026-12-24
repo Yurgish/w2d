@@ -3,8 +3,8 @@ import { primaryLanguage } from "@w2d/core";
 import { createPiperSource, isEngineInstalled, isVoiceInstalled } from "@w2d/pronunciation-piper";
 import { createWikimediaSource } from "@w2d/pronunciation-wikimedia";
 import type { Config } from "#adapters/config-file/config.schema.ts";
-import { piperVoice } from "#adapters/config-file/piper-settings.ts";
-import type { SourceName } from "#adapters/config-file/source-name.schema.ts";
+import { piperVoice } from "#adapters/config-file/pronunciation/piper-settings.ts";
+import type { SourceName } from "#adapters/config-file/pronunciation/source-name.schema.ts";
 import { wikimediaUserAgent } from "./wikimedia-user-agent.ts";
 
 export interface SourcePlaces {
@@ -30,8 +30,10 @@ export function createSources(
     wikimedia: () =>
       createWikimediaSource({ userAgent: wikimediaUserAgent(installId, wikimedia.contact) }),
     piper: () =>
-      voice !== undefined && isEngineInstalled(piperFolder) && isVoiceInstalled(piperFolder, voice)
-        ? createPiperSource({ folder: piperFolder, voice })
+      voice !== undefined &&
+      isEngineInstalled(piperFolder) &&
+      isVoiceInstalled(piperFolder, voice.voice)
+        ? createPiperSource({ folder: piperFolder, ...voice })
         : undefined,
   };
   const names = forLanguage(sourcesByLanguage, language) ?? sources;

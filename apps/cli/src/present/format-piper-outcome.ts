@@ -6,7 +6,9 @@ export function formatPiperOutcome(outcome: PiperOutcome): CommandOutput {
   switch (outcome.kind) {
     case "voice": {
       const language = languageName(outcome.language) ?? outcome.language;
-      const text = `${outcome.voice} says the ${language} words that nobody recorded`;
+      const { voice, speaker } = outcome.choice;
+      const who = speaker === 0 ? voice : `${voice} (speaker ${speaker})`;
+      const text = `${who} says the ${language} words that nobody recorded`;
       return { messages: [{ kind: "success", text }], failed: false };
     }
     case "off": {

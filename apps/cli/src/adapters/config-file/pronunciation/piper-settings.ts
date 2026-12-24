@@ -1,5 +1,6 @@
 import { primaryLanguage } from "@w2d/core";
-import type { Config } from "./config.schema.ts";
+import type { Config } from "#adapters/config-file/config.schema.ts";
+import type { PiperVoice } from "./piper-voice.schema.ts";
 
 type ConfigJson = Record<string, unknown>;
 
@@ -7,12 +8,17 @@ type ConfigJson = Record<string, unknown>;
 export function piperVoice(
   { piper }: Config["pronunciation"],
   language: string,
-): string | undefined {
+): PiperVoice | undefined {
   return piper.voices[language] ?? piper.voices[primaryLanguage(language)];
 }
 
+/** The voices that some language still uses, so their files have to stay. */
+export function usedVoices({ piper }: Config["pronunciation"]): string[] {
+  return Object.values(piper.voices).map(({ voice }) => voice);
+}
+
 /** The voice says the words of `language`, after the other sources. */
-export function withPiperVoice(file: ConfigJson, language: string, voice: string): ConfigJson {
+export function withPiperVoice(file: ConfigJson, language: string, choice: PiperVoice): ConfigJson {
   const pronunciation = section(file.pronunciation);
   const piper = section(pronunciation.piper);
   const sources =
@@ -22,7 +28,13 @@ export function withPiperVoice(file: ConfigJson, language: string, voice: string
     pronunciation: {
       ...pronunciation,
       sources: sources.includes("piper") ? sources : [...sources, "piper"],
-      piper: { ...piper, voices: { ...section(piper.voices), [language]: voice } },
+      piper: {
+        ...piper,
+        voices: {
+          ...section(piper.voices),
+          [language]: choice.speaker === 0 ? choice.voice : choice,
+        },
+      },
     },
   };
 }

@@ -66,10 +66,12 @@ it("sends to setup when there are no settings", async () => {
 it("passes the voice and the switches of piper on", async () => {
   await run("piper", "--off");
   await run("piper", "en_GB-alba-medium");
+  await run("piper", "en_US-libritts_r-medium", "--speaker", "12");
 
   expect(configurePiper.mock.calls).toEqual([
-    [{ voice: undefined, off: true, remove: false }],
-    [{ voice: "en_GB-alba-medium", off: false, remove: false }],
+    [{ voice: undefined, speaker: undefined, off: true, remove: false }],
+    [{ voice: "en_GB-alba-medium", speaker: undefined, off: false, remove: false }],
+    [{ voice: "en_US-libritts_r-medium", speaker: 12, off: false, remove: false }],
   ]);
   expect(show.mock.calls[0]?.[0]).toMatchObject({ failed: false });
 });

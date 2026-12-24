@@ -4,7 +4,7 @@ import type { DownloadError } from "#download/download.types.ts";
 import { parseVoiceKey } from "#voices/parse-voice-key.ts";
 import type { Voice } from "#voices/voice.types.ts";
 import { Release } from "./release.schema.ts";
-import { listSamples, sampleUrl } from "./voice-samples.ts";
+import { listSamples, speakersOnSite } from "./voice-samples.ts";
 
 const RELEASE = "https://api.github.com/repos/k2-fsa/sherpa-onnx/releases/tags/tts-models";
 const ASSET = /^vits-piper-(.+?)(-int8)?\.tar\.bz2$/;
@@ -42,7 +42,7 @@ export async function listVoices(
       url: browser_download_url,
       sha256,
       size,
-      sample: samples.has(key) ? sampleUrl(parts) : undefined,
+      speakers: speakersOnSite(samples, key, parts),
       isSmall,
     });
   }

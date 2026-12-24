@@ -35,4 +35,5 @@ export type CliError =
   | { readonly code: "piper_not_ready" | "piper_unsupported" | "settings_missing" }
   | { readonly code: "piper_no_voices"; readonly language: string }
   | { readonly code: "piper_unknown_voice"; readonly voice: string; readonly language: string }
+  | { readonly code: "piper_unknown_speaker"; readonly voice: string; readonly speakers: number }
   | { readonly code: "piper_failed"; readonly detail: string };

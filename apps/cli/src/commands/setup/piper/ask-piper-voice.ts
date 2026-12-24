@@ -1,69 +1,60 @@
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import type { Voice } from "@w2d/pronunciation-piper";
-import type { Playback } from "#adapters/audio-player/playback.types.ts";
+import type { PiperVoice } from "#adapters/config-file/pronunciation/piper-voice.schema.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
-import { describeVoice } from "./describe-voice.ts";
-import { orderVoices } from "./order-voices.ts";
+import { askVoiceAction } from "./ask-voice-action.ts";
+import { findRecommended } from "./list/find-recommended.ts";
+import { orderVoices } from "./list/order-voices.ts";
+import { pickVoice } from "./list/pick-voice.ts";
 import type { PiperDeps } from "./piper.types.ts";
 import { tryVoice } from "./try-voice.ts";
 
-const SITE = "site";
-const USE = "use";
-const LISTEN = "listen";
-const STOP = "stop";
-
-/** Returns the key of the voice that the user heard and kept. */
+/** Returns the voice and the speaker that the user heard and kept. */
 export async function askPiperVoice(
   learningLang: string,
-  current: string | undefined,
+  current: PiperVoice | undefined,
   deps: PiperDeps,
-): Promise<Result<string, CliError>> {
+): Promise<Result<PiperVoice, CliError>> {
   const voices = await findVoices(learningLang, deps);
   if (!voices.ok) {
     return voices;
   }
-  const { terminal } = deps;
   for (;;) {
-    const chosen = await terminal.select(
-      "Which voice should say the words that nobody recorded?",
-      [
-        ...voices.value.map((voice) => ({ value: voice.key, label: describeVoice(voice) })),
-        { value: SITE, label: "Listen to all voices on the Piper site" },
-      ],
-      current,
+    const voice = await pickVoice(voices.value, current?.voice, deps.terminal, () =>
+      deps.openPage(deps.samplesPage),
     );
-    if (!chosen.ok) {
-      return chosen;
+    if (!voice.ok) {
+      return voice;
     }
-    const voice = voices.value.find(({ key }) => key === chosen.value);
-    if (voice === undefined) {
-      deps.openPage(deps.samplesPage);
-      continue;
-    }
-    const action = await askAction(voice, deps);
+    const { key } = voice.value;
+    const suggested =
+      current?.voice === key
+        ? current.speaker
+        : (findRecommended(voice.value)?.speakers?.[0]?.number ?? 0);
+    const action = await askVoiceAction(voice.value, suggested, deps);
     if (!action.ok) {
       return action;
     }
-    if (!action.value) {
+    if (action.value === undefined) {
       continue;
     }
-    const verdict = await tryVoice(voice, deps);
+    const verdict = await tryVoice(voice.value, action.value, deps);
     if (!verdict.ok) {
       return verdict;
     }
-    if (verdict.value) {
-      return ok(voice.key);
+    if (verdict.value !== undefined) {
+      return ok({ voice: key, speaker: verdict.value });
     }
   }
 }
 
-/** Without a terminal: installs the voice and checks that it speaks. */
+/** Without a terminal: installs the voice and checks that the speaker says a word. */
 export async function installPiperVoice(
   learningLang: string,
-  key: string,
+  { voice: key, speaker }: PiperVoice,
   deps: PiperDeps,
-): Promise<Result<string, CliError>> {
+): Promise<Result<PiperVoice, CliError>> {
   const voices = await findVoices(learningLang, deps);
   if (!voices.ok) {
     return voices;
@@ -73,8 +64,17 @@ export async function installPiperVoice(
     return err({ code: "piper_unknown_voice", voice: key, language: learningLang });
   }
   const installed = await deps.install(voice);
-  const spoken = installed.ok ? await deps.speak(key, "test") : installed;
-  return spoken.ok ? ok(key) : err({ code: "piper_failed", detail: spoken.error });
+  if (!installed.ok) {
+    return err({ code: "piper_failed", detail: installed.error });
+  }
+  const { length } = await deps.listSpeakers(key);
+  if (speaker >= length) {
+    return err({ code: "piper_unknown_speaker", voice: key, speakers: length });
+  }
+  const spoken = await deps.speak({ voice: key, speaker }, "test");
+  return spoken.ok
+    ? ok({ voice: key, speaker })
+    : err({ code: "piper_failed", detail: spoken.error });
 }
 
 async function findVoices(
@@ -92,41 +92,4 @@ async function findVoices(
   }
   const voices = orderVoices(all.value, learningLang);
   return voices.length > 0 ? ok(voices) : err({ code: "piper_no_voices", language: learningLang });
-}
-
-/** `true` to try the voice, `false` to go back to the list. Any answer stops the sample. */
-async function askAction(voice: Voice, deps: PiperDeps): Promise<Result<boolean, CliError>> {
-  let sample: Playback | undefined;
-  for (;;) {
-    const listen =
-      sample === undefined
-        ? { value: LISTEN, label: "Listen to its sample first" }
-        : { value: STOP, label: "Stop the sample" };
-    const action = await deps.terminal.select(
-      voice.key,
-      [
-        { value: USE, label: "Use this voice" },
-        ...(voice.sample === undefined ? [] : [listen]),
-        { value: "back", label: "Back to the list" },
-      ],
-      USE,
-    );
-    sample?.stop();
-    sample = undefined;
-    if (!action.ok) {
-      return action;
-    }
-    if (action.value === STOP) {
-      continue;
-    }
-    if (action.value !== LISTEN) {
-      return ok(action.value === USE);
-    }
-    const played = await deps.playSample(voice);
-    if (played.ok) {
-      sample = played.value;
-    } else {
-      deps.terminal.warn(`Cannot play the sample: ${played.error}`);
-    }
-  }
 }

@@ -5,7 +5,7 @@ import { downloadVerified } from "#download/download-verified.ts";
 import { installFiles } from "#download/install-files.ts";
 import { readArchive } from "#download/read-archive.ts";
 import { voiceFolder } from "#engine/piper-folders.ts";
-import type { Voice } from "./voice.types.ts";
+import type { Voice } from "#voices/voice.types.ts";
 
 export async function installVoice(
   folder: string,

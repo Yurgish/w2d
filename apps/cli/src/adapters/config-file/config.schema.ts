@@ -3,8 +3,9 @@ import { AnkiConnectOptions, CardOptions, NoteOptions } from "@w2d/deck-anki-con
 import { LlmLimits, ProviderId } from "@w2d/llm-openai-compatible";
 import { z } from "zod";
 import { languageName } from "#shared/language-name.ts";
-import { SourceName } from "./source-name.schema.ts";
-import { WikimediaContact } from "./wikimedia-contact.schema.ts";
+import { PiperVoice } from "./pronunciation/piper-voice.schema.ts";
+import { SourceName } from "./pronunciation/source-name.schema.ts";
+import { WikimediaContact } from "./pronunciation/wikimedia-contact.schema.ts";
 
 const LanguageCode = z
   .string()
@@ -46,7 +47,7 @@ export const Config = z.strictObject({
       piper: z
         .strictObject({
           /** The voice for each language, e.g. `{ "en-GB": "en_GB-alba-medium" }`. */
-          voices: z.record(LanguageCode, z.string().min(1)).default({}),
+          voices: z.record(LanguageCode, PiperVoice).default({}),
         })
         .prefault({}),
       wikimedia: z

@@ -2,7 +2,13 @@ import { rm } from "node:fs/promises";
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { loadConfig } from "#adapters/config-file/load-config.ts";
-import { piperVoice, withoutPiper, withPiperVoice } from "#adapters/config-file/piper-settings.ts";
+import {
+  piperVoice,
+  usedVoices,
+  withoutPiper,
+  withPiperVoice,
+} from "#adapters/config-file/pronunciation/piper-settings.ts";
+import type { PiperVoice } from "#adapters/config-file/pronunciation/piper-voice.schema.ts";
 import { updateConfigFile } from "#adapters/config-file/update-config-file.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { PiperRequest } from "#commands/config/piper/piper-request.types.ts";
@@ -15,7 +21,7 @@ import { createPiperDeps } from "./create-piper-deps.ts";
 
 /** `w2d config piper`: the same choice as in setup, or a voice and a switch for scripts. */
 export async function configurePiper(
-  { voice, off, remove }: PiperRequest,
+  { voice, speaker, off, remove }: PiperRequest,
   environment: Environment,
   terminal: Terminal,
 ): Promise<Result<PiperOutcome, CliError>> {
@@ -43,8 +49,8 @@ export async function configurePiper(
   const oldVoice = piperVoice(config.value.pronunciation, learningLang);
   const chosen =
     voice === undefined
-      ? await askPiperVoice(learningLang, oldVoice, deps)
-      : await installPiperVoice(learningLang, voice, deps);
+      ? await askPiperVoice(learningLang, withSpeaker(oldVoice, speaker), deps)
+      : await installPiperVoice(learningLang, { voice, speaker: speaker ?? 0 }, deps);
   if (!chosen.ok) {
     return chosen;
   }
@@ -54,6 +60,11 @@ export async function configurePiper(
   if (!saved.ok) {
     return saved;
   }
-  await askRemoveOldVoice(oldVoice, Object.values(saved.value.pronunciation.piper.voices), deps);
-  return ok({ kind: "voice", voice: chosen.value, language: learningLang });
+  await askRemoveOldVoice(oldVoice?.voice, usedVoices(saved.value.pronunciation), deps);
+  return ok({ kind: "voice", choice: chosen.value, language: learningLang });
+}
+
+/** `--speaker` without a voice is the suggested answer for the voice in use. */
+function withSpeaker(current: PiperVoice | undefined, speaker: number | undefined) {
+  return current && speaker !== undefined ? { ...current, speaker } : current;
 }

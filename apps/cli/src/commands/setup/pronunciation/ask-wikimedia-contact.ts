@@ -1,6 +1,6 @@
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
-import { WikimediaContact } from "#adapters/config-file/wikimedia-contact.schema.ts";
+import { WikimediaContact } from "#adapters/config-file/pronunciation/wikimedia-contact.schema.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 

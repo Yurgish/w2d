@@ -11,6 +11,7 @@ import {
   isEngineInstalled,
   isEngineSupported,
   isVoiceInstalled,
+  listSpeakers,
   listVoices,
   removeVoice,
   SAMPLES_PAGE,
@@ -45,15 +46,16 @@ export function createPiperDeps(environment: Environment, terminal: Terminal): P
           : engine;
       return installed.ok ? installed : err(installed.error.message);
     },
-    async speak(voiceKey, text) {
-      const source = createPiperSource({ folder, voice: voiceKey });
+    listSpeakers: async (voiceKey) => (await listSpeakers(folder, voiceKey)) ?? ["0"],
+    async speak({ voice: voiceKey, speaker }, text) {
+      const source = createPiperSource({ folder, voice: voiceKey, speaker });
       const file = await source.loadRecording({ id: text, accent: null, synthetic: true });
       return file.ok
         ? ok(await saveTemporary(`${voiceKey}.wav`, file.value.data))
         : err(file.error.message);
     },
-    async playSample(voice) {
-      const sample = await downloadSample(voice);
+    async playSample(voice, speaker) {
+      const sample = await downloadSample(voice, speaker);
       return sample.ok ? ok(play(sample.value)) : sample;
     },
     play,
@@ -63,7 +65,11 @@ export function createPiperDeps(environment: Environment, terminal: Terminal): P
   };
 }
 
-async function downloadSample({ key, sample }: Voice): Promise<Result<string, string>> {
+async function downloadSample(
+  { key, speakers }: Voice,
+  speaker: number,
+): Promise<Result<string, string>> {
+  const sample = speakers?.[speaker]?.sample;
   if (sample === undefined) {
     return err("the voice has no sample");
   }
@@ -73,7 +79,7 @@ async function downloadSample({ key, sample }: Voice): Promise<Result<string, st
       return err(`HTTP ${response.status}`);
     }
     const data = new Uint8Array(await response.arrayBuffer());
-    return ok(await saveTemporary(`${key}-sample.mp3`, data));
+    return ok(await saveTemporary(`${key}-${speaker}-sample.mp3`, data));
   } catch (error) {
     return err(String(error));
   }

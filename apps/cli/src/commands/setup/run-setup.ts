@@ -3,7 +3,12 @@ import { err, ok } from "@w2d/core";
 import { ProviderId, resolvePreset } from "@w2d/llm-openai-compatible";
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import { deckName } from "#adapters/config-file/deck-name.ts";
-import { piperVoice, withoutPiper, withPiperVoice } from "#adapters/config-file/piper-settings.ts";
+import {
+  piperVoice,
+  usedVoices,
+  withoutPiper,
+  withPiperVoice,
+} from "#adapters/config-file/pronunciation/piper-settings.ts";
 import { updateConfigFile } from "#adapters/config-file/update-config-file.ts";
 import { apiKeySecretName } from "#adapters/secrets/api-key-secret-name.ts";
 import { providerLabels } from "#present/provider-labels.ts";
@@ -115,8 +120,7 @@ export async function runSetup(
     return config;
   }
   if (piper.value.kind === "voice") {
-    const used = Object.values(config.value.pronunciation.piper.voices);
-    await askRemoveOldVoice(oldVoice, used, deps.piper);
+    await askRemoveOldVoice(oldVoice?.voice, usedVoices(config.value.pronunciation), deps.piper);
   }
   return chooseDeck(path, config.value, current, deps);
 }
@@ -151,7 +155,7 @@ function withPiperAnswer(
 ): Record<string, unknown> {
   switch (answer.kind) {
     case "voice":
-      return withPiperVoice(file, language, answer.key);
+      return withPiperVoice(file, language, answer.choice);
     case "off":
       return withoutPiper(file);
     case "keep":
