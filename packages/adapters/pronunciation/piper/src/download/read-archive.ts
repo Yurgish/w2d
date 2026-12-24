@@ -17,7 +17,9 @@ export function readArchive(
 ): Result<ArchiveFile[], DownloadError> {
   let entries: ParsedTarFileItem[];
   try {
-    entries = parseTar(compression === "gzip" ? gunzipSync(data) : Bunzip.decode(data));
+    const tar = compression === "gzip" ? gunzipSync(data) : Bunzip.decode(data);
+    // The copy is needed: nanotar reads `tar.buffer` from its start, but Node may share it with other data.
+    entries = parseTar(new Uint8Array(tar));
   } catch (error) {
     return err({ code: "corrupted", message: `not an archive: ${String(error)}` });
   }
