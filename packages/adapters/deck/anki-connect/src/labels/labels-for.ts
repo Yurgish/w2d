@@ -10,7 +10,12 @@ const LABELS = new Map<string, Labels>([
   ["uk", ukrainian],
 ]);
 
-/** A language that nobody translated yet gets English. */
+/** The language of the labels on a card: English until somebody translates them to this one. */
+export function labelLanguage(language: string): string {
+  const code = primaryLanguage(language);
+  return LABELS.has(code) ? code : "en";
+}
+
 export function labelsFor(language: string): Labels {
-  return LABELS.get(primaryLanguage(language)) ?? english;
+  return LABELS.get(labelLanguage(language)) ?? english;
 }

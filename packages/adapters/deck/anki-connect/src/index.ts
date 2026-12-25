@@ -2,7 +2,7 @@ export { AnkiConnectOptions } from "#connection/anki-connect-options.schema.ts";
 export { checkAnki } from "#connection/check-anki.ts";
 export { listDecks } from "#connection/list-decks.ts";
 export type { AnkiDeps } from "#deck/connect-deck.types.ts";
-export { type NoteSettings, openDeck } from "#deck/open-deck.ts";
+export { type DeckSettings, openDeck } from "#deck/open-deck.ts";
 export { ankiDataFolders } from "#installation/anki-data-folders.ts";
 export { ANKI_CONNECT_CODE, ankiPages } from "#installation/anki-pages.ts";
 export type { AnkiSystem } from "#installation/anki-system.types.ts";

@@ -20,14 +20,18 @@ function build(
   pronunciation?: WordPronunciation,
 ) {
   const analysis = Analysis.parse({ ...ordeal, ...changes });
-  const result = buildNote(analysis, input, profile, options, pronunciation);
+  const result = buildNote(
+    { analysis, input, pronunciation },
+    "vocab-v1",
+    options ? { profile, note: options } : { profile },
+  );
   if (!result.ok) {
     throw new Error(result.error.status);
   }
   return result.value;
 }
 
-describe("buildNote", () => {
+describe("buildNote for Vocab v1", () => {
   it("fills the fields of a simple word", () => {
     expect(build()).toEqual({
       word: "ordeal",
@@ -265,7 +269,9 @@ describe("buildNote", () => {
       clarification: { options: [] },
     };
 
-    expect(buildNote(analysis, { text: "ordeel" }, profile)).toEqual({
+    const entry = { analysis, input: { text: "ordeel" }, pronunciation: undefined };
+
+    expect(buildNote(entry, "vocab-v1", { profile })).toEqual({
       ok: false,
       error: { code: "analysis_not_ok", status: "needs_clarification" },
     });

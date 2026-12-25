@@ -2,11 +2,14 @@ import { primaryLanguage } from "@w2d/core";
 import { z } from "zod";
 import { blockList } from "#card-kinds/block-list.schema.ts";
 import { mapCards } from "#card-kinds/map-cards.ts";
+import { LabelChoice } from "#labels/label-choice.schema.ts";
 import { SensePartList } from "#senses/sense-part-list.schema.ts";
 import { PRESET_IDS } from "./presets.ts";
 
 const LayoutSettings = z.strictObject({
   preset: z.enum(PRESET_IDS).optional(),
+  /** Written into the note, so it matters only for new ones. */
+  labels: LabelChoice.optional(),
   ...mapCards((card) =>
     z
       .strictObject({
