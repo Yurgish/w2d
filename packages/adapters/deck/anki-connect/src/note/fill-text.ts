@@ -6,6 +6,7 @@ import { vocabV1 } from "#labels/vocab-v1.ts";
 import { writeSenseData } from "#senses/sense-data-field.ts";
 import type { NoteFormat } from "./build-note.types.ts";
 import { buildCommonFields, buildTextFields } from "./build-text-fields.ts";
+import { hashFields } from "./hash-fields.ts";
 
 interface TextLanguages {
   /** The main code of the language of the word. */
@@ -27,12 +28,10 @@ export function fillText(format: NoteFormat, analysis: Analysis, languages: Text
     };
   }
   const labels = labelLanguage(languages.labels);
+  const fields = buildTextFields(analysis, { language, labels: labelsFor(labels) });
   return {
     version: 3,
-    fields: {
-      ...buildTextFields(analysis, { language, labels: labelsFor(labels) }),
-      SenseData: writeSenseData(analysis),
-    },
-    meta: { labels },
+    fields: { ...fields, SenseData: writeSenseData(analysis) },
+    meta: { labels, hashes: hashFields(fields) },
   };
 }

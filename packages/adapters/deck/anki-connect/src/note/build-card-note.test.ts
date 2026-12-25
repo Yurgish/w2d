@@ -6,6 +6,7 @@ import { readSenseData } from "#senses/sense-data-field.ts";
 import { buildNote } from "./build-note.ts";
 import type { NoteSettings } from "./build-note.types.ts";
 import haeuserJson from "./fixtures/haeuser-inflected.json" with { type: "json" };
+import { hashFields } from "./hash-fields.ts";
 import { CARD_FIELDS } from "./note-fields.ts";
 
 const haeuser = Analysis.parse(haeuserJson);
@@ -26,6 +27,10 @@ function fields(
   return note.value.fields;
 }
 
+function pick(from: Record<string, string>, names: string[]): Record<string, string> {
+  return Object.fromEntries(names.map((name) => [name, from[name] ?? ""]));
+}
+
 describe("buildNote for a note type of one language", () => {
   it("fills only fields that the note type has", () => {
     expect(CARD_FIELDS).toEqual(expect.arrayContaining(Object.keys(fields())));
@@ -44,6 +49,17 @@ describe("buildNote for a note type of one language", () => {
     const senses = sense ? [{ ...sense, register: "formal" as const }] : [];
 
     expect(fields({ senses }).Notes).not.toMatch(/formal|formell/u);
+  });
+
+  it("remembers the text it wrote, but not what comes from elsewhere", () => {
+    const { W2dMeta, ...written } = fields();
+    const { hashes } = JSON.parse(W2dMeta);
+
+    expect(hashes).toEqual(hashFields(pick(written, Object.keys(hashes))));
+    expect(Object.keys(hashes)).toEqual(expect.arrayContaining(["Word", "Forms", "Senses"]));
+    for (const name of ["Reading", "Context", "Audio", "Image", "AddReverse", "ExampleMasked"]) {
+      expect(hashes).not.toHaveProperty(name);
+    }
   });
 
   it.each([
