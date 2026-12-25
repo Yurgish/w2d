@@ -14,6 +14,7 @@ import { askCards } from "#commands/setup/cards/ask-cards.ts";
 import { askReplaceEdited } from "#commands/setup/cards/ask-replace-edited.ts";
 import { applyCards } from "#composition/cards/apply-cards.ts";
 import { createShowPreview } from "#composition/cards/create-show-preview.ts";
+import { undoCards } from "#composition/cards/undo-cards.ts";
 import type { Environment } from "#composition/environment/environment.types.ts";
 import type { ConfigOutcome } from "#present/config/config-outcome.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
@@ -33,6 +34,9 @@ export async function configureCards(
   }
   const { cards, profile } = config.value;
   const previous = languageCards(cards, profile.learningLang);
+  if (request.kind === "undo") {
+    return undoCards(config.value, environment, terminal);
+  }
   if (request.kind === "apply") {
     return applyCards({ config: config.value, previous }, environment);
   }

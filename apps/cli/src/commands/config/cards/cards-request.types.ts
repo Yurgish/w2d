@@ -5,4 +5,6 @@ export type CardsRequest =
   | { readonly kind: "ask" }
   | { readonly kind: "preset"; readonly preset: PresetId }
   /** Brings the cards in Anki in line with the settings. */
-  | { readonly kind: "apply" };
+  | { readonly kind: "apply" }
+  /** Brings an old look back, and the settings with it. */
+  | { readonly kind: "undo" };

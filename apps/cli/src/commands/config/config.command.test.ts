@@ -127,18 +127,20 @@ it("passes the look of the cards on and fails when Anki has the old one", async 
   await run("cards");
   await run("cards", "minimal");
   await run("cards", "--apply");
+  await run("cards", "--undo");
 
   expect(configureCards.mock.calls).toEqual([
     [{ kind: "ask" }],
     [{ kind: "preset", preset: "minimal" }],
     [{ kind: "apply" }],
+    [{ kind: "undo" }],
   ]);
   expect(show.mock.calls.at(-1)?.[0]).toMatchObject({ failed: true });
 });
 
-it("does not guess between a preset and an option", async () => {
+it.each(["--apply", "--undo"])("does not guess between a preset and %s", async (option) => {
   configureCards.mockClear();
-  await run("cards", "minimal", "--apply");
+  await run("cards", "minimal", option);
 
   expect(configureCards).not.toHaveBeenCalled();
   expect(show.mock.calls[0]?.[0]).toMatchObject({ failed: true });

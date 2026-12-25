@@ -2,7 +2,7 @@ import type { ProviderId } from "@w2d/llm-openai-compatible";
 import type { SourceName } from "#adapters/config-file/pronunciation/source-name.schema.ts";
 import type { Diagnosis } from "#shared/diagnosis.schema.ts";
 
-/** What happened to the look of the cards in Anki. The settings are saved in any case. */
+/** What happened to the look of the cards in Anki. */
 export type CardsResult =
   /**
    * - `missing`: there are no cards of this language yet;
@@ -11,7 +11,13 @@ export type CardsResult =
    * - `newer`: they are from a newer version of the program.
    */
   | { readonly state: "updated" | "current" | "missing" | "edited" | "kept" | "newer" }
-  | { readonly state: "failed"; readonly diagnosis: Diagnosis };
+  /** With `isAsSettings` false, common settings or styles have changed since the backup. */
+  | { readonly state: "restored"; readonly isAsSettings: boolean }
+  | {
+      readonly state: "failed";
+      readonly during: "apply" | "undo";
+      readonly diagnosis: Diagnosis;
+    };
 
 /** What a `config` command changed. */
 export type ConfigOutcome =

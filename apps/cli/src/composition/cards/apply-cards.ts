@@ -4,7 +4,7 @@ import type { LayoutSettings } from "@w2d/deck-anki-connect";
 import { signNoteType } from "@w2d/deck-anki-connect";
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import type { Environment } from "#composition/environment/environment.types.ts";
-import type { ConfigOutcome } from "#present/config/config-outcome.types.ts";
+import type { CardsResult, ConfigOutcome } from "#present/config/config-outcome.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { openCards } from "./open-cards.ts";
 
@@ -22,12 +22,11 @@ export async function applyCards(
 ): Promise<Result<ConfigOutcome, CliError>> {
   const cards = await openCards(config, environment);
   const { name } = cards.noteType;
-  const outcome = (result: Extract<ConfigOutcome, { kind: "cards" }>["result"]) =>
-    ok({ kind: "cards" as const, noteType: name, result });
+  const outcome = (result: CardsResult) => ok({ kind: "cards" as const, noteType: name, result });
 
   const installed = await cards.check();
   if (!installed.ok) {
-    return outcome({ state: "failed", diagnosis: installed.error });
+    return outcome({ state: "failed", during: "apply", diagnosis: installed.error });
   }
   const { state } = installed.value;
   if (state === "missing" || state === "current" || state === "newer") {
@@ -44,6 +43,8 @@ export async function applyCards(
     return problem;
   }
   return outcome(
-    problem.value ? { state: "failed", diagnosis: problem.value } : { state: "updated" },
+    problem.value
+      ? { state: "failed", during: "apply", diagnosis: problem.value }
+      : { state: "updated" },
   );
 }
