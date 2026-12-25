@@ -6,7 +6,8 @@ import { LabelChoice } from "#labels/label-choice.schema.ts";
 import { SensePartList } from "#senses/sense-part-list.schema.ts";
 import { PRESET_IDS } from "./presets.ts";
 
-const LayoutSettings = z.strictObject({
+/** The settings that a language can have of its own. */
+export const LayoutSettings = z.strictObject({
   preset: z.enum(PRESET_IDS).optional(),
   /** Written into the note, so it matters only for new ones. */
   labels: LabelChoice.optional(),
