@@ -6,7 +6,7 @@ import { fakeNoteTypes } from "#testing/fake-note-types.ts";
 import { checkNoteType } from "./check-note-type.ts";
 import { writeLook } from "./write-look.ts";
 
-const wanted = createNoteType(PRESETS.full, "de");
+const wanted = createNoteType(PRESETS.advanced, "de");
 const old = signNoteType(createNoteType(PRESETS.minimal, "de"));
 const mine = { name: "Mine", front: "{{Word}}", back: "{{Notes}}" };
 

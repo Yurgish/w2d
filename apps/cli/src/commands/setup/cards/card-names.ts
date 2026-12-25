@@ -5,12 +5,12 @@ import type {
   PresetId,
   SensePartId,
 } from "@w2d/deck-anki-connect";
-import type { DefinitionChoice } from "./definitions.ts";
 
 export const PRESET_NAMES: Readonly<Record<PresetId, string>> = {
-  minimal: "Minimal: the word, its audio, the translation, and examples",
-  standard: "Standard: also the definition, the forms, and synonyms",
-  full: "Full: everything the note has",
+  beginner: "Beginner: explained in your language",
+  intermediate: "Intermediate: explained in the language you learn, yours after a tap",
+  advanced: "Advanced: only the language you learn, the translation after a tap",
+  minimal: "Minimal: just the translation and examples",
 };
 
 export const CARD_NAMES: Readonly<Record<CardKindId, string>> = {
@@ -41,12 +41,6 @@ export const PART_NAMES: Readonly<Record<SensePartId, string>> = {
   synonyms: "synonyms",
   antonyms: "antonyms",
   register: "where the word is used, like informal or medicine",
-};
-
-export const DEFINITION_NAMES: Readonly<Record<DefinitionChoice, string>> = {
-  learning: "In the language you learn",
-  native: "In your language",
-  both: "In both",
 };
 
 export const LABEL_NAMES: Readonly<Record<LabelChoice, string>> = {

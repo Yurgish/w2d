@@ -7,7 +7,7 @@ import { openCardBackups } from "./open-card-backups.ts";
 
 const look = (css: string) => ({ templates: [{ name: "Forward", front: "f", back: "b" }], css });
 const change = (from: string, to: string) => ({
-  old: { look: look(from), cards: { preset: "full" as const } },
+  old: { look: look(from), cards: { preset: "advanced" as const } },
   next: look(to),
 });
 
@@ -40,7 +40,7 @@ describe("openCardBackups", () => {
 
     expect(await styles("de")).toEqual(["4", "3", "2"]);
     expect(await openCardBackups(folder).read("de")).toMatchObject({
-      value: { written: hashLook(look("5")), backups: [{ cards: { preset: "full" } }, {}, {}] },
+      value: { written: hashLook(look("5")), backups: [{ cards: { preset: "advanced" } }, {}, {}] },
     });
   });
 
@@ -70,6 +70,16 @@ describe("openCardBackups", () => {
 
     expect(await openCardBackups(file).add("de", change("1", "2"))).toMatchObject({
       error: { code: "card_backup_failed", path: join(file, "de.json") },
+    });
+  });
+
+  it("keeps the look when its settings are not known any more", async () => {
+    const backup = { at: "2026-01-01T00:00:00.000Z", look: look("1"), cards: { preset: "gone" } };
+    await writeFile(join(folder, "de.json"), JSON.stringify({ backups: [backup] }));
+
+    expect(await openCardBackups(folder).read("de")).toEqual({
+      ok: true,
+      value: { backups: [{ ...backup, cards: null }] },
     });
   });
 

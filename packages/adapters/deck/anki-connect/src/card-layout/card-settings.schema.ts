@@ -3,6 +3,7 @@ import { z } from "zod";
 import { blockList } from "#card-kinds/block-list.schema.ts";
 import { mapCards } from "#card-kinds/map-cards.ts";
 import { LabelChoice } from "#labels/label-choice.schema.ts";
+import { FoldedPartList } from "#senses/folded-part-list.schema.ts";
 import { SensePartList } from "#senses/sense-part-list.schema.ts";
 import { PRESET_IDS } from "./presets.ts";
 
@@ -20,6 +21,7 @@ export const LayoutSettings = z.strictObject({
       .optional(),
   ),
   senses: SensePartList.optional(),
+  folded: FoldedPartList.optional(),
 });
 export type LayoutSettings = z.infer<typeof LayoutSettings>;
 

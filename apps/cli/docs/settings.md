@@ -13,7 +13,7 @@ Only `profile` is required. This file has the default values of everything else:
   "llm": { "provider": "gemini", "model": "gemini-3.5-flash-lite", "limits": {} },
   "anki": { "deck": "words2deck::en-uk", "url": "http://127.0.0.1:8765", "timeoutMs": 10000 },
   "note": { "addReverse": true },
-  "cards": { "preset": "standard", "labels": "learning" },
+  "cards": { "preset": "intermediate" },
   "pronunciation": { "sources": ["wikimedia"], "sourcesByLanguage": {}, "transcription": "simple" },
   "log": { "limit": 500 }
 }
@@ -68,16 +68,27 @@ A card is made of blocks. Choose a preset, or write your own lists:
 
 ```json
 "cards": {
-  "preset": "standard",
+  "preset": "intermediate",
   "labels": "learning",
   "forward": { "front": ["word", "audio", "example"], "back": ["senses", "forms"] },
   "reverse": { "front": ["translation"], "back": ["word", "audio", "senses"] },
-  "senses": ["translation", "definition", "examples"],
+  "senses": ["translation", "definition", "definitionNative", "examples"],
+  "folded": ["definitionNative"],
   "byLanguage": {
-    "de": { "preset": "minimal", "senses": ["translation", "definitionNative", "examples"] }
+    "de": { "preset": "beginner", "senses": ["translation", "definitionNative", "examples"] }
   }
 }
 ```
+
+| Setting      | What it is for                                                 | Cards you already have |
+| ------------ | -------------------------------------------------------------- | ---------------------- |
+| `preset`     | A ready look for your level; the settings below change it      | change                 |
+| `forward`    | The card from the word to its meaning: its question and answer | change                 |
+| `reverse`    | The reversed card, from the meaning to the word                | change                 |
+| `senses`     | What each meaning has: explanations, examples, synonyms        | change                 |
+| `folded`     | What of it waits for a tap                                     | change                 |
+| `labels`     | The language of words like "noun"                              | stay as they are       |
+| `byLanguage` | The same settings for one language                             | as above               |
 
 Every setting is optional. A list replaces the same list of the preset, and its order is the order on the card.
 
@@ -116,23 +127,34 @@ Each language you learn has its own note type in Anki, e.g. `words2deck German`.
 | `antonyms`           | Words with the opposite meaning                         |
 | `register`           | Where the word is used, e.g. informal or medicine       |
 
+`folded` names the parts that open with a tap on 🌐 above the meanings: `translation` and `definitionNative` can be there. A card that asks with the translation does not hide it on the answer.
+
 ### Presets
 
-| List            | `minimal`                         | `standard`                                                            | `full`                                                                                                         |
-| --------------- | --------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `forward.front` | `word` `audio`                    | `word` `partOfSpeech` `reading` `audio` `example`                     | `word` `partOfSpeech` `reading` `audio` `example`                                                              |
-| `forward.back`  | `senses` `reading`                | `forms` `senses` `context`                                            | `forms` `senses` `context` `notes` `image`                                                                     |
-| `reverse.front` | `translation`                     | `translation` `partOfSpeech`                                          | `translation` `partOfSpeech`                                                                                   |
-| `reverse.back`  | `word` `audio` `senses` `reading` | `word` `reading` `audio` `forms` `senses` `context`                   | `word` `reading` `audio` `forms` `senses` `context` `notes` `image`                                            |
-| `senses`        | `translation` `examples`          | `translation` `definition` `examples` `exampleTranslation` `synonyms` | `translation` `definition` `definitionNative` `examples` `exampleTranslation` `synonyms` `antonyms` `register` |
+They differ in how much of your own language you see:
+
+- `beginner` explains everything in your language.
+- `intermediate`, the default one, explains in the language you learn. Your language is one tap away, so you try to understand first.
+- `advanced` has only the language you learn, and even the translation needs a tap.
+- `minimal` has just the translation and examples.
+
+| List            | `beginner`                                                       | `intermediate`                                                                           | `advanced`                                                             | `minimal`                |
+| --------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------ |
+| `forward.front` | `word` `audio`                                                   | `word` `partOfSpeech` `reading` `audio` `example`                                        | `word` `example`                                                       | `word` `audio`           |
+| `forward.back`  | `forms` `senses` `context`                                       | `forms` `senses` `context`                                                               | `reading` `audio` `forms` `senses` `context`                           | `senses`                 |
+| `reverse.front` | `translation`                                                    | `translation` `partOfSpeech`                                                             | `translation`                                                          | `translation`            |
+| `reverse.back`  | `word` `audio` `forms` `senses` `context`                        | `word` `reading` `audio` `forms` `senses` `context`                                      | `word` `reading` `audio` `forms` `senses` `context`                    | `word` `audio` `senses`  |
+| `senses`        | `translation` `definitionNative` `examples` `exampleTranslation` | `translation` `definition` `definitionNative` `examples` `exampleTranslation` `synonyms` | `translation` `definition` `examples` `synonyms` `antonyms` `register` | `translation` `examples` |
+| `folded`        |                                                                  | `definitionNative`                                                                       | `translation`                                                          |                          |
+| `labels`        | `native`                                                         | `learning`                                                                               | `learning`                                                             | `learning`               |
 
 ### Labels
 
-`labels` is the language of words like "noun" or "plural" on the card: `learning`, `native`, or `english`. There are labels in English, German, and Ukrainian; other languages get English ones. They are written into the note, so a change is only for new notes.
+`labels` is the language of words like "noun" or "plural" on the card: `learning`, `native`, or `english`. There are labels in English, German, and Ukrainian; other languages get English ones. Without it, the preset decides. They are written into the note, so a change is only for new notes.
 
 ### One language
 
-`byLanguage` changes the cards of one language. Its key is the main code: `en`, also for `en-GB`. Without its own `preset` the language keeps your common lists; with it, it starts from that preset. `labels` does not belong to a preset.
+`byLanguage` changes the cards of one language. Its key is the main code: `en`, also for `en-GB`. Without its own `preset` the language keeps your common lists; with it, it starts from that preset and its labels.
 
 ### Your own styles
 

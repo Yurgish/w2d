@@ -20,7 +20,10 @@ export async function askLayout(
         names: BLOCK_NAMES,
         ...sideChoices(card, "front"),
         current: current[card.id].front,
-        usualOrder: withRest(PRESETS.full[card.id].front, sideChoices(card, "front").optional),
+        usualOrder: withRest(
+          PRESETS.intermediate[card.id].front,
+          sideChoices(card, "front").optional,
+        ),
       },
       terminal,
     );
@@ -34,7 +37,7 @@ export async function askLayout(
         names: BLOCK_NAMES,
         ...choices,
         current: current[card.id].back,
-        usualOrder: withRest(PRESETS.full[card.id].back, choices.optional),
+        usualOrder: withRest(PRESETS.intermediate[card.id].back, choices.optional),
       },
       terminal,
     );
@@ -44,7 +47,11 @@ export async function askLayout(
     layout[card.id] = { front: front.value, back: back.value };
   }
   const senses = await askSenses(current.senses, terminal);
-  return senses.ok ? ok({ ...layout, senses: senses.value }) : senses;
+  if (!senses.ok) {
+    return senses;
+  }
+  const folded = await askFolded(senses.value, current.folded, terminal);
+  return folded.ok ? ok({ ...layout, senses: senses.value, folded: folded.value }) : folded;
 }
 
 async function askSenses(
@@ -60,7 +67,7 @@ async function askSenses(
       required: idsOf(true),
       optional: idsOf(false),
       current,
-      usualOrder: PRESETS.full.senses,
+      usualOrder: withRest(PRESETS.intermediate.senses, idsOf(false)),
     },
     terminal,
   );
@@ -72,6 +79,24 @@ async function askSenses(
     SENSE_PARTS.flatMap(({ id, needs }) => (needs && !chosen.has(needs) ? id : [])),
   );
   return ok(picked.value.filter((id) => !orphans.has(id)));
+}
+
+/** Only the parts that the user has just chosen. */
+async function askFolded(
+  senses: readonly SensePartId[],
+  current: readonly SensePartId[],
+  terminal: Terminal,
+): Promise<Result<SensePartId[], CliError>> {
+  const foldable = SENSE_PARTS.flatMap(({ id, foldedClass }) =>
+    foldedClass && senses.includes(id) ? id : [],
+  );
+  const picked = await terminal.selectMany(
+    "What to hide until you tap 🌐?",
+    foldable.map((id) => ({ value: id, label: PART_NAMES[id] })),
+    foldable.filter((id) => current.includes(id)),
+    { allowEmpty: true },
+  );
+  return picked.ok ? ok(foldable.filter((id) => picked.value.includes(id))) : picked;
 }
 
 /** A ready order, and at the end what it does not have. */

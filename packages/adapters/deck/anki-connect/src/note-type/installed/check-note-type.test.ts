@@ -6,7 +6,7 @@ import { signNoteType } from "#note-type/sign-note-type.ts";
 import { fakeNoteTypes } from "#testing/fake-note-types.ts";
 import { checkNoteType } from "./check-note-type.ts";
 
-const wanted = createNoteType(PRESETS.standard, "de");
+const wanted = createNoteType(PRESETS.intermediate, "de");
 const signed = signNoteType(wanted);
 
 async function stateOf(installed?: NoteType) {

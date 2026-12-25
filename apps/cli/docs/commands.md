@@ -171,8 +171,8 @@ w2d config deck "w2d::German"
 Chooses what the cards of the language you learn show, also the ones you already have. Your notes and your review history do not change, only the templates and the styles of the note type, e.g. `words2deck German`.
 
 ```bash
-w2d config cards                         # look at them in the browser and choose
-w2d config cards minimal                 # without questions: minimal, standard, or full
+w2d config cards                         # choose, also after a look in the browser
+w2d config cards minimal                 # without questions
 w2d config cards --apply                 # after you changed the settings by hand
 w2d config cards --undo                  # bring the old look back
 ```
@@ -182,7 +182,9 @@ w2d config cards --undo                  # bring the old look back
 | `--apply` | Update the cards in Anki after a change in the [settings](settings.md#cards) |
 | `--undo`  | Bring back how the cards looked before a change, and the settings they had   |
 
-Without options, a page with the cards of all [presets](settings.md#presets) opens in your browser. You choose one of them, or the blocks of each side yourself: then the page opens again with your cards next to the presets, and you take them, change something else, or leave everything as it was. With a preset it also asks in which language to explain the meanings: the one you learn, yours, or both. The question about words like "noun" is only for new cards. Everything is saved for the language you learn; other languages keep their look.
+The [presets](settings.md#presets) are for your level: `beginner`, `intermediate`, `advanced`, and `minimal` for the shortest cards.
+
+Without options you choose one of them, or the blocks of each side yourself. The first item of the menu opens a page with the cards of all presets in your browser and then asks again. Your own cards can be seen there too, next to the presets, before you take them, change something else, or leave everything as it was. The language of words like "noun" changes only on new cards. Everything is saved for the language you learn; other languages keep their look.
 
 If Anki is closed, the settings are saved, and `--apply` updates the cards later. `w2d add` tells when they have an older look than in the settings, for example after an update of w2d.
 

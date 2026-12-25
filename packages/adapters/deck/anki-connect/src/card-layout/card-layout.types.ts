@@ -11,4 +11,6 @@ export interface CardSides {
 export type CardLayout = Readonly<Record<CardKindId, CardSides>> & {
   /** The parts of each meaning, inside the block `senses`. */
   readonly senses: readonly SensePartId[];
+  /** The parts among them that one tap opens; a part that is not in `senses` is not there. */
+  readonly folded: readonly SensePartId[];
 };

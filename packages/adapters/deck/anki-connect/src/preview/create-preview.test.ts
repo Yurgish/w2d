@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { PRESETS } from "#card-layout/presets.ts";
+import { PRESET_IDS, PRESETS } from "#card-layout/presets.ts";
 import { createPreview } from "./create-preview.ts";
 import { samplesFor } from "./samples/samples-for.ts";
 
@@ -16,10 +16,10 @@ describe("createPreview", () => {
   it("shows the question and the answer of both cards in every preset", () => {
     const words = samplesFor("de").length;
 
-    for (const preset of ["minimal", "standard", "full"]) {
+    for (const preset of PRESET_IDS) {
       expect(count(frame, new RegExp(`<h2>${preset}</h2>`, "gu"))).toBe(words);
     }
-    expect(count(page, /<template shadowrootmode="open">/gu)).toBe(words * 3 * 4);
+    expect(count(page, /<template shadowrootmode="open">/gu)).toBe(words * PRESET_IDS.length * 4);
   });
 
   it("lets the user choose the word and the background", () => {
@@ -29,7 +29,9 @@ describe("createPreview", () => {
 
   it("shows finished cards", () => {
     expect(page).toContain("die Bank");
+    // In the learned language and, for a beginner, in the native one.
     expect(page).toContain("Nomen");
+    expect(page).toContain("множина:");
     expect(page).not.toContain("{{");
     expect(page).not.toContain("[sound:");
   });
@@ -41,8 +43,7 @@ describe("createPreview", () => {
   });
 
   it("shows the look of the user next to the presets", () => {
-    const { forward, reverse } = PRESETS.minimal;
-    const custom = { forward, reverse, senses: ["translation"] as const };
+    const custom = { ...PRESETS.minimal, labels: "native" as const };
 
     expect(count(frame, /<h2>yours</gu)).toBe(0);
     expect(count(createPreview("de", { custom }), /<h2>yours</gu)).toBe(samplesFor("de").length);

@@ -25,6 +25,7 @@ export type { InstalledNoteType, LookState } from "#note-type/installed/installe
 export { writeLook } from "#note-type/installed/write-look.ts";
 export type { CardLook, NoteType } from "#note-type/note-type.types.ts";
 export { signNoteType } from "#note-type/sign-note-type.ts";
+export type { CustomCards } from "#preview/create-preview.ts";
 export { createPreview } from "#preview/create-preview.ts";
 export { createTestCard } from "#preview/create-test-card.ts";
 export { SENSE_PARTS, type SensePartId } from "#senses/sense-parts.ts";

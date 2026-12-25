@@ -7,13 +7,13 @@ import { stubTerminal } from "#testing/stub-terminal.ts";
 
 let playground: Awaited<ReturnType<typeof openCardsPlayground>>;
 beforeEach(async () => {
-  playground = await openCardsPlayground({ byLanguage: { en: { preset: "full" } } });
+  playground = await openCardsPlayground({ byLanguage: { en: { preset: "advanced" } } });
 });
 afterEach(() => playground.close());
 
 const configure = (request: CardsRequest, ...answers: string[]) =>
   configureCards(request, playground.environment, stubTerminal(...answers).terminal);
-const choose = (preset: "minimal" | "full") => configure({ kind: "preset", preset });
+const choose = (preset: "minimal" | "advanced") => configure({ kind: "preset", preset });
 const undo = (...answers: string[]) => configure({ kind: "undo" }, ...answers);
 const undoInScript = () =>
   configureCards({ kind: "undo" }, playground.environment, {
@@ -38,17 +38,17 @@ describe("undoCards", () => {
       value: { result: { state: "restored", isAsSettings: true } },
     });
     expect(look()).toEqual(before);
-    expect(await ownCards()).toEqual({ en: { preset: "full" } });
+    expect(await ownCards()).toEqual({ en: { preset: "advanced" } });
 
     expect(await undo()).toMatchObject(state("restored"));
     expect(look()).toEqual(after);
-    expect(await ownCards()).toEqual({ en: { preset: "full" }, de: { preset: "minimal" } });
+    expect(await ownCards()).toEqual({ en: { preset: "advanced" }, de: { preset: "minimal" } });
   });
 
   it("lets the user choose an older change", async () => {
     const before = look();
     await choose("minimal");
-    await choose("full");
+    await choose("advanced");
     const [, oldest = ""] = await backupTimes();
 
     expect(await undo(oldest)).toMatchObject(state("restored"));
@@ -58,7 +58,7 @@ describe("undoCards", () => {
   it("takes the last change when nobody can answer", async () => {
     await choose("minimal");
     const minimal = look();
-    await choose("full");
+    await choose("advanced");
 
     expect(await undoInScript()).toMatchObject(state("restored"));
     expect(look()).toEqual(minimal);
@@ -67,7 +67,7 @@ describe("undoCards", () => {
   it("goes back and forth between the edits of the user and the new look", async () => {
     playground.look().css += "\n.mine {}";
     const mine = look();
-    await configure({ kind: "ask" }, "minimal", "learning", "replace");
+    await configure({ kind: "ask" }, "minimal", "replace");
     const minimal = look();
 
     await undo();

@@ -28,7 +28,7 @@ describe("a preset", () => {
 
     expect(await configure(minimal)).toMatchObject(outcome("updated"));
     expect((await playground.readConfig()).cards.byLanguage).toEqual({
-      de: { preset: "minimal", labels: "native" },
+      de: { preset: "minimal" },
     });
     expect(forward()).not.toContain("{{Examples}}");
     expect(await configure(minimal)).toMatchObject(outcome("current"));
@@ -52,10 +52,10 @@ describe("a preset", () => {
 });
 
 describe("the questions", () => {
-  it("come after a page with the user's own styles", async () => {
+  it("can show a page with the user's own styles", async () => {
     await writeFile(playground.environment.cardStylesPath, ".card { color: teal; }");
 
-    expect(await configure({ kind: "ask" }, "minimal", "native")).toMatchObject(outcome("updated"));
+    expect(await configure({ kind: "ask" }, "show", "minimal")).toMatchObject(outcome("updated"));
     const page = await readFile(open.mock.calls[0]?.[0] ?? "", "utf8");
     expect(page).toContain("color: teal");
     expect(page).toContain("die Bank");
@@ -85,8 +85,7 @@ describe("cards that the user edited in Anki", () => {
   const edit = () => {
     playground.look().css += "\n.mine {}";
   };
-  const change = (...answers: string[]) =>
-    configure({ kind: "ask" }, "minimal", "native", ...answers);
+  const change = (...answers: string[]) => configure({ kind: "ask" }, "minimal", ...answers);
 
   it.each([["keep"], []])("stay unless the user agrees to replace them", async (...answers) => {
     edit();

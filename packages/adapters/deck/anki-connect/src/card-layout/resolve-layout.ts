@@ -18,5 +18,6 @@ function replaceLists(layout: CardLayout, settings: LayoutSettings): CardLayout 
       back: settings[id]?.back ?? layout[id].back,
     })),
     senses: settings.senses ?? layout.senses,
+    folded: settings.folded ?? layout.folded,
   };
 }

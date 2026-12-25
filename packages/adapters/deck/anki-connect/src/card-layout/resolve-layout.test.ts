@@ -12,7 +12,7 @@ function problems(settings: unknown): string[] {
   return parsed.success ? [] : parsed.error.issues.map(({ message }) => message);
 }
 
-const standard = {
+const intermediate = {
   forward: {
     front: ["word", "partOfSpeech", "reading", "audio", "example"],
     back: ["forms", "senses", "context"],
@@ -21,34 +21,33 @@ const standard = {
     front: ["translation", "partOfSpeech"],
     back: ["word", "reading", "audio", "forms", "senses", "context"],
   },
-  senses: ["translation", "definition", "examples", "exampleTranslation", "synonyms"],
+  senses: [
+    "translation",
+    "definition",
+    "definitionNative",
+    "examples",
+    "exampleTranslation",
+    "synonyms",
+  ],
+  folded: ["definitionNative"],
 };
 
 describe("resolveLayout", () => {
-  it("uses the standard preset without settings", () => {
-    expect(layout({})).toEqual(standard);
+  it("uses the intermediate preset without settings", () => {
+    expect(layout({})).toEqual(intermediate);
   });
 
-  it("has a minimal and a full preset", () => {
-    expect(layout({ preset: "minimal" })).toEqual({
-      forward: { front: ["word", "audio"], back: ["senses", "reading"] },
-      reverse: { front: ["translation"], back: ["word", "audio", "senses", "reading"] },
-      senses: ["translation", "examples"],
-    });
-    expect(layout({ preset: "full" })).toEqual({
-      forward: { ...standard.forward, back: [...standard.forward.back, "notes", "image"] },
-      reverse: { ...standard.reverse, back: [...standard.reverse.back, "notes", "image"] },
-      senses: [
-        "translation",
-        "definition",
-        "definitionNative",
-        "examples",
-        "exampleTranslation",
-        "synonyms",
-        "antonyms",
-        "register",
-      ],
-    });
+  it("goes from the native language to the learned one with the level", () => {
+    const { beginner, advanced } = PRESETS;
+
+    expect(beginner.senses).toContain("definitionNative");
+    expect(beginner.senses).not.toContain("definition");
+    expect(beginner.folded).toEqual([]);
+
+    expect(advanced.senses).toContain("definition");
+    expect(advanced.senses).not.toContain("definitionNative");
+    expect(advanced.senses).not.toContain("exampleTranslation");
+    expect(advanced.folded).toEqual(["translation"]);
   });
 
   it.each(Object.entries(PRESETS))("follows the rules of the blocks in %s", (_, preset) => {
@@ -57,8 +56,8 @@ describe("resolveLayout", () => {
 
   it("replaces only the lists that are set, and keeps their order", () => {
     expect(layout({ forward: { back: ["forms", "senses"] }, senses: ["translation"] })).toEqual({
-      ...standard,
-      forward: { ...standard.forward, back: ["forms", "senses"] },
+      ...intermediate,
+      forward: { ...intermediate.forward, back: ["forms", "senses"] },
       senses: ["translation"],
     });
   });
@@ -71,7 +70,7 @@ describe("resolveLayout", () => {
     };
 
     expect(layout(settings, "de-AT")).toMatchObject({
-      forward: { front: ["word"], back: ["senses", "reading"] },
+      forward: { front: ["word"], back: ["senses"] },
       senses: ["translation"],
     });
     expect(layout(settings, "en")).toMatchObject({ forward: { front: ["word", "audio"] } });
@@ -81,16 +80,16 @@ describe("resolveLayout", () => {
     const settings = {
       senses: ["translation"],
       forward: { front: ["word"] },
-      byLanguage: { de: { preset: "standard", senses: ["translation", "synonyms"] } },
+      byLanguage: { de: { preset: "intermediate", senses: ["translation", "synonyms"] } },
     };
 
-    expect(layout(settings)).toEqual({ ...standard, senses: ["translation", "synonyms"] });
+    expect(layout(settings)).toEqual({ ...intermediate, senses: ["translation", "synonyms"] });
   });
 });
 
 describe("CardSettings", () => {
   it("takes only main language codes and suggests the right one", () => {
-    expect(problems({ byLanguage: { "en-GB": { preset: "full" } } })).toEqual([
+    expect(problems({ byLanguage: { "en-GB": { preset: "advanced" } } })).toEqual([
       'Use "en" instead of "en-GB": all its accents have the same cards',
     ]);
   });
@@ -109,6 +108,11 @@ describe("CardSettings", () => {
     expect(problems({ senses: ["translation", "exampleTranslation"] })).toEqual([
       'senses: "exampleTranslation" needs "examples"',
     ]);
+  });
+
+  it("folds only what can stand under a tap", () => {
+    expect(problems({ folded: ["translation", "definitionNative"] })).toEqual([]);
+    expect(problems({ folded: ["examples"] })).toEqual(['folded: "examples" cannot be folded']);
   });
 
   it("rejects unknown settings and presets", () => {

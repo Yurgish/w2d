@@ -76,14 +76,14 @@ describe("createCardCss", () => {
   });
 
   it("hides the translation of a single meaning on any card that shows it on the question", () => {
-    const { standard } = PRESETS;
+    const { intermediate } = PRESETS;
     const repeated = ".answer.forward .sense:only-child .sense-head";
-    const asked = { ...standard.forward, front: ["word", "translation"] } as const;
+    const asked = { ...intermediate.forward, front: ["word", "translation"] } as const;
 
-    expect(rule(createCardCss({ ...standard, forward: asked }), repeated)).toContain(
+    expect(rule(createCardCss({ ...intermediate, forward: asked }), repeated)).toContain(
       "display: none",
     );
-    expect(rule(createCardCss(standard), repeated)).toBe("");
+    expect(rule(createCardCss(intermediate), repeated)).toBe("");
   });
 
   it("never shows a translation of an example on the question", () => {
@@ -98,6 +98,33 @@ describe("createCardCss", () => {
 
     expect(rule(css(["translation", "examples", "exampleTranslation"]), arrow)).toContain("▾");
     expect(rule(css(["translation", "examples"]), arrow)).toBe("");
+  });
+
+  it("hides a folded part until a tap, and has the button only then", () => {
+    const hidden = ".answer.forward .unfold:not([open]) ~ .senses .part-definitionNative";
+    const button = ".answer.forward .unfold";
+
+    const { intermediate, beginner } = PRESETS;
+    expect(rule(createCardCss(intermediate), hidden)).toContain("display: none");
+    expect(rule(createCardCss(intermediate), button)).toContain("display: block");
+    expect(rule(createCardCss(beginner), hidden)).toBe("");
+    expect(rule(createCardCss(beginner), button)).toBe("");
+    expect(rule(createCardCss(beginner), ".unfold")).toContain("display: none");
+  });
+
+  it("does not fold what the meanings do not show", () => {
+    const senses = ["translation", "definition"] as const;
+
+    expect(
+      rule(createCardCss({ ...PRESETS.intermediate, senses }), ".answer.forward .unfold"),
+    ).toBe("");
+  });
+
+  it("does not fold the translation where it is the question", () => {
+    const styles = createCardCss(PRESETS.advanced);
+
+    expect(rule(styles, ".answer.forward .unfold")).toContain("display: block");
+    expect(rule(styles, ".answer.reverse .unfold")).toBe("");
   });
 
   it.each(Object.entries(PRESETS))("leaves the colours of %s to Anki", (_, layout) => {

@@ -1,11 +1,7 @@
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { resolveLabels, resolveLayout } from "@w2d/deck-anki-connect";
-import {
-  choosePreset,
-  languageCards,
-  withLanguageCards,
-} from "#adapters/config-file/cards/language-cards.ts";
+import { languageCards, withLanguageCards } from "#adapters/config-file/cards/language-cards.ts";
 import { updateConfigFile } from "#adapters/config-file/update-config-file.ts";
 import { openPage } from "#adapters/terminal/open-page.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
@@ -42,10 +38,9 @@ export async function configureCards(
   }
   const own =
     request.kind === "preset"
-      ? ok(choosePreset(previous, request.preset))
+      ? ok({ preset: request.preset })
       : await askCards(
           {
-            own: previous,
             layout: resolveLayout(cards, profile.learningLang),
             labels: resolveLabels(cards, profile.learningLang),
           },

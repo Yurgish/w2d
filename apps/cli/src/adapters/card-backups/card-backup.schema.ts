@@ -7,8 +7,11 @@ const CardTemplate = z.object({ name: z.string(), front: z.string(), back: z.str
 export const CardBackup = z.object({
   at: z.iso.datetime(),
   look: z.object({ templates: z.array(CardTemplate), css: z.string() }),
-  /** The settings that the language had of its own; `null` if it had none. */
-  cards: LayoutSettings.nullable(),
+  /**
+   * The settings that the language had of its own; `null` if it had none, or if this version does
+   * not know them any more: the look can be brought back without them.
+   */
+  cards: LayoutSettings.nullable().catch(null),
 });
 export type CardBackup = z.infer<typeof CardBackup>;
 

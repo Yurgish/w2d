@@ -14,7 +14,11 @@ describe("resolveLabels", () => {
     expect(labels({ labels: "native", byLanguage: { de: { labels: "english" } } })).toBe("english");
   });
 
-  it("is not reset by the preset of the language", () => {
-    expect(labels({ labels: "native", byLanguage: { de: { preset: "full" } } })).toBe("native");
+  it("comes from the preset, which a language can have of its own", () => {
+    expect(labels({ preset: "beginner" })).toBe("native");
+    expect(labels({ preset: "beginner", labels: "english" })).toBe("english");
+    expect(labels({ labels: "english", byLanguage: { de: { preset: "beginner" } } })).toBe(
+      "native",
+    );
   });
 });

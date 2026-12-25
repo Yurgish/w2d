@@ -1,5 +1,12 @@
 import { readFile } from "node:fs/promises";
-import { resolveLayout } from "@w2d/deck-anki-connect";
+import {
+  CARD_KINDS,
+  PRESET_IDS,
+  resolveLabels,
+  resolveLayout,
+  SENSE_PARTS,
+  sideChoices,
+} from "@w2d/deck-anki-connect";
 import { describe, expect, it } from "vitest";
 import { Config } from "./config.schema.ts";
 
@@ -43,11 +50,18 @@ describe("the docs of cards", () => {
   });
 
   it("names all blocks and all parts", () => {
-    const { forward, reverse, senses } = layout({ preset: "full" });
-    const blocks = new Set([forward, reverse].flatMap(({ front, back }) => [...front, ...back]));
+    const blocks = new Set(
+      CARD_KINDS.flatMap((card) =>
+        (["front", "back"] as const).flatMap((side) =>
+          Object.values(sideChoices(card, side)).flat(),
+        ),
+      ),
+    );
 
     expect(new Set(table("Blocks").map(([id]) => ids(id)[0]))).toEqual(blocks);
-    expect(table("Parts of a meaning").map(([id]) => ids(id)[0])).toEqual(senses);
+    expect(table("Parts of a meaning").map(([id]) => ids(id)[0])).toEqual(
+      SENSE_PARTS.map(({ id }) => id),
+    );
   });
 
   it.each(SIDES)("says which blocks can be on %s.%s", (card, side) => {
@@ -62,11 +76,20 @@ describe("the docs of cards", () => {
     }
   });
 
-  it.each(["minimal", "standard", "full"])("lists the preset %s", (preset) => {
-    const column = 1 + ["minimal", "standard", "full"].indexOf(preset);
+  it.each(PRESET_IDS)("lists the preset %s", (preset) => {
+    const column = 1 + PRESET_IDS.indexOf(preset);
     const lists = table("Presets").map((row) => ids(row[column]));
-    const { forward, reverse, senses } = layout({ preset });
+    const { forward, reverse, senses, folded } = layout({ preset });
+    const labels = resolveLabels({ preset }, "en");
 
-    expect(lists).toEqual([forward.front, forward.back, reverse.front, reverse.back, senses]);
+    expect(lists).toEqual([
+      forward.front,
+      forward.back,
+      reverse.front,
+      reverse.back,
+      senses,
+      folded,
+      [labels],
+    ]);
   });
 });
