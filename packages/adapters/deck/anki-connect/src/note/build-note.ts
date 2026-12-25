@@ -3,6 +3,7 @@ import { err, lemmaLanguage, ok, primaryLanguage } from "@w2d/core";
 import { escapeHtml } from "#format/escape-html.ts";
 import { formatWord } from "#format/format-word.ts";
 import { uniqueNonEmpty } from "#format/unique-non-empty.ts";
+import { chosenLanguage } from "#labels/labels-for.ts";
 import type { BuildNoteError, NoteDraft, NoteFormat, NoteSettings } from "./build-note.types.ts";
 import { buildTags } from "./build-tags.ts";
 import { NoteOptions } from "./note-options.schema.ts";
@@ -26,8 +27,10 @@ export function buildNote(
   const language = primaryLanguage(lemmaLang);
   const isSentence = entryType === "sentence" || entryType === "proverb";
 
-  const labelLanguages = { learning: lemmaLang, native: nativeLang, english: "en" };
-  const text = fillText(format, analysis, { language, labels: labelLanguages[labels] });
+  const text = fillText(format, analysis, {
+    language,
+    labels: chosenLanguage(labels, { learning: lemmaLang, native: nativeLang }),
+  });
   const sound = buildPronunciation(pronunciation, analysis.lemma, language);
   const meta = {
     v: text.version,

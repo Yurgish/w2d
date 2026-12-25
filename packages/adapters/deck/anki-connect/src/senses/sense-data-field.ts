@@ -1,4 +1,5 @@
-import { escapeHtml, unescapeHtml } from "#format/escape-html.ts";
+import { escapeHtml } from "#format/escape-html.ts";
+import { readJsonField } from "#format/read-json-field.ts";
 import { SenseData } from "./sense-data.schema.ts";
 
 export function writeSenseData(data: SenseData): string {
@@ -7,9 +8,5 @@ export function writeSenseData(data: SenseData): string {
 
 /** `undefined` if there is no data or somebody changed it: then the note cannot be rebuilt. */
 export function readSenseData(field: string): SenseData | undefined {
-  try {
-    return SenseData.safeParse(JSON.parse(unescapeHtml(field))).data;
-  } catch {
-    return undefined;
-  }
+  return readJsonField(field, SenseData);
 }
