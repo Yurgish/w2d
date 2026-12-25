@@ -5,6 +5,7 @@ import { labelLanguage, labelsFor } from "#labels/labels-for.ts";
 import { vocabV1 } from "#labels/vocab-v1.ts";
 import type { NoteFormat } from "#note/build-note.types.ts";
 import { writeSenseData } from "#senses/sense-data-field.ts";
+import { toSenseData } from "#senses/to-sense-data.ts";
 import { buildCommonFields, buildTextFields } from "./build-text-fields.ts";
 import { hashFields } from "./hash-fields.ts";
 
@@ -28,10 +29,11 @@ export function fillText(format: NoteFormat, analysis: Analysis, languages: Text
     };
   }
   const labels = labelLanguage(languages.labels);
-  const fields = buildTextFields(analysis, { language, labels: labelsFor(labels) });
+  const data = toSenseData(analysis);
+  const fields = buildTextFields(data, { language, labels: labelsFor(labels) });
   return {
     version: 3,
-    fields: { ...fields, SenseData: writeSenseData(analysis) },
+    fields: { ...fields, SenseData: writeSenseData(data) },
     meta: { labels, hashes: hashFields(fields) },
   };
 }

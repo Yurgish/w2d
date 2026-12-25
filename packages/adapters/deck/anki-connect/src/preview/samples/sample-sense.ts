@@ -1,16 +1,15 @@
-import type { Sense } from "@w2d/core";
-import type { SenseData } from "#senses/sense-data.schema.ts";
+import type { SenseData, StoredSense } from "#senses/sense-data.schema.ts";
 
 /** `target` is the learned word as it stands in the example. */
 export function sampleSense(
-  partOfSpeech: Sense["partOfSpeech"],
+  partOfSpeech: StoredSense["partOfSpeech"],
   translations: string[],
   [definition, definitionL1]: [string, string | null],
   examples: [text: string, translation: string, ...target: string[]][],
   more: Partial<
-    Pick<Sense, "synonyms" | "antonyms" | "register" | "domain" | "fixedPreposition">
+    Pick<StoredSense, "synonyms" | "antonyms" | "register" | "domain" | "fixedPreposition">
   > = {},
-): Sense {
+): StoredSense {
   return {
     partOfSpeech,
     fixedPreposition: null,

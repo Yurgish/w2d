@@ -1,7 +1,6 @@
-import type { Sense } from "@w2d/core";
 import type { Labels } from "#labels/labels.types.ts";
 import { rowClass } from "./row-class.ts";
-import type { SenseData } from "./sense-data.schema.ts";
+import type { SenseData, StoredSense } from "./sense-data.schema.ts";
 import { SENSE_PARTS } from "./sense-parts.ts";
 
 /** All parts are written: the styles of the note type hide the ones that are turned off. */
@@ -11,7 +10,7 @@ export function buildSenses({ senses }: Pick<SenseData, "senses">, labels: Label
   return `<div class="${name}">${senses.map((sense) => buildSense(sense, labels)).join("")}</div>`;
 }
 
-function buildSense(sense: Sense, labels: Labels): string {
+function buildSense(sense: StoredSense, labels: Labels): string {
   const classes = ["sense"];
   const contents = new Map(
     SENSE_PARTS.map(({ id, content }) => [id, content?.(sense, labels) ?? ""]),

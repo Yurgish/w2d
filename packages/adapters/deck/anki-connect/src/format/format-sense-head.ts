@@ -1,5 +1,5 @@
-import type { Sense } from "@w2d/core";
 import type { Labels } from "#labels/labels.types.ts";
+import type { StoredSense } from "#senses/sense-data.schema.ts";
 import { escapeHtml } from "./escape-html.ts";
 
 /**
@@ -7,7 +7,7 @@ import { escapeHtml } from "./escape-html.ts";
  * all meanings have the same one, and the preposition when it is already in the word.
  */
 export function formatSenseHead(
-  { translations, fixedPreposition, partOfSpeech }: Sense,
+  { translations, fixedPreposition, partOfSpeech }: StoredSense,
   labels: Labels,
 ): string {
   return [
