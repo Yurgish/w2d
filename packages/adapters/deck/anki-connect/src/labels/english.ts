@@ -1,0 +1,50 @@
+import type { Labels } from "./labels.types.ts";
+
+export const english: Labels = {
+  partOfSpeech: {
+    noun: "noun",
+    verb: "verb",
+    adjective: "adjective",
+    adverb: "adverb",
+    pronoun: "pronoun",
+    preposition: "preposition",
+    conjunction: "conjunction",
+    interjection: "interjection",
+    numeral: "numeral",
+    particle: "particle",
+    phrase: "phrase",
+    other: "",
+  },
+  entryType: {
+    collocation: "collocation",
+    phrasal_verb: "phrasal verb",
+    idiom: "idiom",
+    proverb: "proverb",
+    sentence: "sentence",
+  },
+  gender: {
+    m: "masculine",
+    f: "feminine",
+    n: "neuter",
+    common: "common gender",
+  },
+  register: {
+    formal: "formal",
+    informal: "informal",
+    slang: "slang",
+    archaic: "archaic",
+    vulgar: "vulgar",
+    technical: "technical",
+  },
+  forms: {
+    plural: "plural",
+    genitive: "genitive",
+    past: "past",
+    participle: "participle",
+    "past participle": "past participle",
+    comparative: "comparative",
+    superlative: "superlative",
+    feminine: "feminine",
+  },
+  literally: "literally",
+};

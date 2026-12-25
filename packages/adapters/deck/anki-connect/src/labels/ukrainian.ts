@@ -1,0 +1,50 @@
+import type { Labels } from "./labels.types.ts";
+
+export const ukrainian: Labels = {
+  partOfSpeech: {
+    noun: "іменник",
+    verb: "дієслово",
+    adjective: "прикметник",
+    adverb: "прислівник",
+    pronoun: "займенник",
+    preposition: "прийменник",
+    conjunction: "сполучник",
+    interjection: "вигук",
+    numeral: "числівник",
+    particle: "частка",
+    phrase: "вислів",
+    other: "",
+  },
+  entryType: {
+    collocation: "словосполучення",
+    phrasal_verb: "фразове дієслово",
+    idiom: "ідіома",
+    proverb: "прислів’я",
+    sentence: "речення",
+  },
+  gender: {
+    m: "чоловічий рід",
+    f: "жіночий рід",
+    n: "середній рід",
+    common: "спільний рід",
+  },
+  register: {
+    formal: "формальне",
+    informal: "розмовне",
+    slang: "сленг",
+    archaic: "застаріле",
+    vulgar: "вульгарне",
+    technical: "спеціальне",
+  },
+  forms: {
+    plural: "множина",
+    genitive: "родовий відмінок",
+    past: "минулий час",
+    participle: "дієприкметник",
+    "past participle": "дієприкметник минулого часу",
+    comparative: "вищий ступінь",
+    superlative: "найвищий ступінь",
+    feminine: "жіноча форма",
+  },
+  literally: "дослівно",
+};

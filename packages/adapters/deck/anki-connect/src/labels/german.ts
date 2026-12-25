@@ -1,0 +1,50 @@
+import type { Labels } from "./labels.types.ts";
+
+export const german: Labels = {
+  partOfSpeech: {
+    noun: "Nomen",
+    verb: "Verb",
+    adjective: "Adjektiv",
+    adverb: "Adverb",
+    pronoun: "Pronomen",
+    preposition: "Präposition",
+    conjunction: "Konjunktion",
+    interjection: "Interjektion",
+    numeral: "Zahlwort",
+    particle: "Partikel",
+    phrase: "Wendung",
+    other: "",
+  },
+  entryType: {
+    collocation: "Kollokation",
+    phrasal_verb: "Phrasal Verb",
+    idiom: "Redewendung",
+    proverb: "Sprichwort",
+    sentence: "Satz",
+  },
+  gender: {
+    m: "Maskulinum",
+    f: "Femininum",
+    n: "Neutrum",
+    common: "Utrum",
+  },
+  register: {
+    formal: "formell",
+    informal: "umgangssprachlich",
+    slang: "Slang",
+    archaic: "veraltet",
+    vulgar: "vulgär",
+    technical: "fachsprachlich",
+  },
+  forms: {
+    plural: "Plural",
+    genitive: "Genitiv",
+    past: "Präteritum",
+    participle: "Partizip",
+    "past participle": "Partizip II",
+    comparative: "Komparativ",
+    superlative: "Superlativ",
+    feminine: "weibliche Form",
+  },
+  literally: "wörtlich",
+};
