@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { CARD_BLOCKS } from "#card-blocks/card-blocks.ts";
+import { reverse } from "#card-kinds/kinds/reverse.ts";
+import { ruleFor } from "#card-kinds/rule-for.ts";
 import { CardSettings } from "#card-layout/card-settings.schema.ts";
 import { PRESETS } from "#card-layout/presets.ts";
 import { resolveLayout } from "#card-layout/resolve-layout.ts";
@@ -84,8 +86,8 @@ describe("createNoteType", () => {
   });
 
   it("does not give the answer away on the reversed card", () => {
-    const everything = CARD_BLOCKS.flatMap(({ id, sides }) =>
-      sides["reverse.front"] === "forbidden" ? [] : id,
+    const everything = CARD_BLOCKS.flatMap((block) =>
+      ruleFor(block, reverse, "front") === "forbidden" ? [] : block.id,
     );
     const { front } = cards({ reverse: { front: everything } }).reverse;
 

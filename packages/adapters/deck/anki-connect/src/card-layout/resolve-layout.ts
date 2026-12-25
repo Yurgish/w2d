@@ -1,4 +1,5 @@
 import { primaryLanguage } from "@w2d/core";
+import { mapCards } from "#card-kinds/map-cards.ts";
 import type { CardLayout } from "./card-layout.types.ts";
 import type { CardSettings, LayoutSettings } from "./card-settings.schema.ts";
 import { DEFAULT_PRESET, PRESETS } from "./presets.ts";
@@ -10,19 +11,12 @@ export function resolveLayout(settings: CardSettings, language: string): CardLay
   return replaceLists(own.preset ? PRESETS[own.preset] : common, own);
 }
 
-function replaceLists(
-  layout: CardLayout,
-  { forward, reverse, senses }: LayoutSettings,
-): CardLayout {
+function replaceLists(layout: CardLayout, settings: LayoutSettings): CardLayout {
   return {
-    forward: {
-      front: forward?.front ?? layout.forward.front,
-      back: forward?.back ?? layout.forward.back,
-    },
-    reverse: {
-      front: reverse?.front ?? layout.reverse.front,
-      back: reverse?.back ?? layout.reverse.back,
-    },
-    senses: senses ?? layout.senses,
+    ...mapCards(({ id }) => ({
+      front: settings[id]?.front ?? layout[id].front,
+      back: settings[id]?.back ?? layout[id].back,
+    })),
+    senses: settings.senses ?? layout.senses,
   };
 }

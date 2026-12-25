@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
+import { blockList } from "#card-kinds/block-list.schema.ts";
+import type { CardKindId } from "#card-kinds/card-kinds.ts";
+import { CARD_KINDS } from "#card-kinds/card-kinds.ts";
 import { CARD_FIELDS } from "#note/note-fields.ts";
-import { blockList } from "./block-list.schema.ts";
 import { CARD_BLOCKS } from "./card-blocks.ts";
-import type { CardSide } from "./card-sides.ts";
-import { CARD_SIDES } from "./card-sides.ts";
 
-/** One letter for each side, in the order of CARD_SIDES: Required, Optional, Forbidden, reDundant. */
+type CardSide = `${CardKindId}.${"front" | "back"}`;
+
+const SIDES = CARD_KINDS.flatMap((card) => [
+  { name: `${card.id}.front`, list: blockList(card, "front") } as const,
+  { name: `${card.id}.back`, list: blockList(card, "back") } as const,
+]);
+
+/** One letter for each side, in the order of the cards: Required, Optional, Forbidden, reDundant. */
 const RULES = {
   word: "RDFR",
   partOfSpeech: "OOOO",
@@ -27,8 +34,8 @@ const REQUIRED: Record<CardSide, string> = {
 };
 
 function problems(side: CardSide, ids: string[]): string[] {
-  const parsed = blockList(side).safeParse(ids);
-  return parsed.success ? [] : parsed.error.issues.map(({ message }) => message);
+  const parsed = SIDES.find(({ name }) => name === side)?.list.safeParse(ids);
+  return parsed?.success !== false ? [] : parsed.error.issues.map(({ message }) => message);
 }
 
 describe("card blocks", () => {
@@ -37,7 +44,7 @@ describe("card blocks", () => {
   });
 
   it.each(Object.entries(RULES))("allows %s only where it belongs", (id, rules) => {
-    for (const [index, side] of CARD_SIDES.entries()) {
+    for (const [index, { name: side }] of SIDES.entries()) {
       const others = REQUIRED[side].split(" ").filter((other) => other !== id);
       const allowed = "RO".includes(rules[index] ?? "");
 

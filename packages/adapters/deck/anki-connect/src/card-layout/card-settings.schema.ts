@@ -1,23 +1,20 @@
 import { primaryLanguage } from "@w2d/core";
 import { z } from "zod";
-import { blockList } from "#card-blocks/block-list.schema.ts";
+import { blockList } from "#card-kinds/block-list.schema.ts";
+import { mapCards } from "#card-kinds/map-cards.ts";
 import { SensePartList } from "#senses/sense-part-list.schema.ts";
 import { PRESET_IDS } from "./presets.ts";
 
 const LayoutSettings = z.strictObject({
   preset: z.enum(PRESET_IDS).optional(),
-  forward: z
-    .strictObject({
-      front: blockList("forward.front").optional(),
-      back: blockList("forward.back").optional(),
-    })
-    .optional(),
-  reverse: z
-    .strictObject({
-      front: blockList("reverse.front").optional(),
-      back: blockList("reverse.back").optional(),
-    })
-    .optional(),
+  ...mapCards((card) =>
+    z
+      .strictObject({
+        front: blockList(card, "front").optional(),
+        back: blockList(card, "back").optional(),
+      })
+      .optional(),
+  ),
   senses: SensePartList.optional(),
 });
 export type LayoutSettings = z.infer<typeof LayoutSettings>;
