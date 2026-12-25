@@ -1,6 +1,6 @@
 import type { Sense } from "@w2d/core";
-import { splitByTarget } from "@w2d/core";
 import { escapeHtml } from "./escape-html.ts";
+import { highlightTarget } from "./highlight-target.ts";
 
 const MAX_EXAMPLES = 3;
 
@@ -18,14 +18,7 @@ export function formatExamples(senses: readonly Sense[]): string {
     .join("");
 }
 
-function formatExample({ text, translation, targetParts }: Example): string {
-  // Without an exact match the example is still useful, only not highlighted.
-  const segments = splitByTarget(text, targetParts) ?? [{ text, isTarget: false }];
-  const html = segments
-    .map((segment) => {
-      const escaped = escapeHtml(segment.text);
-      return segment.isTarget ? `<b>${escaped}</b>` : escaped;
-    })
-    .join("");
-  return `<div class="example">${html}<div class="example-translation">${escapeHtml(translation)}</div></div>`;
+function formatExample(example: Example): string {
+  const translation = escapeHtml(example.translation);
+  return `<div class="example">${highlightTarget(example)}<div class="example-translation">${translation}</div></div>`;
 }
