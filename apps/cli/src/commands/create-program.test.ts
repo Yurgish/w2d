@@ -1,9 +1,10 @@
+import { readFile } from "node:fs/promises";
+import type { Command } from "commander";
 import { expect, it, vi } from "vitest";
 import { stubTerminal } from "#testing/stub-terminal.ts";
 import { createProgram } from "./create-program.ts";
 
-it("describes every environment variable and the commands in the help", () => {
-  const help = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+const program = () =>
   createProgram({
     configPath: "config.json",
     configureAudio: vi.fn(),
@@ -18,7 +19,11 @@ it("describes every environment variable and the commands in the help", () => {
     setup: vi.fn(),
     show: vi.fn(),
     terminal: stubTerminal().terminal,
-  }).outputHelp();
+  });
+
+it("describes every environment variable and the commands in the help", () => {
+  const help = vi.spyOn(process.stdout, "write").mockReturnValue(true);
+  program().outputHelp();
   const text = help.mock.calls.join("");
   help.mockRestore();
   for (const part of [
@@ -31,5 +36,29 @@ it("describes every environment variable and the commands in the help", () => {
     "Examples",
   ]) {
     expect(text).toContain(part);
+  }
+});
+
+/** Every command with its whole name, e.g. `config cards`. */
+function commandsOf(parent: Command, path = "w2d"): { name: string; command: Command }[] {
+  return parent.commands.flatMap((command) => {
+    const name = `${path} ${command.name()}`;
+    return [{ name, command }, ...commandsOf(command, name)];
+  });
+}
+
+it.each(commandsOf(program()))("has every option of $name in the docs", async (item) => {
+  const docs = await readFile(new URL("../../docs/commands.md", import.meta.url), "utf8");
+  const section = docs
+    .split(/^## /mu)
+    .find(
+      (text) =>
+        text.startsWith(`\`${item.name}\``) ||
+        /^`[^<[]*/u.exec(text)?.[0].trim() === `\`${item.name}`,
+    );
+
+  expect(section).toBeDefined();
+  for (const { long } of item.command.options) {
+    expect(section).toMatch(new RegExp(`^\\| [^|]*${long}\\b`, "mu"));
   }
 });

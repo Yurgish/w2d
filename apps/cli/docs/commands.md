@@ -166,6 +166,30 @@ w2d config deck "w2d::German"
 
 `::` puts a deck inside another one. Only new notes go to the new deck; the cards you made stay where they are.
 
+## `w2d config cards [preset]`
+
+Chooses what the cards of the language you learn show, also the ones you already have. Your notes and your review history do not change, only the templates and the styles of the note type, e.g. `words2deck German`.
+
+```bash
+w2d config cards                         # look at them in the browser and choose
+w2d config cards minimal                 # without questions: minimal, standard, or full
+w2d config cards --apply                 # after you changed the settings by hand
+w2d config cards --undo                  # bring the old look back
+```
+
+| Option    | Meaning                                                                      |
+| --------- | ---------------------------------------------------------------------------- |
+| `--apply` | Update the cards in Anki after a change in the [settings](settings.md#cards) |
+| `--undo`  | Bring back how the cards looked before a change, and the settings they had   |
+
+Without options, a page with the cards of all [presets](settings.md#presets) opens in your browser. You choose one of them, or the blocks of each side yourself: then the page opens again with your cards next to the presets, and you take them, change something else, or leave everything as it was. The question about words like "noun" is only for new cards. Everything is saved for the language you learn; other languages keep their look.
+
+If Anki is closed, the settings are saved, and `--apply` updates the cards later. `w2d add` tells when they have an older look than in the settings, for example after an update of w2d.
+
+**If you edited the templates or the styles in Anki,** they are not replaced without asking. In a terminal, `w2d config cards` asks whether to keep yours; with a preset or `--apply` it changes nothing and the exit code is 1. Cards from a newer version of w2d are never changed: update w2d first.
+
+**Before every change** the old look is saved in the folder `card-backups` next to the settings. There are three for each language: `--undo` asks which one to bring back, or takes the last one in a script. The look that was there takes its place, so a second `--undo` returns it.
+
 ## `w2d config audio [sources...]`
 
 Chooses where audio and transcriptions come from, in which order, or turns them off for the language you learn.

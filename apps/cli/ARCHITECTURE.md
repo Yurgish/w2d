@@ -2,16 +2,16 @@
 
 The packages around it: [ARCHITECTURE.md](../../ARCHITECTURE.md). In `src/` folders are grouped by role:
 
-| Folder             | What is there                                                                                                                                                | May import                                                 |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| `index.ts`         | Puts the program together, catches unexpected errors                                                                                                         | everything                                                 |
-| `commands/<name>/` | One command: its flags and its scenario; `add/format/` also has `w2d format`, which is the same scenario with the division always on                         | its own files, `adapters/`, `present/`, `shared/`          |
-| `composition/`     | Reads the environment, creates adapters, finds out the cause of an error                                                                                     | everything except `index.ts` and `dev/`                    |
-| `adapters/`        | What only the CLI needs: terminal, log, config file, key lookup                                                                                              | `present/`, `shared/`                                      |
-| `present/`         | Typed data to text, no I/O: `add-result/` for `w2d add`, `add-list/` for its lists, `attempt/` for `w2d why`, `errors/`, the rest is shared                  | `shared/`, `*.schema.ts` and `*.types.ts` from `adapters/` |
-| `shared/`          | Types and small functions for all of them                                                                                                                    | no other folder                                            |
-| `testing/`         | Stubs for tests                                                                                                                                              | types from any folder                                      |
-| `dev/`             | Scripts behind `pnpm dev:cli` and `dev:cli:reset`; `package/`: the build and check of the npm package; `list-check/`: the program against a fake AI and Anki | everything                                                 |
+| Folder             | What is there                                                                                                                                                                                                      | May import                                                 |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
+| `index.ts`         | Puts the program together, catches unexpected errors                                                                                                                                                               | everything                                                 |
+| `commands/<name>/` | One command: its flags and its scenario; `add/format/` also has `w2d format`, which is the same scenario with the division always on                                                                               | its own files, `adapters/`, `present/`, `shared/`          |
+| `composition/`     | Reads the environment, creates adapters, finds out the cause of an error                                                                                                                                           | everything except `index.ts` and `dev/`                    |
+| `adapters/`        | What only the CLI needs: terminal, log, config file, key lookup                                                                                                                                                    | `present/`, `shared/`                                      |
+| `present/`         | Typed data to text, no I/O: `add-result/` for `w2d add`, `add-list/` for its lists, `attempt/` for `w2d why`, `errors/`, the rest is shared                                                                        | `shared/`, `*.schema.ts` and `*.types.ts` from `adapters/` |
+| `shared/`          | Types and small functions for all of them                                                                                                                                                                          | no other folder                                            |
+| `testing/`         | Stubs for tests                                                                                                                                                                                                    | types from any folder                                      |
+| `dev/`             | Scripts behind `pnpm dev:cli` and `dev:cli:reset`; `package/`: the build and check of the npm package; `list-check/`: the program against a fake AI and Anki; `cards-check/`: the look of the cards in a fake Anki | everything                                                 |
 
 ## Rules
 
@@ -47,6 +47,12 @@ commands/add/list/   → core addWords (order, questions at the end) → recordA
 `find-mixed-lines.ts` (`adapters/word-list/`) only guesses, so `add --file` asks before the AI divides the list. What the AI made of it is shown and then added or saved next to the list as `<name>.w2d.txt`: it is not kept anywhere else, because the words go to `left.jsonl` anyway.
 
 `sort-result.ts` decides from a `Diagnosis` whether to stop, to keep the word for `--left`, or to give it up. Words that are left are in `left.jsonl` (`adapters/left-words/`): the whole list is written before the first word, and a line is added for each finished one. The file is only appended to, so it survives Ctrl+C and a second window.
+
+## The look of the cards
+
+`load-deck-settings.ts` (`composition/anki/`) is the only place that makes the note type out of the settings and `cards.css`, so `add` and `config cards` always mean the same look.
+
+The styles end with a line that has the version and the hash of the look. By it `checkNoteType` tells an old look, which can be replaced, from one that the user edited. `open-cards.ts` (`composition/cards/`) is the only way to change the look, and it writes a backup first (`adapters/card-backups/`): if this fails, nothing changes in Anki.
 
 ## The log
 

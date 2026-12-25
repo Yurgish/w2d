@@ -37,6 +37,11 @@ pnpm dev:cards en    # English ones
 
 It opens a page with the cards of all presets side by side; at the top you choose the word and the background. It needs neither Anki nor the AI.
 
+After a change of the templates or the styles:
+
+1. Update their hash in the tests: `pnpm build`, then `pnpm exec vitest run -u` in `packages/adapters/deck/anki-connect`. If the change is ready for a release, raise `TEMPLATE_VERSION` too.
+2. See it on real cards: `pnpm dev:cli config cards --apply` updates the note type `(dev)`, so your own cards stay as they are.
+
 A browser does not show what the apps of Anki do with our HTML, so after a change of the markup or the styles look at it there too, also on a phone. Next to the page, in `.sandbox/cards/`, there is one finished card:
 
 1. In Anki open Tools → Manage Note Types → Add → Clone: Basic, then Cards.

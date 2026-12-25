@@ -81,7 +81,7 @@ A card is made of blocks. Choose a preset, or write your own lists:
 
 Every setting is optional. A list replaces the same list of the preset, and its order is the order on the card.
 
-Each language you learn has its own note type in Anki, e.g. `words2deck German`. `forward`, `reverse`, and `senses` are used only when it is created: changing them does not update an existing note type yet.
+Each language you learn has its own note type in Anki, e.g. `words2deck German`. After a change here run `w2d config cards --apply`: it updates also the cards you already have. [`w2d config cards`](commands.md#w2d-config-cards-preset) without options shows the cards and asks what to put on them.
 
 ### Blocks
 
@@ -134,11 +134,26 @@ Each language you learn has its own note type in Anki, e.g. `words2deck German`.
 
 `byLanguage` changes the cards of one language. Its key is the main code: `en`, also for `en-GB`. Without its own `preset` the language keeps your common lists; with it, it starts from that preset. `labels` does not belong to a preset.
 
+### Your own styles
+
+Write CSS in the file `cards.css` next to `config.json`. It goes after our styles on the cards of all languages, so it wins over them:
+
+```css
+.card {
+  font-size: 22px;
+}
+.block-word {
+  color: teal;
+}
+```
+
+A block has the class `block-<name>`, e.g. `block-forms`; most parts of a meaning have `part-<name>`, e.g. `part-synonyms`. Then run `w2d config cards --apply`. A change that you make in Anki itself works too, but w2d asks before it replaces the cards.
+
 ### In Anki
 
 - To correct a translation, edit the field `Senses`: the answer shows it. `Translation` is only the question of the reversed card.
 - Do not edit `SenseData` and `W2dMeta`: the program keeps its data there.
-- The colours come from the theme of Anki.
+- The colours come from the theme of Anki, unless you set them in `cards.css`.
 - Notes made before version 0.4 stay in `words2deck Vocab v1` with their old look. New words are compared with them too.
 - The settings of older versions, like `exampleOnFront` or `definitionLang`, still work.
 
