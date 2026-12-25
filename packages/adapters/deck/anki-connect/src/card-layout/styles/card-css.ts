@@ -16,11 +16,12 @@ export const CARD_CSS = `
 .card hr { width: 100%; margin: 1.5em 0; border: 0; border-top: 1px solid; }
  
 /* The question: one big line, small details right under it. */
-.block-word, .block-translation { font-size: 1.7em; font-weight: 700; line-height: 1.25; }
+.block-word, .block-translation { font-size: 1.7em; font-weight: 700; line-height: 1.25; text-wrap: balance; }
 .block-translation ol { display: inline-block; margin: 0; padding-left: 1.4em; text-align: left; }
 .block-translation li + li { margin-top: 0.25em; }
 .block-partOfSpeech, .block-reading { display: inline-block; margin: 0.35em 0.4em 0; font-size: 0.85em; }
 .block-audio { margin-top: 0.6em; }
+.replay-button svg { width: 32px; height: 32px; }
 .block-example { margin-top: 1.25em; font-style: italic; }
 .block-example > :not(.question-example) { display: none; }
 .block-example > .question-example + .question-example { margin-top: 0.5em; }
@@ -34,7 +35,7 @@ export const CARD_CSS = `
 .sense:only-child::before { display: none; }
 .sense-body { display: flex; flex: 1; flex-direction: column; gap: 0.4em; min-width: 0; }
 .sense-body > * { display: none; }
-.sense-head { font-size: 1.1em; line-height: 1.3; }
+.sense-head { font-size: 1.1em; line-height: 1.3; text-wrap: balance; }
 .part-translation { font-weight: 700; }
 .part-preposition, .part-partOfSpeech { margin-left: 0.3em; font-size: 0.8em; }
 .sense:only-child .part-preposition { display: none; }
@@ -45,8 +46,10 @@ export const CARD_CSS = `
 .sense:not(:only-child) .example:not(:first-child) { display: none; }
 .part-exampleTranslation { display: none; font-size: 0.85em; font-style: normal; }
  
-/* Under the meanings: smaller, with the same step between the blocks. */
+/* Around the meanings: smaller. The forms belong to the word when they are above. */
 .block-forms, .block-context, .block-notes { margin-top: 1.75em; font-size: 0.85em; }
+.block-forms:has(~ .block-senses) { margin-top: 0.6em; }
+.block-forms + .block-senses { margin-top: 1.25em; }
 .block-image { margin-top: 1.25em; }
 .block-context { font-style: italic; }
 .credits { margin-top: 0.4em; font-size: 0.65em; }
@@ -57,5 +60,6 @@ export const CARD_CSS = `
 @media (max-width: 480px) {
   .card { padding: 1em 1em 1.5em; font-size: 18px; }
   .block-word, .block-translation { font-size: 1.5em; }
+  .replay-button svg { width: 40px; height: 40px; }
 }
 `;

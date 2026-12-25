@@ -42,10 +42,10 @@ describe("SavedCardSettings", () => {
   it("adds the notes to both answers", () => {
     expect(layout({ notes: true })).toEqual({
       ...standard,
-      forward: { ...forward, back: ["senses", "forms", "context", "notes"] },
+      forward: { ...forward, back: ["forms", "senses", "context", "notes"] },
       reverse: {
         ...reverse,
-        back: ["word", "reading", "audio", "senses", "forms", "context", "notes"],
+        back: ["word", "reading", "audio", "forms", "senses", "context", "notes"],
       },
     });
   });

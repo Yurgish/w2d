@@ -121,9 +121,9 @@ Each language you learn has its own note type in Anki, e.g. `words2deck German`.
 | List            | `minimal`                         | `standard`                                                            | `full`                                                                                                         |
 | --------------- | --------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
 | `forward.front` | `word` `audio`                    | `word` `partOfSpeech` `reading` `audio` `example`                     | `word` `partOfSpeech` `reading` `audio` `example`                                                              |
-| `forward.back`  | `senses` `reading`                | `senses` `forms` `context`                                            | `senses` `forms` `context` `notes` `image`                                                                     |
+| `forward.back`  | `senses` `reading`                | `forms` `senses` `context`                                            | `forms` `senses` `context` `notes` `image`                                                                     |
 | `reverse.front` | `translation`                     | `translation` `partOfSpeech`                                          | `translation` `partOfSpeech`                                                                                   |
-| `reverse.back`  | `word` `audio` `senses` `reading` | `word` `reading` `audio` `senses` `forms` `context`                   | `word` `reading` `audio` `senses` `forms` `context` `notes` `image`                                            |
+| `reverse.back`  | `word` `audio` `senses` `reading` | `word` `reading` `audio` `forms` `senses` `context`                   | `word` `reading` `audio` `forms` `senses` `context` `notes` `image`                                            |
 | `senses`        | `translation` `examples`          | `translation` `definition` `examples` `exampleTranslation` `synonyms` | `translation` `definition` `definitionNative` `examples` `exampleTranslation` `synonyms` `antonyms` `register` |
 
 ### Labels
