@@ -27,6 +27,11 @@ export function cardBackupsFolder(env: NodeJS.ProcessEnv, platform: NodeJS.Platf
   return join(dirname(configPath(env, platform)), "card-backups");
 }
 
+/** The old notes, from before `w2d migrate`. */
+export function noteBackupsFolder(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
+  return join(dirname(configPath(env, platform)), "migrate-backups");
+}
+
 /** Big downloaded files: they stay on this computer and do not roam with the settings. */
 export function piperFolder(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
   if (platform === "win32") {

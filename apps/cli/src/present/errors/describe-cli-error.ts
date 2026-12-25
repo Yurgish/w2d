@@ -72,6 +72,8 @@ export function describeCliError(error: CliError): string {
 
     case "no_terminal":
       return `Run in a terminal to answer: ${error.question}`;
+    case "confirmation_missing":
+      return "Nothing was changed: run it in a terminal to answer, or add --yes";
     case "cancelled":
       return "Cancelled, nothing was changed";
   }

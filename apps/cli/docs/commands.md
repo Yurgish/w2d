@@ -232,6 +232,26 @@ The files are in `%LOCALAPPDATA%\w2d\piper` on Windows, `~/Library/Application S
 
 `w2d add` never downloads anything: if the voice is in the settings but its files are missing, it warns and adds the words without it. After a list, words without audio get a hint about this command.
 
+## `w2d migrate`
+
+Updates the notes you already have to how w2d writes them now, e.g. after an update of w2d or when you choose another language of the labels. It takes the data that each note keeps inside, so it needs no AI. Your reviews, the audio, the pictures, the sentence of yours, and the tags stay as they are.
+
+```bash
+w2d migrate                              # show what will change, then ask
+w2d migrate --yes                        # without questions
+```
+
+Before the change it shows how many notes are out of date and an example, and asks. Then it saves two copies in `migrate-backups` next to `config.json`: the old texts and the whole deck with its reviews.
+
+| Option              | Meaning                                                                   |
+| ------------------- | ------------------------------------------------------------------------- |
+| `-y, --yes`         | Do not ask. Without a terminal and without this option nothing is changed |
+| `-d, --deck <name>` | Another deck than in the settings                                         |
+
+A field that you edited in Anki stays as you wrote it, and so do notes that cannot be read or that a newer version of w2d wrote. The command names all of them.
+
+To get the deck back, import the last `.apkg` file from `migrate-backups` in Anki and choose to update notes "Always": with "If newer" nothing comes back. The last three such files are kept.
+
 ## `w2d why [text]`
 
 Explains how a word was added, or why it was not: answers of the AI, all pronunciations that were found, your answers, and errors. With a word it shows every attempt to add it, without a word the last attempt.

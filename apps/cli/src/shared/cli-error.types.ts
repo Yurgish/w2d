@@ -37,6 +37,7 @@ export type CliError =
   | { readonly code: "list_line_without_word"; readonly line: number }
   | { readonly code: "no_terminal"; readonly question: string }
   | { readonly code: "cancelled" }
+  | { readonly code: "confirmation_missing" }
   | { readonly code: "piper_not_ready" | "piper_unsupported" | "settings_missing" }
   | { readonly code: "deck_name_empty" | "preset_and_option" | "no_card_backup" }
   | { readonly code: "piper_no_voices"; readonly language: string }

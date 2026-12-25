@@ -13,6 +13,7 @@ const program = () =>
     configureModel: vi.fn(),
     configurePiper: vi.fn(),
     logPath: "log.jsonl",
+    migrate: vi.fn(),
     openFile: vi.fn(),
     prepareAdd: vi.fn(),
     readText: vi.fn(),
