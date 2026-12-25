@@ -3,27 +3,55 @@
  * is smaller.
  */
 export const CARD_CSS = `
-.card { font: 20px/1.5 arial, sans-serif; text-align: center; }
+.card {
+  max-width: 34em;
+  margin: 0 auto;
+  padding: 1.25em 1em 2em;
+  box-sizing: border-box;
+  font: 20px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  text-align: center;
+  overflow-wrap: break-word;
+}
 .card img { max-width: 100%; }
-.block-word, .block-translation { font-size: 1.5em; font-weight: bold; line-height: 1.3; }
-.block-partOfSpeech, .block-reading, .block-forms, .block-notes { font-size: 0.85em; }
-.block-example, .block-context, .block-forms, .block-notes, .block-image { margin-top: 1em; }
-.block-context { font-size: 0.85em; font-style: italic; }
-.block-translation ol { display: inline-block; margin: 0; padding-left: 1.5em; text-align: left; }
-.credits { font-size: 0.6em; }
-.credits summary, .part-exampleTranslation summary { cursor: pointer; list-style: none; }
-
+.card hr { width: 100%; margin: 1.5em 0; border: 0; border-top: 1px solid; }
+ 
+/* The question: one big line, small details right under it. */
+.block-word, .block-translation { font-size: 1.7em; font-weight: 700; line-height: 1.25; }
+.block-translation ol { display: inline-block; margin: 0; padding-left: 1.4em; text-align: left; }
+.block-translation li + li { margin-top: 0.25em; }
+.block-partOfSpeech, .block-reading { display: inline-block; margin: 0.35em 0.4em 0; font-size: 0.85em; }
+.block-audio { margin-top: 0.6em; }
+.block-example { margin-top: 1.25em; font-style: italic; }
 .block-example > :not(.question-example) { display: none; }
-.part-exampleTranslation { display: none; font-size: 0.85em; }
-
-.senses { max-width: 32em; margin: 0 auto; text-align: left; counter-reset: sense; }
-.block-senses { margin-bottom: 1em; }
-.sense { display: flex; gap: 0.6em; margin-top: 0.8em; counter-increment: sense; }
-.sense::before { content: counter(sense); font-weight: bold; }
+.block-example > .question-example + .question-example { margin-top: 0.5em; }
+ 
+/* The meanings: the text is on the left, but the whole column is in the middle. */
+.senses { width: fit-content; max-width: 100%; margin: 0 auto; text-align: left; counter-reset: sense; }
+.sense { display: flex; gap: 0.4em; counter-increment: sense; }
+.sense + .sense { margin-top: 1.5em; }
+.sense::before { flex: none; min-width: 1.2em; content: counter(sense) "."; font-weight: 700; line-height: 1.43; }
+.sense:only-child { text-align: center; }
 .sense:only-child::before { display: none; }
-.sense-body { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.sense-body { display: flex; flex: 1; flex-direction: column; gap: 0.4em; min-width: 0; }
 .sense-body > * { display: none; }
-.part-translation { font-weight: bold; }
+.part-translation { font-size: 1.1em; font-weight: 700; line-height: 1.3; }
 .part-synonyms, .part-antonyms, .part-register { font-size: 0.85em; }
+.part-examples { font-style: italic; }
+.example + .example { margin-top: 0.5em; }
 .sense:not(:only-child) .example:not(:first-child) { display: none; }
+.part-exampleTranslation { display: none; font-size: 0.85em; font-style: normal; }
+ 
+/* Under the meanings: smaller, with the same step between the blocks. */
+.block-forms, .block-context, .block-notes { margin-top: 1.75em; font-size: 0.85em; }
+.block-image { margin-top: 1.25em; }
+.block-context { font-style: italic; }
+.credits { margin-top: 0.4em; font-size: 0.65em; }
+.credits summary, .part-exampleTranslation summary { cursor: pointer; list-style: none; }
+.credits summary::-webkit-details-marker,
+.part-exampleTranslation summary::-webkit-details-marker { display: none; }
+ 
+@media (max-width: 480px) {
+  .card { padding: 1em 1em 1.5em; font-size: 18px; }
+  .block-word, .block-translation { font-size: 1.5em; }
+}
 `;
