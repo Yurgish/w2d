@@ -1,10 +1,10 @@
 import type { Sense } from "@w2d/core";
 import { describe, expect, it } from "vitest";
 import { labelsFor } from "#labels/labels-for.ts";
+import haeuser from "#note/fixtures/haeuser-inflected.json" with { type: "json" };
+import ordeal from "#note/fixtures/ordeal.json" with { type: "json" };
 import { SenseData } from "#senses/sense-data.schema.ts";
 import { buildTextFields } from "./build-text-fields.ts";
-import haeuser from "./fixtures/haeuser-inflected.json" with { type: "json" };
-import ordeal from "./fixtures/ordeal.json" with { type: "json" };
 
 const house = SenseData.parse(haeuser);
 const trial = SenseData.parse(ordeal);

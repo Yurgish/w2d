@@ -1,8 +1,8 @@
 import { CARD_BLOCKS } from "#card-blocks/card-blocks.ts";
 import { CARD_KINDS } from "#card-kinds/card-kinds.ts";
+import type { CardLayout } from "#card-layout/card-layout.types.ts";
 import { SENSE_PARTS } from "#senses/sense-parts.ts";
 import { CARD_CSS } from "./card-css.ts";
-import type { CardLayout } from "./card-layout.types.ts";
 
 /** Notes have all parts of a meaning, so a change here applies to old cards too. */
 export function createCardCss(layout: CardLayout): string {

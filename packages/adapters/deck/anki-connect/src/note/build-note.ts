@@ -5,9 +5,9 @@ import { formatWord } from "#format/format-word.ts";
 import { uniqueNonEmpty } from "#format/unique-non-empty.ts";
 import type { BuildNoteError, NoteDraft, NoteFormat, NoteSettings } from "./build-note.types.ts";
 import { buildTags } from "./build-tags.ts";
-import { fillText } from "./fill-text.ts";
 import { NoteOptions } from "./note-options.schema.ts";
 import { buildPronunciation } from "./pronunciation/build-pronunciation.ts";
+import { fillText } from "./text/fill-text.ts";
 
 /** Stores everything the AI returned: the card templates decide what is shown. */
 export function buildNote(

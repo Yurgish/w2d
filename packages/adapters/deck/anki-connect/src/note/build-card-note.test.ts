@@ -6,8 +6,8 @@ import { readSenseData } from "#senses/sense-data-field.ts";
 import { buildNote } from "./build-note.ts";
 import type { NoteSettings } from "./build-note.types.ts";
 import haeuserJson from "./fixtures/haeuser-inflected.json" with { type: "json" };
-import { hashFields } from "./hash-fields.ts";
 import { CARD_FIELDS } from "./note-fields.ts";
+import { hashFields } from "./text/hash-fields.ts";
 
 const haeuser = Analysis.parse(haeuserJson);
 

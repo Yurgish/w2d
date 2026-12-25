@@ -3,8 +3,8 @@ import { formatExamples } from "#format/format-examples.ts";
 import { formatOldNotes } from "#format/format-notes.ts";
 import { labelLanguage, labelsFor } from "#labels/labels-for.ts";
 import { vocabV1 } from "#labels/vocab-v1.ts";
+import type { NoteFormat } from "#note/build-note.types.ts";
 import { writeSenseData } from "#senses/sense-data-field.ts";
-import type { NoteFormat } from "./build-note.types.ts";
 import { buildCommonFields, buildTextFields } from "./build-text-fields.ts";
 import { hashFields } from "./hash-fields.ts";
 

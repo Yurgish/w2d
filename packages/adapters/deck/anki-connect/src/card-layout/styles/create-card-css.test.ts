@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CardSettings } from "./card-settings.schema.ts";
+import { CardSettings } from "#card-layout/card-settings.schema.ts";
+import { PRESETS } from "#card-layout/presets.ts";
+import { resolveLayout } from "#card-layout/resolve-layout.ts";
 import { createCardCss } from "./create-card-css.ts";
-import { PRESETS } from "./presets.ts";
-import { resolveLayout } from "./resolve-layout.ts";
 
 function css(senses: string[]): string {
   return createCardCss(resolveLayout(CardSettings.parse({ senses }), "de"));

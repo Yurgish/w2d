@@ -3,7 +3,7 @@ import { renderBlocks } from "#card-blocks/render-blocks.ts";
 import type { CardKind } from "#card-kinds/card-kind.types.ts";
 import { CARD_KINDS } from "#card-kinds/card-kinds.ts";
 import type { CardLayout, CardSides } from "#card-layout/card-layout.types.ts";
-import { createCardCss } from "#card-layout/create-card-css.ts";
+import { createCardCss } from "#card-layout/styles/create-card-css.ts";
 import { CARD_FIELDS } from "#note/note-fields.ts";
 import { buildTemplate } from "./build-template.ts";
 import { GAP_TEMPLATE } from "./gap-template.ts";
