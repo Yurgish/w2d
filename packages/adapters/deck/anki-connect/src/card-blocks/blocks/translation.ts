@@ -4,6 +4,6 @@ export const translation = {
   id: "translation",
   field: "Translation",
   reveals: ["meaning"],
-  partOf: "senses",
+  partOf: { part: "translation", hides: "part" },
   content: "{{Translation}}",
 } as const satisfies CardBlock;

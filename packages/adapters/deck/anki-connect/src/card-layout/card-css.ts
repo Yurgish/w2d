@@ -26,6 +26,4 @@ export const CARD_CSS = `
 .part-translation { font-weight: bold; }
 .part-synonyms, .part-antonyms, .part-register { font-size: 0.85em; }
 .sense:not(:only-child) .example:not(:first-child) { display: none; }
-
-.answer.reverse .sense:only-child .part-translation { display: none; }
 `;

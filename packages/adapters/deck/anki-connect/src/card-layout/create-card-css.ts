@@ -1,11 +1,12 @@
 import { CARD_BLOCKS } from "#card-blocks/card-blocks.ts";
+import { CARD_KINDS } from "#card-kinds/card-kinds.ts";
 import { SENSE_PARTS } from "#senses/sense-parts.ts";
 import { CARD_CSS } from "./card-css.ts";
 import type { CardLayout } from "./card-layout.types.ts";
 
 /** Notes have all parts of a meaning, so a change here applies to old cards too. */
-export function createCardCss({ senses }: CardLayout): string {
-  const shown: readonly string[] = senses;
+export function createCardCss(layout: CardLayout): string {
+  const shown: readonly string[] = layout.senses;
   const rules = [
     ...shown.map((id, index) => showPart(".sense-body", id, index)),
     ...SENSE_PARTS.flatMap(({ id, fallback }) =>
@@ -13,13 +14,28 @@ export function createCardCss({ senses }: CardLayout): string {
         ? showPart(`.${fallback.className}`, fallback.part, shown.indexOf(id))
         : [],
     ),
-    ...CARD_BLOCKS.flatMap(({ id, repeatedIn }) =>
-      repeatedIn && shown.includes(repeatedIn) ? `.answer .block-${id} { display: none; }` : [],
-    ),
+    ...hideRepeats(layout),
   ];
   return `${CARD_CSS}\n${rules.join("\n")}\n`;
 }
 
 function showPart(parent: string, id: string, index: number): string {
   return `${parent} .part-${id} { display: block; order: ${index + 1}; }`;
+}
+
+/** The answer has the question inside, so what is on both would be there twice. */
+function hideRepeats(layout: CardLayout): string[] {
+  return CARD_BLOCKS.flatMap(({ id, partOf }) => {
+    if (!partOf || !layout.senses.includes(partOf.part)) {
+      return [];
+    }
+    if (partOf.hides === "block") {
+      return `.answer .block-${id} { display: none; }`;
+    }
+    return CARD_KINDS.flatMap((card) =>
+      layout[card.id].front.includes(id)
+        ? `.answer.${card.id} .sense:only-child .part-${partOf.part} { display: none; }`
+        : [],
+    );
+  });
 }

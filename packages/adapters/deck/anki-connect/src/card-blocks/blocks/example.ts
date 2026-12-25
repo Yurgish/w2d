@@ -4,7 +4,6 @@ export const example = {
   id: "example",
   field: "Examples",
   reveals: ["word"],
-  partOf: "senses",
-  repeatedIn: "examples",
+  partOf: { part: "examples", hides: "block" },
   content: "{{Examples}}",
 } as const satisfies CardBlock;

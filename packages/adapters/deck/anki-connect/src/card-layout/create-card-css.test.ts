@@ -63,6 +63,17 @@ describe("createCardCss", () => {
     expect(rule(css(["translation"]), repeated)).toContain("display: none");
   });
 
+  it("hides the translation of a single meaning on any card that shows it on the question", () => {
+    const { standard } = PRESETS;
+    const repeated = ".answer.forward .sense:only-child .part-translation";
+    const asked = { ...standard.forward, front: ["word", "translation"] } as const;
+
+    expect(rule(createCardCss({ ...standard, forward: asked }), repeated)).toContain(
+      "display: none",
+    );
+    expect(rule(createCardCss(standard), repeated)).toBe("");
+  });
+
   it("never shows a translation of an example on the question", () => {
     const styles = css(["translation", "examples", "exampleTranslation"]);
 
