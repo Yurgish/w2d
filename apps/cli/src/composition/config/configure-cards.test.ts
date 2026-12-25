@@ -1,5 +1,6 @@
 import { readFile, writeFile } from "node:fs/promises";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { openCardBackups } from "#adapters/card-backups/open-card-backups.ts";
 import type { CardsRequest } from "#commands/config/cards/cards-request.types.ts";
 import { GERMAN, openCardsPlayground } from "#dev/cards-check/open-cards-playground.ts";
 import { stubTerminal } from "#testing/stub-terminal.ts";
@@ -77,6 +78,33 @@ describe("--apply", () => {
     expect(await configure({ kind: "apply" })).toMatchObject(outcome("updated"));
     expect(forward()).not.toContain("{{Audio}}");
     expect(playground.look().css).toContain("color: teal");
+  });
+});
+
+describe("cards that the user edited in Anki", () => {
+  const edit = () => {
+    playground.look().css += "\n.mine {}";
+  };
+  const change = (...answers: string[]) =>
+    configure({ kind: "ask" }, "minimal", "native", ...answers);
+
+  it.each([["keep"], []])("stay unless the user agrees to replace them", async (...answers) => {
+    edit();
+    const before = structuredClone(playground.look());
+
+    expect(await change(...answers)).toMatchObject(outcome("kept"));
+    expect(playground.look()).toEqual(before);
+  });
+
+  it("are in the backup after the user replaces them", async () => {
+    edit();
+    const { css } = playground.look();
+
+    expect(await change("replace")).toMatchObject(outcome("updated"));
+    expect(playground.look().css).not.toContain(".mine");
+    expect(
+      await openCardBackups(playground.environment.cardBackupsFolder).read("de"),
+    ).toMatchObject({ value: { backups: [{ look: { css }, cards: { labels: "native" } }] } });
   });
 });
 

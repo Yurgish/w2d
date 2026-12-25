@@ -11,6 +11,7 @@ import { openPage } from "#adapters/terminal/open-page.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { CardsRequest } from "#commands/config/cards/cards-request.types.ts";
 import { askCards } from "#commands/setup/cards/ask-cards.ts";
+import { askReplaceEdited } from "#commands/setup/cards/ask-replace-edited.ts";
 import { applyCards } from "#composition/cards/apply-cards.ts";
 import { createShowPreview } from "#composition/cards/create-show-preview.ts";
 import type { Environment } from "#composition/environment/environment.types.ts";
@@ -53,5 +54,12 @@ export async function configureCards(
     ...file,
     cards: withLanguageCards(cards, profile.learningLang, own.value),
   }));
-  return saved.ok ? applyCards({ config: saved.value, previous }, environment) : saved;
+  if (!saved.ok) {
+    return saved;
+  }
+  return applyCards(
+    { config: saved.value, previous },
+    environment,
+    request.kind === "ask" ? (noteType) => askReplaceEdited(noteType, terminal) : undefined,
+  );
 }
