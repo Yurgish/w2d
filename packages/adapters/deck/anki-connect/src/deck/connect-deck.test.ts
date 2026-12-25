@@ -63,6 +63,7 @@ describe("connectDeck", () => {
         modelName: "words2deck Vocab v1",
         inOrderFields: [...NOTE_FIELDS],
         isCloze: false,
+        css: expect.stringMatching(/\/\* w2d:1:[\da-f]{8} \*\/$/u),
         cardTemplates: [{ Name: "Forward" }, { Name: "Reverse" }],
       },
     });
