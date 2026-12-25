@@ -4,13 +4,6 @@ import { createNoteType } from "./create-note-type.ts";
 import type { NoteType } from "./note-type.types.ts";
 import { signNoteType } from "./sign-note-type.ts";
 
-/**
- * What each version of the templates looks like. If this test fails, the look has changed:
- * when the last version is already released, raise TEMPLATE_VERSION and add a line,
- * otherwise update the last line.
- */
-const LOOKS: Record<string, string> = { 1: "c1bd9444 ee7ce62a a55b1591" };
-
 const template = { name: "Forward", front: "{{Word}}\n", back: "{{FrontSide}}" };
 const noteType: NoteType = {
   name: "words2deck German",
@@ -55,11 +48,20 @@ describe("signNoteType", () => {
     expect(new Set(hashes).size).toBe(hashes.length);
   });
 
+  // It fails when the look has changed. If this version is already released, raise
+  // TEMPLATE_VERSION first; then `vitest run -u` in this package writes the new hashes.
   it("has a new version for every released look", () => {
-    const looks = Object.values(PRESETS).map((layout) =>
-      signature(signNoteType(createNoteType(layout, "de"))),
-    );
+    const looks = Object.values(PRESETS).map((layout) => {
+      const { version, hash } = signature(signNoteType(createNoteType(layout, "de")));
+      return `${version}:${hash}`;
+    });
 
-    expect(LOOKS[looks[0]?.version ?? ""]).toBe(looks.map(({ hash }) => hash).join(" "));
+    expect(looks).toMatchInlineSnapshot(`
+      [
+        "1:c1bd9444",
+        "1:ee7ce62a",
+        "1:a55b1591",
+      ]
+    `);
   });
 });
