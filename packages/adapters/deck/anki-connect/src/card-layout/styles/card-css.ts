@@ -49,7 +49,8 @@ export const CARD_CSS = `
 /* Around the meanings: smaller. The forms belong to the word when they are above. */
 .block-forms, .block-context, .block-notes { margin-top: 1.75em; font-size: 0.85em; }
 .block-forms:has(~ .block-senses) { margin-top: 0.6em; }
-.block-forms + .block-senses { margin-top: 1.25em; }
+[class^="block-"] + .block-senses { margin-top: 1.25em; }
+.block-senses ~ .block-reading, .block-senses ~ .block-partOfSpeech { margin-top: 1.25em; }
 .block-image { margin-top: 1.25em; }
 .block-context { font-style: italic; }
 .credits { margin-top: 0.4em; font-size: 0.65em; }
