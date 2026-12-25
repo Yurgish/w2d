@@ -6,6 +6,7 @@ import { parseWordList } from "#adapters/word-list/parse-word-list.ts";
 import type { CommandDeps } from "#commands/commands.types.ts";
 import { formatListReport } from "#present/add-list/format-list-report.ts";
 import { formatAddResult } from "#present/add-result/format-add-result.ts";
+import { OLD_CARDS_HINT } from "#present/add-result/old-cards-hint.ts";
 import type { CommandOutput } from "#present/command-output.types.ts";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import { describeFailure } from "#present/errors/describe-failure.ts";
@@ -80,7 +81,7 @@ async function runAdd(
   const { add, isLogged } = prepared.value;
   if (!isList) {
     const result = await add({ text, ...(context && { context: context.join(" ") }) });
-    return ok(formatAddResult(result, isLogged));
+    return ok(await withCardsHint(formatAddResult(result, isLogged), prepared.value));
   }
   const chosen = listFile.value
     ? await wordsFromFile(listFile.value, { formatList: prepared.value.formatList, terminal })
@@ -92,7 +93,19 @@ async function runAdd(
     return ok(chosen.value.output);
   }
   const report = await prepared.value.addList(chosen.value.words, parallel);
-  return ok(formatListReport(report, isLogged, prepared.value.suggestsVoice));
+  const output = formatListReport(report, isLogged, prepared.value.suggestsVoice);
+  return ok(await withCardsHint(output, prepared.value));
+}
+
+/** Not after a failure: Anki may be closed, and the cards are not the main problem then. */
+async function withCardsHint(
+  output: CommandOutput,
+  { hasOldCards }: PreparedAdd,
+): Promise<CommandOutput> {
+  if (output.failed || !(await hasOldCards())) {
+    return output;
+  }
+  return { ...output, messages: [...output.messages, OLD_CARDS_HINT] };
 }
 
 async function readListFile(

@@ -4,7 +4,7 @@ import type { CardBackup } from "#adapters/card-backups/card-backup.schema.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 
-const time = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeStyle: "medium" });
+const time = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeStyle: "medium" });
 
 /** `backups` go from the newest one, which a script gets without a question. */
 export async function askBackup(

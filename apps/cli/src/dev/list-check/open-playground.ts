@@ -70,6 +70,7 @@ export async function openPlayground() {
       await writeFile(listPath, list);
       return start(["add", "--file", listPath]).finished;
     },
+    saveStyles: (css: string) => writeFile(join(folder, "w2d", "cards.css"), css),
     /** Writes the list but does not start the program. */
     async saveList(words: readonly string[]) {
       await writeFile(listPath, words.join("\n"));
