@@ -5,8 +5,8 @@ import type { Labels } from "#labels/labels.types.ts";
 export interface SensePart<Id extends string = string> {
   readonly id: Id;
   readonly required?: true;
-  /** The part that it belongs to: it is written there and cannot be shown without it. */
-  readonly inside?: string;
+  /** It can be chosen only together with this part. */
+  readonly needs?: string;
   /** Shown instead where this part is empty; the meaning gets the class `className`. */
   readonly fallback?: { readonly part: string; readonly className: string };
   /** HTML; empty if this meaning has nothing to show. */
