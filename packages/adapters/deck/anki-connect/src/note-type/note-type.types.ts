@@ -6,9 +6,13 @@ export interface CardTemplate {
   readonly back: string;
 }
 
-export interface NoteType {
-  readonly name: string;
-  readonly fields: readonly CardField[];
+/** What the user sees and can edit in Anki. */
+export interface CardLook {
   readonly templates: readonly CardTemplate[];
   readonly css: string;
+}
+
+export interface NoteType extends CardLook {
+  readonly name: string;
+  readonly fields: readonly CardField[];
 }
