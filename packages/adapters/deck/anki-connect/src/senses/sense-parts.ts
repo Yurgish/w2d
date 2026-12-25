@@ -5,8 +5,7 @@ import { uniqueNonEmpty } from "#format/unique-non-empty.ts";
 import type { Labels } from "#labels/labels.types.ts";
 import type { SensePart } from "./sense-part.types.ts";
 
-/** In the order of the menu and of the docs. */
-export const SENSE_PARTS = [
+const parts = [
   {
     id: "translation",
     required: true,
@@ -25,7 +24,10 @@ export const SENSE_PARTS = [
   { id: "antonyms", content: ({ antonyms }) => wordList("≠", antonyms) },
   { id: "register", content: describeUse },
 ] as const satisfies readonly SensePart[];
-export type SensePartId = (typeof SENSE_PARTS)[number]["id"];
+export type SensePartId = (typeof parts)[number]["id"];
+
+/** In the order of the menu and of the docs. */
+export const SENSE_PARTS: readonly SensePart<SensePartId>[] = parts;
 
 function wordList(sign: string, words: readonly string[]): string {
   const unique = uniqueNonEmpty(words);

@@ -9,8 +9,8 @@ import type { CardSide } from "./card-sides.ts";
 export type BlockRule = "required" | "optional" | "forbidden" | "redundant";
 
 /** A part of a card that the user can turn on, off, and move. */
-export interface CardBlock {
-  readonly id: string;
+export interface CardBlock<Id extends string = string> {
+  readonly id: Id;
   /** A note where it is empty has no such block. */
   readonly field: CardField;
   readonly sides: Readonly<Record<CardSide, BlockRule>>;

@@ -9,9 +9,9 @@ import { reading } from "./blocks/reading.ts";
 import { senses } from "./blocks/senses.ts";
 import { translation } from "./blocks/translation.ts";
 import { word } from "./blocks/word.ts";
+import type { CardBlock } from "./card-block.types.ts";
 
-/** In the order of the menu and of the docs. A new block is its own file and a line here. */
-export const CARD_BLOCKS = [
+const blocks = [
   word,
   partOfSpeech,
   reading,
@@ -24,4 +24,7 @@ export const CARD_BLOCKS = [
   notes,
   image,
 ] as const;
-export type BlockId = (typeof CARD_BLOCKS)[number]["id"];
+export type BlockId = (typeof blocks)[number]["id"];
+
+/** In the order of the menu and of the docs. A new block is its own file and a line above. */
+export const CARD_BLOCKS: readonly CardBlock<BlockId>[] = blocks;
