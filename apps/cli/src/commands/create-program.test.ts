@@ -7,6 +7,7 @@ it("describes every environment variable and the commands in the help", () => {
   createProgram({
     configPath: "config.json",
     configureAudio: vi.fn(),
+    configureCards: vi.fn(),
     configureDeck: vi.fn(),
     configureModel: vi.fn(),
     configurePiper: vi.fn(),

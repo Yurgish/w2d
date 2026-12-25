@@ -22,6 +22,11 @@ export function cardStylesPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform
   return join(dirname(configPath(env, platform)), "cards.css");
 }
 
+/** How the cards looked before a change, for `w2d config cards --undo`. */
+export function cardBackupsFolder(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
+  return join(dirname(configPath(env, platform)), "card-backups");
+}
+
 /** Big downloaded files: they stay on this computer and do not roam with the settings. */
 export function piperFolder(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
   if (platform === "win32") {

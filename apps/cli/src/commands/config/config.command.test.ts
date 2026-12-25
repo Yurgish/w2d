@@ -17,6 +17,13 @@ const configureModel = vi.fn<CommandDeps["configureModel"]>(async () =>
 const configureDeck = vi.fn<CommandDeps["configureDeck"]>(async () =>
   ok({ kind: "deck" as const, deck: "w2d::German" }),
 );
+const configureCards = vi.fn<CommandDeps["configureCards"]>(async () =>
+  ok({
+    kind: "cards" as const,
+    noteType: "words2deck German",
+    result: { state: "edited" as const },
+  }),
+);
 const configureAudio = vi.fn<CommandDeps["configureAudio"]>(async () =>
   ok({ kind: "audio" as const, sources: [] }),
 );
@@ -35,6 +42,7 @@ const run = (...args: string[]) =>
   configCommand({
     configPath,
     configureAudio,
+    configureCards,
     configureDeck,
     configureModel,
     configurePiper,
@@ -113,4 +121,25 @@ it("passes the model, the deck, and the sources on", async () => {
     messages: [{ kind: "success", text: "New notes get no audio and no transcriptions" }],
     failed: false,
   });
+});
+
+it("passes the look of the cards on and fails when Anki has the old one", async () => {
+  await run("cards");
+  await run("cards", "minimal");
+  await run("cards", "--apply");
+
+  expect(configureCards.mock.calls).toEqual([
+    [{ kind: "ask" }],
+    [{ kind: "preset", preset: "minimal" }],
+    [{ kind: "apply" }],
+  ]);
+  expect(show.mock.calls.at(-1)?.[0]).toMatchObject({ failed: true });
+});
+
+it("does not guess between a preset and an option", async () => {
+  configureCards.mockClear();
+  await run("cards", "minimal", "--apply");
+
+  expect(configureCards).not.toHaveBeenCalled();
+  expect(show.mock.calls[0]?.[0]).toMatchObject({ failed: true });
 });

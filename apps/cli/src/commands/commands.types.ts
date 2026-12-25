@@ -6,6 +6,7 @@ import type { ConfigOutcome } from "#present/config/config-outcome.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import type { AddOverrides, PreparedAdd } from "./add/add-word.types.ts";
 import type { AudioRequest } from "./config/audio/audio-request.types.ts";
+import type { CardsRequest } from "./config/cards/cards-request.types.ts";
 import type { DeckRequest } from "./config/deck/deck-request.types.ts";
 import type { ModelRequest } from "./config/model/model-request.types.ts";
 import type { PiperRequest } from "./config/piper/piper-request.types.ts";
@@ -14,6 +15,7 @@ import type { PiperRequest } from "./config/piper/piper-request.types.ts";
 export interface CommandDeps {
   readonly configPath: string;
   readonly configureAudio: (request: AudioRequest) => Promise<Result<ConfigOutcome, CliError>>;
+  readonly configureCards: (request: CardsRequest) => Promise<Result<ConfigOutcome, CliError>>;
   readonly configureDeck: (request: DeckRequest) => Promise<Result<ConfigOutcome, CliError>>;
   readonly configureModel: (request: ModelRequest) => Promise<Result<ConfigOutcome, CliError>>;
   readonly configurePiper: (request: PiperRequest) => Promise<Result<ConfigOutcome, CliError>>;
