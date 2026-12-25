@@ -27,7 +27,7 @@ export async function openDeck(
 
   const build = (
     entry: DeckEntry,
-    format: NoteFormat = noteFormat(noteType.fields),
+    format: NoteFormat = "by-language",
   ): Result<NoteDraft, DeckError> => {
     const note = buildNote(entry, format, settings);
     return note.ok ? note : err({ code: "rejected", message: `No note for "${entry.input.text}"` });
