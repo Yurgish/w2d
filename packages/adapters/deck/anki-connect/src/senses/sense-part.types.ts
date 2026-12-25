@@ -1,5 +1,5 @@
-import type { Sense } from "@w2d/core";
 import type { Labels } from "#labels/labels.types.ts";
+import type { StoredSense } from "#senses/sense-data.schema.ts";
 
 /** A part of one meaning that the user can turn on, off, and move. */
 export interface SensePart<Id extends string = string> {
@@ -14,5 +14,5 @@ export interface SensePart<Id extends string = string> {
   /** When both are shown, this part stays hidden until a tap on that one. */
   readonly openedBy?: string;
   /** HTML; empty if this meaning has nothing to show. */
-  readonly content?: (sense: Sense, labels: Labels) => string;
+  readonly content?: (sense: StoredSense, labels: Labels) => string;
 }

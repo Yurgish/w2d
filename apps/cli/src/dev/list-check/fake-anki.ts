@@ -1,3 +1,4 @@
+import { writeFileSync } from "node:fs";
 import { z } from "zod";
 import { startServer } from "./start-server.ts";
 
@@ -18,21 +19,33 @@ const Request = z.object({
       inOrderFields: z.array(z.string()).optional(),
       query: z.string().optional(),
       notes: z.array(z.number()).optional(),
+      path: z.string().optional(),
       note: z
         .object({
+          id: z.number().optional(),
+          deckName: z.string().default(""),
+          modelName: z.string().default(""),
           fields: Fields,
-          tags: z.array(z.string()),
-          options: z.object({ allowDuplicate: z.boolean() }),
+          tags: z.array(z.string()).default([]),
+          options: z.object({ allowDuplicate: z.boolean() }).default({ allowDuplicate: false }),
         })
         .optional(),
     })
     .default({}),
 });
 type Request = z.infer<typeof Request>;
-type Result = readonly (string | number | object)[] | object | number | null;
+type Result = readonly (string | number | object)[] | object | number | boolean | null;
 
 /** Anki wraps each value when it shows a note. */
 const Shown = z.string().transform((value) => ({ value }));
+
+export interface FakeNote {
+  readonly deckName: string;
+  readonly modelName: string;
+  readonly fields: Record<string, string>;
+  readonly tags: string[];
+  isDeleted?: boolean;
+}
 
 export interface Model {
   readonly fields: readonly string[];
@@ -40,11 +53,26 @@ export interface Model {
   css: string;
 }
 
-/** Enough of AnkiConnect to add words and to change their look. `open` is false while Anki is closed. */
+/** A search for a word looks at the word only, any other one at the deck and the note type. */
+function isFound({ deckName, modelName, fields }: FakeNote, query: string): boolean {
+  return query.includes('Word:"')
+    ? query.includes(`Word:"${fields.Word ?? ""}"`)
+    : query.startsWith(`deck:"${deckName}"`) && query.includes(`note:"${modelName}"`);
+}
+
+/** Enough of AnkiConnect to add words, to change their look, and to update notes. `open` is false while Anki is closed. */
 export async function startFakeAnki() {
   const models = new Map<string, Model>();
-  const notes: { readonly fields: Record<string, string>; readonly tags: string[] }[] = [];
-  const state = { open: true, requests: 0, onNote: (_count: number) => {} };
+  const notes: FakeNote[] = [];
+  const state = {
+    open: true,
+    requests: 0,
+    actions: [] as string[],
+    /** False if Anki answers that it did not save a copy of the deck. */
+    exports: true,
+    onNote: (_count: number) => {},
+    onUpdate: () => {},
+  };
   const wordOf = (fields: Record<string, string>) => fields.Word ?? "";
 
   function find(name = ""): Model {
@@ -99,15 +127,32 @@ export async function startFakeAnki() {
         return notes.length;
       }
       case "findNotes":
-        return notes.flatMap(({ fields }, index) =>
-          query.includes(`Word:"${wordOf(fields)}"`) ? [index + 1] : [],
+        return notes.flatMap((saved, index) =>
+          !saved.isDeleted && isFound(saved, query) ? [index + 1] : [],
         );
       case "notesInfo":
-        return notes.flatMap(({ fields, tags }, index) =>
-          params.notes?.includes(index + 1)
-            ? [{ noteId: index + 1, tags, fields: z.record(z.string(), Shown).parse(fields) }]
-            : [],
-        );
+        return notes.flatMap(({ fields, tags, isDeleted }, index) => {
+          if (!params.notes?.includes(index + 1)) {
+            return [];
+          }
+          return isDeleted
+            ? {}
+            : {
+                noteId: index + 1,
+                tags,
+                fields: z.record(z.string(), Shown).parse(fields),
+                cards: [index + 1001],
+              };
+        });
+      case "updateNoteFields":
+        Object.assign(notes[(note?.id ?? 0) - 1]?.fields ?? {}, note?.fields);
+        state.onUpdate();
+        return null;
+      case "exportPackage":
+        if (state.exports) {
+          writeFileSync(params.path ?? "", "a deck");
+        }
+        return state.exports;
       default:
         throw new Error(`The fake Anki does not know "${action}"`);
     }
@@ -121,11 +166,32 @@ export async function startFakeAnki() {
     }
     let reply: { result: Result; error: string | null };
     try {
-      reply = { result: answer(Request.parse(JSON.parse(body))), error: null };
+      const request = Request.parse(JSON.parse(body));
+      state.actions.push(request.action);
+      reply = { result: answer(request), error: null };
     } catch (error) {
       reply = { result: null, error: String(error) };
     }
     response.end(JSON.stringify(reply));
   });
-  return { ...server, state, models, words: () => notes.map(({ fields }) => wordOf(fields)) };
+
+  function findNote(word: string): FakeNote {
+    const found = notes.find(({ fields }) => wordOf(fields) === word);
+    if (!found) {
+      throw new Error(`There is no note "${word}"`);
+    }
+    return found;
+  }
+
+  return {
+    ...server,
+    state,
+    models,
+    words: () => notes.map(({ fields }) => wordOf(fields)),
+    /** Change its fields to edit it. */
+    note: findNote,
+    deleteNote(word: string) {
+      findNote(word).isDeleted = true;
+    },
+  };
 }

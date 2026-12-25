@@ -12,6 +12,7 @@ import { configurePiper } from "#composition/config/configure-piper.ts";
 import { createAdd } from "#composition/create-add.ts";
 import { createSetup } from "#composition/create-setup.ts";
 import { readEnvironment } from "#composition/environment/read-environment.ts";
+import { migrate } from "#composition/migrate/migrate.ts";
 import { describeFailure } from "#present/errors/describe-failure.ts";
 import { errorMessage } from "#shared/error-message.ts";
 
@@ -26,6 +27,7 @@ try {
     configureModel: (request) => configureModel(request, environment, terminal),
     configurePiper: (request) => configurePiper(request, environment, terminal),
     logPath: environment.logPath,
+    migrate: (request) => migrate(request, environment, terminal),
     openFile: (path) => openPage(path, environment.platform),
     prepareAdd: (overrides) => createAdd(overrides, environment, terminal),
     readText: (path) => readListText(path, process.stdin),

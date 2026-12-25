@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { labelsFor } from "#labels/labels-for.ts";
 import haeuser from "#note/fixtures/haeuser-inflected.json" with { type: "json" };
 import { buildSenses } from "./build-senses.ts";
-import { SenseData } from "./sense-data.schema.ts";
 import { SENSE_PARTS } from "./sense-parts.ts";
 
 const house = Analysis.parse(haeuser).senses[0] as Sense;
@@ -113,20 +112,5 @@ describe("buildSenses", () => {
     expect(html).toContain("&lt;i&gt;");
     expect(count(html, "<div")).toBe(count(html, "</div>"));
     expect(count(html, "<details")).toBe(count(html, "</details>"));
-  });
-});
-
-describe("SenseData", () => {
-  it("keeps what the text of a card is made of, and nothing else", () => {
-    expect(Object.keys(SenseData.parse(haeuser)).toSorted()).toEqual([
-      "article",
-      "entryType",
-      "forms",
-      "gender",
-      "inputFormNote",
-      "lemma",
-      "literalTranslation",
-      "senses",
-    ]);
   });
 });

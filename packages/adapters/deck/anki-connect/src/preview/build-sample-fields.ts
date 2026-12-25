@@ -1,5 +1,5 @@
 import type { LabelChoice } from "#labels/label-choice.schema.ts";
-import { labelsFor } from "#labels/labels-for.ts";
+import { chosenLanguage, labelsFor } from "#labels/labels-for.ts";
 import type { CardField } from "#note/note-fields.ts";
 import { buildTextFields } from "#note/text/build-text-fields.ts";
 import type { Sample } from "./samples/sample.types.ts";
@@ -13,9 +13,9 @@ export function buildSampleFields(
   language: string,
   labels: LabelChoice,
 ): Partial<Record<CardField, string>> {
-  const labelLanguages = { learning: language, native: SAMPLE_NATIVE, english: "en" };
+  const labelLanguage = chosenLanguage(labels, { learning: language, native: SAMPLE_NATIVE });
   return {
-    ...buildTextFields(data, { language, labels: labelsFor(labelLanguages[labels]) }),
+    ...buildTextFields(data, { language, labels: labelsFor(labelLanguage) }),
     Reading: reading,
     Context: context,
     // Anki has a button here.

@@ -54,6 +54,12 @@ commands/add/list/   → core addWords (order, questions at the end) → recordA
 
 The styles end with a line that has the version and the hash of the look. By it `checkNoteType` tells an old look, which can be replaced, from one that the user edited. `open-cards.ts` (`composition/cards/`) is the only way to change the look, and it writes a backup first (`adapters/card-backups/`): if this fails, nothing changes in Anki.
 
+## Old notes
+
+`w2d migrate` writes the fields of a note again from the data inside it. What is out of date is decided by `compareNote`, and what to bring back by `restoreNote`: both are pure functions of `deck/anki-connect`. A field whose hash is not the one that we wrote was edited by the user, so neither of them touches it.
+
+Before the first change there are two copies in `migrate-backups` (`adapters/note-backups/`): the old fields, which `--undo` reads, and the deck as `.apkg`, only for an import by hand. If one of them fails, nothing changes in Anki. Both directions write through `write-notes.ts`, which stops at the first problem; the next run finds by itself what is left.
+
 ## The log
 
 Every attempt to add a word is a line of JSON in `log.jsonl` (`adapters/attempt-log/attempt.schema.ts`). The log watches the dependencies of `addWord` from outside (`watch-deps.ts`), so the core knows nothing about it. Lines of another version are skipped.

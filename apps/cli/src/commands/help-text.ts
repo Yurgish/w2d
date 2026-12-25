@@ -12,6 +12,7 @@ Examples:
   w2d why ordeal
   w2d why ordeal --details
   w2d config --open
+  w2d migrate
 
 Environment variables, none of them is required:
   W2D_GEMINI_API_KEY  key of Gemini, used instead of the one saved by setup

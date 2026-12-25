@@ -48,7 +48,11 @@
                       "listDecks",
                       "checkNoteType",
                       "writeLook",
-                      "openDeck"
+                      "openDeck",
+                      "readNotes",
+                      "readNotesById",
+                      "updateNote",
+                      "exportDeck"
                     ],
                     "message": "Only src/composition/ creates and calls adapters."
                   },
@@ -95,7 +99,11 @@
                       "listDecks",
                       "checkNoteType",
                       "writeLook",
-                      "openDeck"
+                      "openDeck",
+                      "readNotes",
+                      "readNotesById",
+                      "updateNote",
+                      "exportDeck"
                     ],
                     "message": "Only src/composition/ creates and calls adapters."
                   },
@@ -150,7 +158,11 @@
                       "listDecks",
                       "checkNoteType",
                       "writeLook",
-                      "openDeck"
+                      "openDeck",
+                      "readNotes",
+                      "readNotesById",
+                      "updateNote",
+                      "exportDeck"
                     ],
                     "message": "Only src/composition/ creates and calls adapters."
                   },
@@ -203,7 +215,11 @@
                       "listDecks",
                       "checkNoteType",
                       "writeLook",
-                      "openDeck"
+                      "openDeck",
+                      "readNotes",
+                      "readNotesById",
+                      "updateNote",
+                      "exportDeck"
                     ],
                     "message": "Only src/composition/ creates and calls adapters."
                   },
@@ -275,7 +291,11 @@
                       "listDecks",
                       "checkNoteType",
                       "writeLook",
-                      "openDeck"
+                      "openDeck",
+                      "readNotes",
+                      "readNotesById",
+                      "updateNote",
+                      "exportDeck"
                     ],
                     "message": "Only src/composition/ creates and calls adapters."
                   },
@@ -340,7 +360,11 @@
                       "listDecks",
                       "checkNoteType",
                       "writeLook",
-                      "openDeck"
+                      "openDeck",
+                      "readNotes",
+                      "readNotesById",
+                      "updateNote",
+                      "exportDeck"
                     ],
                     "message": "Only src/composition/ creates and calls adapters."
                   },

@@ -1,0 +1,22 @@
+{
+  "Word": "bank",
+  "PartOfSpeech": "noun",
+  "Forms": "",
+  "Translation": "<ol><li>берег</li><li>банк</li></ol>",
+  "Definition": "<ol><li>The land along the side of a river.</li><li>A business that keeps and lends money.</li></ol>",
+  "DefinitionNative": "",
+  "Synonyms": "shore",
+  "Antonyms": "",
+  "Examples": "<div class=\"question-example\"><div class=\"example\">We sat on the river <b>bank</b>.</div></div><div class=\"question-example\"><div class=\"example\">I need to go to the <b>bank</b>.</div></div>",
+  "Notes": "",
+  "Senses": "<div class=\"senses\"><div class=\"sense no-native\"><div class=\"sense-body\"><div class=\"sense-head\" dir=\"auto\"><span class=\"part-translation\">берег</span> <span class=\"part-partOfSpeech\">noun</span></div><div class=\"part-definition\" dir=\"auto\">The land along the side of a river.</div><div class=\"part-examples\" dir=\"auto\"><details class=\"example\"><summary>We sat on the river <b>bank</b>.</summary><div class=\"part-exampleTranslation\">Ми сиділи на березі річки.</div></details></div><div class=\"part-synonyms\" dir=\"auto\">≈ shore</div></div></div><div class=\"sense no-native\"><div class=\"sense-body\"><div class=\"sense-head\" dir=\"auto\"><span class=\"part-translation\">банк</span> <span class=\"part-partOfSpeech\">noun</span></div><div class=\"part-definition\" dir=\"auto\">A business that keeps and lends money.</div><div class=\"part-examples\" dir=\"auto\"><details class=\"example\"><summary>I need to go to the <b>bank</b>.</summary><div class=\"part-exampleTranslation\">Мені треба в банк.</div></details></div><div class=\"part-register\" dir=\"auto\">finance</div></div></div></div>",
+  "SenseData": "{\"entryType\":\"word\",\"lemma\":\"bank\",\"article\":null,\"gender\":null,\"forms\":[],\"literalTranslation\":null,\"inputFormNote\":null,\"senses\":[{\"partOfSpeech\":\"noun\",\"fixedPreposition\":null,\"translations\":[\"берег\"],\"definition\":\"The land along the side of a river.\",\"definitionL1\":null,\"examples\":[{\"text\":\"We sat on the river bank.\",\"translation\":\"Ми сиділи на березі річки.\",\"targetParts\":[\"bank\"]}],\"register\":\"neutral\",\"domain\":null,\"synonyms\":[\"shore\"],\"antonyms\":[],\"matchesContext\":false},{\"partOfSpeech\":\"noun\",\"fixedPreposition\":null,\"translations\":[\"банк\"],\"definition\":\"A business that keeps and lends money.\",\"definitionL1\":null,\"examples\":[{\"text\":\"I need to go to the bank.\",\"translation\":\"Мені треба в банк.\",\"targetParts\":[\"bank\"]}],\"register\":\"neutral\",\"domain\":\"finance\",\"synonyms\":[],\"antonyms\":[],\"matchesContext\":false}]}",
+  "Reading": "",
+  "ExampleMasked": "",
+  "Context": "We walked along the bank until it got dark.",
+  "Audio": "",
+  "AudioSource": "",
+  "Image": "",
+  "AddReverse": "y",
+  "W2dMeta": "{\"v\":3,\"src\":\"en-GB\",\"dst\":\"uk\",\"labels\":\"en\",\"hashes\":{\"Word\":\"3b952e97\",\"PartOfSpeech\":\"a89c6f09\",\"Forms\":\"811c9dc5\",\"Translation\":\"845d0127\",\"Definition\":\"8e20402a\",\"DefinitionNative\":\"811c9dc5\",\"Synonyms\":\"a9225112\",\"Antonyms\":\"811c9dc5\",\"Examples\":\"d76e150f\",\"Notes\":\"811c9dc5\",\"Senses\":\"8b7d27d2\"}}"
+}

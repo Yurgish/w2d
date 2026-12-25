@@ -168,7 +168,7 @@ describe("findSameWord", () => {
     const deck = await open(fetch);
     await deck.findSameWord({ ...note, fields: { ...note.fields, Word: 'a*b_"c"' } });
 
-    expect(calls.at(-2)?.params.query).toContain(String.raw`Word:"a\*b\_\"c\""`);
+    expect(calls.at(-1)?.params.query).toContain(String.raw`Word:"a\*b\_\"c\""`);
   });
 });
 

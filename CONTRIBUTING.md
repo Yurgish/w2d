@@ -72,18 +72,46 @@ Git hooks, installed by `pnpm install`, check the message and format staged file
 
 A change that a user of an app will notice brings a file `.changeset/<any-name>.md` in the same PR. `pnpm changeset` asks and writes it, or write it by hand:
 
-```md
+````text
+---
+"words2deck": minor
 ---
 
-## "words2deck": minor
+**See everything about a failed word: `w2d why --details`**
 
-`w2d why --details` shows the original errors and the full answers of the AI.
+When a word was not added, you can now see the original error and the full answer of the AI:
+
+```bash
+w2d why bow --details
 ```
+````
 
 - Name the app, also when the change is in `packages/`: only apps have versions.
 - `patch` is for a fix, `minor` for a feature. Until 1.0 a breaking change is `minor` too.
-- The text goes to the changelog: write what the user sees, not what changed in the code.
 - Refactoring, tests, CI, and docs need no file.
+
+### How to write the text
+
+It goes to the changelog as it is. Present the change to somebody who uses the app and has never seen the code.
+
+A feature has up to four parts, in this order:
+
+1. **A title in bold**: what the user can do now, and the command if there is one.
+2. One or two sentences: what was inconvenient before, and what is different now.
+3. An example: a command to copy, or what is on the screen. For a change of how something looks, show before and after.
+4. Only if needed: what the user has to do, what stays as it was, and a link to the docs.
+
+A fix is one or two sentences without a title: what went wrong and when, then how it works now.
+
+> Words with a capital letter, like `March`, could not be added when they had a recording. Now they can.
+
+- Use simple words and short sentences, and say "you". No names from the code, and no words like "hash", "schema", or "note type" if a simpler one is enough.
+- One file is one change. Two features are two files. The changelog takes them in the order of their names, so name the main one to be first. If the changes of one release belong together, say in a sentence how one leads to the next.
+- Do not list every option and every case: that is for the docs. If the text without the example is longer than five sentences, cut it.
+- If something works differently without the user asking for it, say so and tell how to get the old behavior back, or that it is not possible.
+- Links are full, because the text is also shown in GitHub releases, and lead to the tag of the release, not to `main`: `https://github.com/Yurgish/w2d/blob/words2deck@0.4.0/...`. Then they still work after the docs change. `pnpm changeset status --verbose` shows the next version. Headings inside are not allowed: they break the changelog.
+
+Check: can somebody who reads only the title and the example tell whether they need it?
 
 ## Releases
 

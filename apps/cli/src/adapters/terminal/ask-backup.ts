@@ -1,23 +1,26 @@
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
-import type { CardBackup } from "#adapters/card-backups/card-backup.schema.ts";
-import type { Terminal } from "#adapters/terminal/terminal.types.ts";
-import type { CliError } from "#shared/cli-error.types.ts";
+import type { Terminal, TerminalError } from "./terminal.types.ts";
 
 const time = new Intl.DateTimeFormat("sv-SE", { dateStyle: "short", timeStyle: "medium" });
 
 /** `backups` go from the newest one, which a script gets without a question. */
-export async function askBackup(
-  backups: readonly CardBackup[],
+export async function askBackup<T extends { readonly at: string }>(
+  message: string,
+  backups: readonly T[],
   terminal: Terminal,
-): Promise<Result<CardBackup, CliError>> {
+  describe: (backup: T) => string = () => "",
+): Promise<Result<T, TerminalError>> {
   const [newest] = backups;
   if (newest && (backups.length === 1 || !terminal.interactive)) {
     return ok(newest);
   }
   const chosen = await terminal.select(
-    "Bring back the cards as they were before which change?",
-    backups.map(({ at }) => ({ value: at, label: time.format(new Date(at)) })),
+    message,
+    backups.map((backup) => ({
+      value: backup.at,
+      label: `${time.format(new Date(backup.at))}${describe(backup)}`,
+    })),
   );
   if (!chosen.ok) {
     return chosen;

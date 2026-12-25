@@ -5,6 +5,7 @@ import { formatCommand } from "./add/format/format.command.ts";
 import type { CommandDeps } from "./commands.types.ts";
 import { configCommand } from "./config/config.command.ts";
 import { helpText } from "./help-text.ts";
+import { migrateCommand } from "./migrate/migrate.command.ts";
 import { setupCommand } from "./setup/setup.command.ts";
 import { whyCommand } from "./why/why.command.ts";
 
@@ -18,5 +19,6 @@ export function createProgram(deps: CommandDeps): Command {
     .addCommand(formatCommand(deps))
     .addCommand(setupCommand(deps))
     .addCommand(configCommand(deps))
+    .addCommand(migrateCommand(deps))
     .addCommand(whyCommand(deps));
 }

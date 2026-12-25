@@ -78,6 +78,7 @@ This is a monorepo. Today it holds one app, but more are coming (i hope).
 - [x] A generated voice for words nobody recorded, on your computer
 - [ ] Your own note types, not only ours
 - [x] Choose which fields to show and the language of definitions, also for cards you already made
+- [x] Update the notes you already have when we change how they are written, and undo it
 - [ ] Other languages. You can already pick any pair and it may just work, but so far only English for Ukrainian speakers is really tested. German is most likely next, bruh. Expect bugs, and God help us
 - [ ] More AI providers, and local models that are really tested
 - [ ] More audio sources, TTS

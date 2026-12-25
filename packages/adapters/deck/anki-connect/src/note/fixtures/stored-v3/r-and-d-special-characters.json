@@ -1,0 +1,22 @@
+{
+  "Word": "R&amp;D",
+  "PartOfSpeech": "noun",
+  "Forms": "",
+  "Translation": "дослідження &amp; розробки",
+  "Definition": "Work on \"new\" things, where cost &lt; value.",
+  "DefinitionNative": "Робота над \"новим\", де ціна &lt; користі.",
+  "Synonyms": "research &amp; development",
+  "Antonyms": "",
+  "Examples": "<div class=\"question-example\"><div class=\"example\"><b>R&amp;D</b> is expensive.</div></div>",
+  "Notes": "",
+  "Senses": "<div class=\"senses\"><div class=\"sense\"><div class=\"sense-body\"><div class=\"sense-head\" dir=\"auto\"><span class=\"part-translation\">дослідження &amp; розробки</span> <span class=\"part-partOfSpeech\">noun</span></div><details class=\"part-definition\" dir=\"auto\"><summary>Work on \"new\" things, where cost &lt; value.</summary></details><div class=\"part-definitionNative\" dir=\"auto\">Робота над \"новим\", де ціна &lt; користі.</div><div class=\"part-examples\" dir=\"auto\"><details class=\"example\"><summary><b>R&amp;D</b> is expensive.</summary><div class=\"part-exampleTranslation\">R&amp;D коштує дорого.</div></details></div><div class=\"part-synonyms\" dir=\"auto\">≈ research &amp; development</div></div></div></div>",
+  "SenseData": "{\"entryType\":\"word\",\"lemma\":\"R&amp;D\",\"article\":null,\"gender\":null,\"forms\":[],\"literalTranslation\":null,\"inputFormNote\":null,\"senses\":[{\"partOfSpeech\":\"noun\",\"fixedPreposition\":null,\"translations\":[\"дослідження &amp; розробки\"],\"definition\":\"Work on \\\"new\\\" things, where cost &lt; value.\",\"definitionL1\":\"Робота над \\\"новим\\\", де ціна &lt; користі.\",\"examples\":[{\"text\":\"R&amp;D is expensive.\",\"translation\":\"R&amp;D коштує дорого.\",\"targetParts\":[\"R&amp;D\"]}],\"register\":\"neutral\",\"domain\":null,\"synonyms\":[\"research &amp; development\"],\"antonyms\":[],\"matchesContext\":false}]}",
+  "Reading": "",
+  "ExampleMasked": "",
+  "Context": "",
+  "Audio": "",
+  "AudioSource": "",
+  "Image": "",
+  "AddReverse": "y",
+  "W2dMeta": "{\"v\":3,\"src\":\"en\",\"dst\":\"uk\",\"labels\":\"en\",\"hashes\":{\"Word\":\"dbc13432\",\"PartOfSpeech\":\"a89c6f09\",\"Forms\":\"811c9dc5\",\"Translation\":\"92be1509\",\"Definition\":\"37e29168\",\"DefinitionNative\":\"bc692723\",\"Synonyms\":\"870c0bc0\",\"Antonyms\":\"811c9dc5\",\"Examples\":\"42b1200d\",\"Notes\":\"811c9dc5\",\"Senses\":\"4949dd13\"}}"
+}
