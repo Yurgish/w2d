@@ -46,5 +46,5 @@ async function runFormat(
     return reviewed.value.output;
   }
   const report = await prepared.value.addList(reviewed.value.words);
-  return formatListReport(report, prepared.value.isLogged);
+  return formatListReport(report, prepared.value.isLogged, prepared.value.suggestsVoice);
 }

@@ -2,12 +2,21 @@ import type { Result } from "@w2d/core";
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { CommandOutput } from "#present/command-output.types.ts";
+import type { ConfigOutcome } from "#present/config/config-outcome.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import type { AddOverrides, PreparedAdd } from "./add/add-word.types.ts";
+import type { AudioRequest } from "./config/audio/audio-request.types.ts";
+import type { DeckRequest } from "./config/deck/deck-request.types.ts";
+import type { ModelRequest } from "./config/model/model-request.types.ts";
+import type { PiperRequest } from "./config/piper/piper-request.types.ts";
 
 /** What the commands need from the outside; `index.ts` puts it together. */
 export interface CommandDeps {
   readonly configPath: string;
+  readonly configureAudio: (request: AudioRequest) => Promise<Result<ConfigOutcome, CliError>>;
+  readonly configureDeck: (request: DeckRequest) => Promise<Result<ConfigOutcome, CliError>>;
+  readonly configureModel: (request: ModelRequest) => Promise<Result<ConfigOutcome, CliError>>;
+  readonly configurePiper: (request: PiperRequest) => Promise<Result<ConfigOutcome, CliError>>;
   readonly logPath: string;
   /** In the program the system chooses for the file. */
   readonly openFile: (path: string) => void;

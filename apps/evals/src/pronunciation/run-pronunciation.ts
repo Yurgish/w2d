@@ -30,7 +30,7 @@ export async function runPronunciation(
     }));
     const sources = [source];
     const readings = await findReadings({ lemma, entryType, senses }, language, { sources, style });
-    const found = readings?.[0] && (await loadReading(readings[0], sources));
+    const found = readings?.[0] && (await loadReading(readings[0], { sources }));
     const problems = checkPronunciation(expect, found);
     const verdict = judge(problems.length === 0, knownProblem !== undefined);
     counts[verdict]++;

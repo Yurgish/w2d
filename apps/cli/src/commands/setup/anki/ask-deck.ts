@@ -1,5 +1,6 @@
 import type { Result } from "@w2d/core";
 import { ok, primaryLanguage } from "@w2d/core";
+import { normalizeDeckName } from "#adapters/config-file/deck-name.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { languageName } from "#shared/language-name.ts";
@@ -56,12 +57,8 @@ async function askNewDeck(
 ): Promise<Result<string, CliError>> {
   const name = await terminal.ask(
     "Name of the deck (:: puts it inside another one)",
-    (value) => (deckParts(value).includes("") ? "Write a name" : undefined),
+    (value) => (normalizeDeckName(value) === undefined ? "Write a name" : undefined),
     suggested,
   );
-  return name.ok ? ok(deckParts(name.value).join("::")) : name;
-}
-
-function deckParts(name: string): string[] {
-  return name.split("::").map((part) => part.trim());
+  return name.ok ? ok(normalizeDeckName(name.value) ?? name.value) : name;
 }

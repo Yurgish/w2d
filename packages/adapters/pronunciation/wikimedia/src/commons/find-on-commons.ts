@@ -56,5 +56,9 @@ export async function findOnCommons(
 }
 
 function toRecordings(files: readonly { readonly title: string }[]): Recording[] {
-  return files.map(({ title }) => ({ id: title.slice(FILE_PREFIX.length), accent: null }));
+  return files.map(({ title }) => ({
+    id: title.slice(FILE_PREFIX.length),
+    accent: null,
+    synthetic: false,
+  }));
 }

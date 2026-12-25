@@ -1,0 +1,39 @@
+{
+  "name": "@w2d/pronunciation-piper",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#*.ts": {
+      "types": "./src/*.ts",
+      "@w2d/source": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "@w2d/source": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint:types": "oxlint -c ../../../../oxlint.config.ts .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@w2d/core": "workspace:*",
+    "nanotar": "0.3.0",
+    "seek-bzip": "2.0.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "vitest": "^5.1.2"
+  }
+}

@@ -16,3 +16,19 @@ export function leftWordsPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform)
 export function logPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
   return join(dirname(configPath(env, platform)), "log.jsonl");
 }
+
+/** Big downloaded files: they stay on this computer and do not roam with the settings. */
+export function piperFolder(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
+  if (platform === "win32") {
+    return join(env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "w2d", "piper");
+  }
+  if (platform === "darwin") {
+    return join(homedir(), "Library", "Application Support", "w2d", "piper");
+  }
+  return join(env.XDG_DATA_HOME || join(homedir(), ".local", "share"), "w2d", "piper");
+}
+
+/** Lets Wikimedia tell one installation from another. */
+export function installIdPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
+  return join(dirname(configPath(env, platform)), "install-id");
+}

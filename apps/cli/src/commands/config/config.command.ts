@@ -3,11 +3,28 @@ import { loadConfig } from "#adapters/config-file/load-config.ts";
 import type { CommandDeps } from "#commands/commands.types.ts";
 import type { CommandMessage } from "#present/command-output.types.ts";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
+import { audioCommand } from "./audio/audio.command.ts";
+import { deckCommand } from "./deck/deck.command.ts";
+import { modelCommand } from "./model/model.command.ts";
+import { piperCommand } from "./piper/piper.command.ts";
 
-type Deps = Pick<CommandDeps, "configPath" | "openFile" | "show">;
+type Deps = Pick<
+  CommandDeps,
+  | "configPath"
+  | "configureAudio"
+  | "configureDeck"
+  | "configureModel"
+  | "configurePiper"
+  | "openFile"
+  | "show"
+>;
 
-export function configCommand({ configPath, openFile, show }: Deps): Command {
+export function configCommand({ configPath, openFile, show, ...configure }: Deps): Command {
   return new Command("config")
+    .addCommand(modelCommand({ ...configure, show }))
+    .addCommand(deckCommand({ ...configure, show }))
+    .addCommand(audioCommand({ ...configure, show }))
+    .addCommand(piperCommand({ ...configure, show }))
     .description("Show where the settings are and check them")
     .option("-o, --open", "also open the file in the program for .json files")
     .action(async ({ open = false }: { open?: boolean }) => {

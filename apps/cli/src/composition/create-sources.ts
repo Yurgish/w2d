@@ -1,23 +1,46 @@
 import type { WordSource } from "@w2d/core";
-import { primaryLanguage } from "@w2d/core";
+import { createPiperSource, isEngineInstalled, isVoiceInstalled } from "@w2d/pronunciation-piper";
 import { createWikimediaSource } from "@w2d/pronunciation-wikimedia";
 import type { Config } from "#adapters/config-file/config.schema.ts";
-import type { SourceName } from "#adapters/config-file/source-name.schema.ts";
-import { version } from "#shared/version.ts";
+import { piperVoice } from "#adapters/config-file/pronunciation/piper-settings.ts";
+import type { SourceName } from "#adapters/config-file/pronunciation/source-name.schema.ts";
+import { sourcesFor } from "#adapters/config-file/pronunciation/source-settings.ts";
+import { wikimediaUserAgent } from "./wikimedia-user-agent.ts";
 
-/** Wikimedia blocks programs that do not say how to contact their authors. */
-const USER_AGENT = `words2deck/${version} (https://github.com/Yurgish/w2d)`;
+export interface SourcePlaces {
+  readonly installId: string | undefined;
+  readonly piperFolder: string;
+}
 
-const factories: Readonly<Record<SourceName, () => WordSource>> = {
-  wikimedia: () => createWikimediaSource({ userAgent: USER_AGENT }),
-};
+export interface CreatedSources {
+  readonly sources: WordSource[];
+  /** Chosen in the settings, but not installed: `add` does not download anything. */
+  readonly notReady: SourceName[];
+}
 
-/** A list for `en-GB` wins over a list for `en`, and both win over the common one. */
 export function createSources(
-  { sources, sourcesByLanguage }: Config["pronunciation"],
+  pronunciation: Config["pronunciation"],
   language: string,
-): WordSource[] {
-  const names =
-    sourcesByLanguage[language] ?? sourcesByLanguage[primaryLanguage(language)] ?? sources;
-  return names.map((name) => factories[name]());
+  { installId, piperFolder }: SourcePlaces,
+): CreatedSources {
+  const { wikimedia } = pronunciation;
+  const voice = piperVoice(pronunciation, language);
+  const factories: Readonly<Record<SourceName, () => WordSource | undefined>> = {
+    wikimedia: () =>
+      createWikimediaSource({ userAgent: wikimediaUserAgent(installId, wikimedia.contact) }),
+    piper: () =>
+      voice !== undefined &&
+      isEngineInstalled(piperFolder) &&
+      isVoiceInstalled(piperFolder, voice.voice)
+        ? createPiperSource({ folder: piperFolder, ...voice })
+        : undefined,
+  };
+  const created = sourcesFor(pronunciation, language).map((name) => ({
+    name,
+    source: factories[name](),
+  }));
+  return {
+    sources: created.flatMap(({ source }) => (source ? [source] : [])),
+    notReady: created.flatMap(({ name, source }) => (source ? [] : [name])),
+  };
 }

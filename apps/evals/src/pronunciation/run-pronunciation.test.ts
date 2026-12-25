@@ -15,7 +15,7 @@ const source: WordSource = {
             {
               partsOfSpeech: ["noun"],
               transcriptions: [{ ipa: "/boʊ/", accent }],
-              recordings: [{ id: "bow.ogg", accent }],
+              recordings: [{ id: "bow.ogg", accent, synthetic: false }],
             },
           ],
           isComplete: true,
@@ -27,6 +27,7 @@ const source: WordSource = {
       author: null,
       license: null,
       pageUrl: "https://commons.wikimedia.org/wiki/File:LL-Q1860_(eng)-A%C3%A9-bow.wav",
+      synthetic: false,
     }),
 };
 const right = { transcription: ["/boʊ/"], audio: ["LL-Q1860_(eng)-Aé-bow.wav"] };

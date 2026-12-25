@@ -65,6 +65,7 @@ export async function loadFromCommons(
     author: Artist ? readAuthor(Artist.value) : null,
     license: LicenseShortName?.value ?? null,
     pageUrl: file.descriptionurl,
+    synthetic: false,
   });
 }
 

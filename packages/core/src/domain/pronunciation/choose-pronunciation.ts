@@ -23,10 +23,10 @@ export function choosePronunciation(
   const isComplete = answers.every(({ entry }) => entry.isComplete);
   const missing = err<MissingReason>(isComplete ? "not_found" : "source_failed");
 
-  const [recording] = closestAccent(
-    collect((pronunciation) => pronunciation.recordings),
-    wanted,
-  );
+  const recordings = collect((pronunciation) => pronunciation.recordings);
+  // A person in another accent is better than a voice program in the wanted one.
+  const spoken = recordings.filter(({ synthetic }) => !synthetic);
+  const [recording] = closestAccent(spoken.length > 0 ? spoken : recordings, wanted);
   // The text must describe what the user hears.
   const heard = recording?.accent?.regions.length ? recording.accent.regions : wanted;
   const candidates = collect((pronunciation) => pronunciation.transcriptions);
@@ -39,7 +39,7 @@ export function choosePronunciation(
   return {
     recording: recording
       ? ok({
-          value: { id: recording.id, accent: recording.accent },
+          value: { id: recording.id, accent: recording.accent, synthetic: recording.synthetic },
           source: recording.source,
           accent: recording.accent?.label ?? null,
           substitutions: accentSubstitution(recording.accent, wanted),

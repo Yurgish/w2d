@@ -29,6 +29,7 @@ export function stubTerminal(...answers: (string | boolean | string[])[]) {
       return answer.value ? ok(undefined) : err({ code: "cancelled" as const });
     }),
     select: vi.fn(async (message) => reply(message)),
+    search: vi.fn(async (message) => reply(message)),
     selectMany: vi.fn(async (message) => reply(message)),
     ask: vi.fn(async (message, _validate, suggested) => {
       const answer = reply(message);

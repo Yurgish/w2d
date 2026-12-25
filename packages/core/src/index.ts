@@ -29,6 +29,7 @@ export type {
 } from "#domain/pronunciation/word-pronunciation.types.ts";
 export { primaryLanguage } from "#domain/shared/primary-language.ts";
 export { err, ok, type Result } from "#domain/shared/result.ts";
+export type { AudioEncoder, AudioEncoderError } from "#ports/audio-encoder.port.ts";
 export type { AddNoteOptions, Deck, DeckError } from "#ports/deck.port.ts";
 export type { LlmError, LlmProvider, StructuredRequest } from "#ports/llm-provider.port.ts";
 export type {

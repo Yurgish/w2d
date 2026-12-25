@@ -34,6 +34,12 @@ export interface Terminal {
     choices: readonly Choice[],
     suggested?: string,
   ): Promise<Result<string, TerminalError>>;
+  /** Like `select`, but typing narrows the list: for a long one. */
+  search(
+    message: string,
+    choices: readonly Choice[],
+    suggested?: string,
+  ): Promise<Result<string, TerminalError>>;
   /** At least one value. `suggested` are already marked. */
   selectMany(
     message: string,

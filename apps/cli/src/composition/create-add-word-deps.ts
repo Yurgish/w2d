@@ -1,4 +1,5 @@
-import type { LlmProvider } from "@w2d/core";
+import { createLameEncoder } from "@w2d/audio-lame";
+import type { LlmProvider, WordSource } from "@w2d/core";
 import { createVocabNoteType, openDeck } from "@w2d/deck-anki-connect";
 import { listModels } from "@w2d/llm-openai-compatible";
 import { analyzePrompt, matchPrompt } from "@w2d/prompts";
@@ -8,18 +9,23 @@ import { terminalChoice } from "#adapters/terminal/terminal-choice.ts";
 import { terminalProgress } from "#adapters/terminal/terminal-progress.ts";
 import type { AddWordDeps } from "#commands/add/add-word.types.ts";
 import { diagnoseDeckError } from "./anki/diagnose-deck-error.ts";
-import { createSources } from "./create-sources.ts";
 import type { Environment } from "./environment/environment.types.ts";
 import type { ChosenProvider } from "./provider/choose-provider.types.ts";
 import { diagnoseLlmError } from "./provider/diagnose-llm-error.ts";
 
-/** `deck` is the name for this run: the flag, the environment, or the settings. */
+/** What stays the same for every word of a run. */
+interface AddRun {
+  readonly config: Config;
+  /** The flag, the environment, or the settings. */
+  readonly deck: string;
+  readonly sources: WordSource[];
+  readonly provider: ChosenProvider;
+  readonly environment: Environment;
+}
+
 export function createAddWordDeps(
-  config: Config,
-  deck: string,
-  provider: ChosenProvider,
+  { config, deck, sources, provider, environment }: AddRun,
   llm: LlmProvider,
-  environment: Environment,
   terminal: Terminal,
 ): AddWordDeps {
   const { anki, note, cards, pronunciation } = config;
@@ -32,9 +38,10 @@ export function createAddWordDeps(
     llm,
     prompt: analyzePrompt,
     pronunciation: {
-      sources: createSources(pronunciation, learningLang),
+      sources,
       style: pronunciation.transcription,
       matcher: { llm, prompt: matchPrompt },
+      encoder: createLameEncoder(),
     },
     user: terminalChoice(terminal),
     progress: terminalProgress(terminal),

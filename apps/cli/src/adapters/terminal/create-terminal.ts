@@ -1,4 +1,13 @@
-import { confirm, log, multiselect, password, select, spinner, text } from "@clack/prompts";
+import {
+  autocomplete,
+  confirm,
+  log,
+  multiselect,
+  password,
+  select,
+  spinner,
+  text,
+} from "@clack/prompts";
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
@@ -44,6 +53,16 @@ export function createTerminal(
           message,
           options: [...choices],
           maxItems: 10,
+          ...(suggested !== undefined && { initialValue: suggested }),
+        }),
+      ),
+    search: (message, choices, suggested) =>
+      prompt<string>(message, () =>
+        autocomplete({
+          message,
+          options: [...choices],
+          maxItems: 10,
+          placeholder: "Type to search",
           ...(suggested !== undefined && { initialValue: suggested }),
         }),
       ),

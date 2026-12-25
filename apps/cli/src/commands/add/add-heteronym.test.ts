@@ -54,7 +54,7 @@ const matches = [1, 2, 1].map((pronunciation, index) => ({
 const say = (ipa: string, id: string): Pronunciation => ({
   partsOfSpeech: ["noun"],
   transcriptions: [{ ipa, accent: null }],
-  recordings: [{ id, accent: null }],
+  recordings: [{ id, accent: null, synthetic: false }],
 });
 const duplicate = err<DeckError>({ code: "duplicate", message: "duplicate" });
 const saved = (id: number) => ok({ id, word: "bow" });

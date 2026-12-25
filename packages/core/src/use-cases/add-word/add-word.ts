@@ -31,7 +31,7 @@ export async function addWord(
     const sound =
       reading &&
       (await progress({ kind: "looking_up", lemma: analysis.lemma }, () =>
-        loadReading(reading, pronunciation.sources),
+        loadReading(reading, pronunciation),
       ));
     const entry = { analysis, input, pronunciation: sound };
     const saved = await saveNote(deck.value, entry, reading, user);
