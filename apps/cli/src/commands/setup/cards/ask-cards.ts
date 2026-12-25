@@ -6,11 +6,14 @@ import { LabelChoice, PRESET_IDS, PRESETS } from "@w2d/deck-anki-connect";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { askLayout } from "./ask-layout.ts";
-import { LABEL_NAMES, PRESET_NAMES } from "./card-names.ts";
+import { DEFINITION_NAMES, LABEL_NAMES, PRESET_NAMES } from "./card-names.ts";
 import type { CardsDeps, CurrentCards } from "./cards-setup.types.ts";
+import type { DefinitionChoice } from "./definitions.ts";
+import { findDefinitions, withDefinitions } from "./definitions.ts";
 
 const QUESTION = "How should the cards look?";
 const CUSTOM = "custom";
+const CHOICES = ["learning", "native", "both"] as const satisfies DefinitionChoice[];
 
 /** The user sees the cards first. Returns the settings that the language gets of its own. */
 export async function askCards(
@@ -46,12 +49,16 @@ async function askUntilTaken(
   if (!layout.ok) {
     return layout;
   }
+  const senses = preset ? await askDefinitions(preset, current.layout, terminal) : ok({});
+  if (!senses.ok) {
+    return senses;
+  }
   const labels = await askLabels(current, terminal);
   if (!labels.ok) {
     return labels;
   }
   if (preset) {
-    return ok({ preset, ...labels.value });
+    return ok({ preset, ...senses.value, ...labels.value });
   }
 
   const own = { ...layout.value, ...labels.value };
@@ -74,6 +81,29 @@ async function askUntilTaken(
   }
 }
 
+/** The list is written only when the preset has other definitions. */
+async function askDefinitions(
+  preset: PresetId,
+  current: CardLayout,
+  terminal: Terminal,
+): Promise<Result<Pick<LayoutSettings, "senses">, CliError>> {
+  const { senses } = PRESETS[preset];
+  const usual = findDefinitions(senses);
+  if (usual === undefined) {
+    return ok({});
+  }
+  const chosen = await terminal.select(
+    "Explanations of the meanings?",
+    CHOICES.map((value) => ({ value, label: DEFINITION_NAMES[value] })),
+    findDefinitions(current.senses) ?? "learning",
+  );
+  if (!chosen.ok) {
+    return chosen;
+  }
+  const choice = CHOICES.find((value) => value === chosen.value) ?? usual;
+  return ok(choice === usual ? {} : { senses: withDefinitions(senses, choice) });
+}
+
 /** Nothing is written when the answer is the same: then the common setting still works. */
 async function askLabels(
   { own, labels }: CurrentCards,
@@ -92,6 +122,12 @@ async function askLabels(
   return ok(isSame ? {} : { labels: LabelChoice.parse(chosen.value) });
 }
 
+/** The language of the definitions is a question of its own, so it does not matter here. */
 function findPreset(layout: CardLayout): PresetId | undefined {
-  return PRESET_IDS.find((id) => isDeepStrictEqual(PRESETS[id], layout));
+  const definitions = findDefinitions(layout.senses);
+  return PRESET_IDS.find((id) => {
+    const preset = PRESETS[id];
+    const senses = definitions ? withDefinitions(preset.senses, definitions) : preset.senses;
+    return isDeepStrictEqual({ ...preset, senses }, layout);
+  });
 }

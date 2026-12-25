@@ -42,6 +42,25 @@ describe("askCards", () => {
     );
   });
 
+  it("asks for the language of the explanations and keeps the rest of the preset", async () => {
+    const { deps } = setup("full", "learning", "learning");
+    const senses = PRESETS.full.senses.filter((id) => id !== "definitionNative");
+
+    expect(await askCards(current, deps)).toEqual(ok({ preset: "full", senses }));
+    expect(await askCards(current, setup("full", "both", "learning").deps)).toEqual(
+      ok({ preset: "full" }),
+    );
+  });
+
+  it("suggests the preset and the explanations in use", async () => {
+    const { deps, terminal } = setup("full", "native", "learning");
+    const senses = PRESETS.full.senses.filter((id) => id !== "definition");
+    await askCards({ ...current, layout: { ...PRESETS.full, senses } }, deps);
+
+    const suggested = vi.mocked(terminal.select).mock.calls.map(([, , value]) => value);
+    expect(suggested).toEqual(["full", "native", "learning"]);
+  });
+
   it("opens nothing when nobody can answer", async () => {
     const { deps, terminal, showPreview } = setup("minimal");
     const script = { ...deps, terminal: { ...terminal, interactive: false } };

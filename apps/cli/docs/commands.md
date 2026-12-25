@@ -182,7 +182,7 @@ w2d config cards --undo                  # bring the old look back
 | `--apply` | Update the cards in Anki after a change in the [settings](settings.md#cards) |
 | `--undo`  | Bring back how the cards looked before a change, and the settings they had   |
 
-Without options, a page with the cards of all [presets](settings.md#presets) opens in your browser. You choose one of them, or the blocks of each side yourself: then the page opens again with your cards next to the presets, and you take them, change something else, or leave everything as it was. The question about words like "noun" is only for new cards. Everything is saved for the language you learn; other languages keep their look.
+Without options, a page with the cards of all [presets](settings.md#presets) opens in your browser. You choose one of them, or the blocks of each side yourself: then the page opens again with your cards next to the presets, and you take them, change something else, or leave everything as it was. With a preset it also asks in which language to explain the meanings: the one you learn, yours, or both. The question about words like "noun" is only for new cards. Everything is saved for the language you learn; other languages keep their look.
 
 If Anki is closed, the settings are saved, and `--apply` updates the cards later. `w2d add` tells when they have an older look than in the settings, for example after an update of w2d.
 

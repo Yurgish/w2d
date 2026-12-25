@@ -5,6 +5,7 @@ import type {
   PresetId,
   SensePartId,
 } from "@w2d/deck-anki-connect";
+import type { DefinitionChoice } from "./definitions.ts";
 
 export const PRESET_NAMES: Readonly<Record<PresetId, string>> = {
   minimal: "Minimal: the word, its audio, the translation, and examples",
@@ -40,6 +41,12 @@ export const PART_NAMES: Readonly<Record<SensePartId, string>> = {
   synonyms: "synonyms",
   antonyms: "antonyms",
   register: "where the word is used, like informal or medicine",
+};
+
+export const DEFINITION_NAMES: Readonly<Record<DefinitionChoice, string>> = {
+  learning: "In the language you learn",
+  native: "In your language",
+  both: "In both",
 };
 
 export const LABEL_NAMES: Readonly<Record<LabelChoice, string>> = {
