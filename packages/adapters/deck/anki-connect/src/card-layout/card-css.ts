@@ -17,6 +17,7 @@ export const CARD_CSS = `
 .part-exampleTranslation { display: none; font-size: 0.85em; }
 
 .senses { max-width: 32em; margin: 0 auto; text-align: left; counter-reset: sense; }
+.block-senses { margin-bottom: 1em; }
 .sense { display: flex; gap: 0.6em; margin-top: 0.8em; counter-increment: sense; }
 .sense::before { content: counter(sense); font-weight: bold; }
 .sense:only-child::before { display: none; }
