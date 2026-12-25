@@ -23,12 +23,21 @@ const report: ListReport = {
 function setup(...answers: string[]) {
   const add = vi.fn<PreparedAdd["add"]>(async () => ok([]));
   const addList = vi.fn<PreparedAdd["addList"]>(async () => report);
+  const hasOldCards = vi.fn<PreparedAdd["hasOldCards"]>(async () => false);
   const findLeftWords = vi.fn<PreparedAdd["findLeftWords"]>(async () => ok([]));
   const formatList = vi.fn<PreparedAdd["formatList"]>(async () =>
     ok({ words: [{ text: "apple" }, { text: "pear" }], invented: [] }),
   );
   const prepareAdd = vi.fn<CommandDeps["prepareAdd"]>(async () =>
-    ok({ add, addList, formatList, findLeftWords, isLogged: true, suggestsVoice: false }),
+    ok({
+      add,
+      addList,
+      formatList,
+      findLeftWords,
+      isLogged: true,
+      suggestsVoice: false,
+      hasOldCards,
+    }),
   );
   const readText = vi.fn<CommandDeps["readText"]>(async () => ok("ordeal\n"));
   const show = vi.fn<CommandDeps["show"]>();
@@ -46,6 +55,7 @@ function setup(...answers: string[]) {
     addList,
     formatList,
     findLeftWords,
+    hasOldCards,
     prepareAdd,
     readText,
     show,
@@ -185,4 +195,25 @@ it.each([
   ["--file", "words.txt", "--parallel", "0"],
 ])("refuses the flags %s %s %s", async (...args) => {
   await expect(setup().run(...args)).rejects.toThrow();
+});
+
+it("ends with a hint when the cards in Anki have an old look", async () => {
+  const { run, add, hasOldCards, show } = setup();
+  const hint = { kind: "info", text: expect.stringContaining("w2d config cards --apply") };
+  hasOldCards.mockResolvedValue(true);
+  add.mockResolvedValue(ok([ok(stubAddedWord("ordeal"))]));
+  await run("ordeal");
+  expect(show.mock.calls[0]?.[0].messages.at(-1)).toEqual(hint);
+
+  hasOldCards.mockResolvedValue(false);
+  await run("ordeal");
+  expect(show.mock.calls[1]?.[0].messages).not.toContainEqual(hint);
+});
+
+it("does not ask Anki about the cards after a failure", async () => {
+  const { run, add, hasOldCards } = setup();
+  add.mockResolvedValue(err({ code: "empty_input" }));
+  await run("ordeal");
+
+  expect(hasOldCards).not.toHaveBeenCalled();
 });

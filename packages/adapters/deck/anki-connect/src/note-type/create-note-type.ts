@@ -11,13 +11,16 @@ import type { CardTemplate, NoteType } from "./note-type.types.ts";
 
 const languageNames = new Intl.DisplayNames(["en"], { type: "language" });
 
-/** Each language has its own note type, so its cards can have their own look. */
-export function createNoteType(layout: CardLayout, language: string): NoteType {
+/**
+ * Each language has its own note type, so its cards can have their own look.
+ * `styles` are the user's own: they go last to win over ours.
+ */
+export function createNoteType(layout: CardLayout, language: string, styles = ""): NoteType {
   return {
     name: `words2deck ${languageNames.of(primaryLanguage(language))}`,
     fields: CARD_FIELDS,
     templates: [...CARD_KINDS.map((card) => createTemplate(card, layout[card.id])), GAP_TEMPLATE],
-    css: createCardCss(layout),
+    css: [createCardCss(layout), styles.trim()].filter(Boolean).join("\n\n"),
   };
 }
 

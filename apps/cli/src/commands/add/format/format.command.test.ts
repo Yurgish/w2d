@@ -40,6 +40,7 @@ function setup(...answers: (string | boolean)[]) {
       findLeftWords: vi.fn(),
       isLogged: true,
       suggestsVoice: false,
+      hasOldCards: async () => false,
     }),
   );
   const show = vi.fn<CommandDeps["show"]>();

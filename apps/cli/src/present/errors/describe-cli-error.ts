@@ -30,6 +30,10 @@ export function describeCliError(error: CliError): string {
       return 'The generated voice is not installed, so words without a recording get no audio: run "w2d config piper"';
     case "deck_name_empty":
       return 'Every part of the deck name needs a name, e.g. "w2d::English"';
+    case "no_card_backup":
+      return "There is nothing to undo: w2d has not changed the look of these cards yet";
+    case "preset_and_option":
+      return "Give either a preset or an option, not both";
     case "settings_missing":
       return 'No settings yet: run "w2d setup"';
     case "piper_unsupported":
@@ -59,6 +63,9 @@ export function describeCliError(error: CliError): string {
       return `Line ${error.line} of the list has no word. A line is "word" or "word | sentence"`;
     case "left_words_failed":
       return `Cannot use ${error.path}, where the words that are left are saved: ${error.detail}`;
+
+    case "card_backup_failed":
+      return `Cannot use ${error.path}, where the old look of the cards is kept, so nothing was changed in Anki: ${error.detail}`;
 
     case "no_terminal":
       return `Run in a terminal to answer: ${error.question}`;

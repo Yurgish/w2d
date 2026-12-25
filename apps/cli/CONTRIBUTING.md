@@ -12,9 +12,10 @@ Run the commands at the root of the repo. Tests of the CLI alone: `pnpm --filter
 | -------------------------- | ------------------------------------ | ---------------------------- |
 | Settings, log, left words  | `%APPDATA%\w2d\` or `~/.config/w2d/` | `.sandbox/w2d/` in this repo |
 | Anki deck                  | the one you chose in setup           | `w2d-test`, unless `--deck`  |
+| Note type                  | `words2deck English`                 | `words2deck English (dev)`   |
 | After a change in the code | needs `pnpm build`                   | works at once                |
 
-The AI key, the Anki collection, the note type, and the media folder are the same for both.
+The AI key, the Anki collection, and the media folder are the same for both. `src/dev/sandbox.ts` sets the environment variables that make the difference; `W2D_NOTE_TYPE_SUFFIX` is only for development, so it is not in the docs for users.
 
 ```bash
 pnpm dev:cli add bow             # any arguments of w2d; the first run starts setup
@@ -35,6 +36,11 @@ pnpm dev:cards en    # English ones
 ```
 
 It opens a page with the cards of all presets side by side; at the top you choose the word and the background. It needs neither Anki nor the AI.
+
+After a change of the templates or the styles:
+
+1. Update their hash in the tests: `pnpm build`, then `pnpm exec vitest run -u` in `packages/adapters/deck/anki-connect`. If the change is ready for a release, raise `TEMPLATE_VERSION` too.
+2. See it on real cards: `pnpm dev:cli config cards --apply` updates the note type `(dev)`, so your own cards stay as they are.
 
 A browser does not show what the apps of Anki do with our HTML, so after a change of the markup or the styles look at it there too, also on a phone. Next to the page, in `.sandbox/cards/`, there is one finished card:
 

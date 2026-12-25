@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { CardSettings } from "./card-settings.schema.ts";
-import { PRESETS } from "./presets.ts";
+import { DEFAULT_PRESET, PRESETS } from "./presets.ts";
 
 /** The settings of cards before presets. Nothing writes them any more. */
 const OldFlags = z.object({
@@ -34,9 +34,9 @@ export const SavedCardSettings = z
     };
   });
 
-/** The standard preset with only what the flags change. */
+/** The default preset with only what the flags change. */
 function translateFlags(flags: OldFlags) {
-  const { forward, reverse, senses } = PRESETS.standard;
+  const { forward, reverse, senses } = PRESETS[DEFAULT_PRESET];
   const back = <Id extends string>(list: readonly Id[]) =>
     list.filter((id) => id !== "forms" || flags.forms !== false);
   const notes = flags.notes ? (["notes"] as const) : [];
@@ -51,6 +51,8 @@ function translateFlags(flags: OldFlags) {
         switch (id) {
           case "definition":
             return definitions(flags.definitionLang);
+          case "definitionNative":
+            return [];
           case "exampleTranslation":
           case "synonyms":
             return flags[id] === false ? [] : id;

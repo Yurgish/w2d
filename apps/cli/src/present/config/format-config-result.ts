@@ -7,6 +7,7 @@ import { providerLabels } from "#present/provider-labels.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { languageName } from "#shared/language-name.ts";
 import type { ConfigOutcome } from "./config-outcome.types.ts";
+import { describeCards } from "./describe-cards.ts";
 
 const SOURCE_NAMES: Readonly<Record<SourceName, string>> = {
   wikimedia: "Wikimedia",
@@ -14,9 +15,11 @@ const SOURCE_NAMES: Readonly<Record<SourceName, string>> = {
 };
 
 export function formatConfigResult(result: Result<ConfigOutcome, CliError>): CommandOutput {
-  return result.ok
-    ? { messages: describe(result.value), failed: false }
-    : describeFailure(describeCliError(result.error));
+  if (!result.ok) {
+    return describeFailure(describeCliError(result.error));
+  }
+  const messages = describe(result.value);
+  return { messages, failed: messages.some(({ kind }) => kind === "error") };
 }
 
 function describe(outcome: ConfigOutcome): CommandMessage[] {
@@ -28,6 +31,8 @@ function describe(outcome: ConfigOutcome): CommandMessage[] {
       );
     case "deck":
       return success(`New notes go to the deck ${outcome.deck}`);
+    case "cards":
+      return describeCards(outcome.noteType, outcome.result);
     case "audio":
       return success(
         outcome.sources.length === 0

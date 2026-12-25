@@ -11,7 +11,7 @@ import { openDeck } from "./open-deck.ts";
 const ordeal = Analysis.parse(ordealJson);
 const entry: DeckEntry = { analysis: ordeal, input: { text: "ordeal" }, pronunciation: undefined };
 const settings = {
-  noteType: createNoteType(PRESETS.standard, "en"),
+  noteType: createNoteType(PRESETS.intermediate, "en"),
   profile: { nativeLang: "uk", learningLangs: ["en"] },
 };
 

@@ -4,6 +4,7 @@ import type { CommandDeps } from "#commands/commands.types.ts";
 import type { CommandMessage } from "#present/command-output.types.ts";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import { audioCommand } from "./audio/audio.command.ts";
+import { cardsCommand } from "./cards/cards.command.ts";
 import { deckCommand } from "./deck/deck.command.ts";
 import { modelCommand } from "./model/model.command.ts";
 import { piperCommand } from "./piper/piper.command.ts";
@@ -12,6 +13,7 @@ type Deps = Pick<
   CommandDeps,
   | "configPath"
   | "configureAudio"
+  | "configureCards"
   | "configureDeck"
   | "configureModel"
   | "configurePiper"
@@ -23,6 +25,7 @@ export function configCommand({ configPath, openFile, show, ...configure }: Deps
   return new Command("config")
     .addCommand(modelCommand({ ...configure, show }))
     .addCommand(deckCommand({ ...configure, show }))
+    .addCommand(cardsCommand({ ...configure, show }))
     .addCommand(audioCommand({ ...configure, show }))
     .addCommand(piperCommand({ ...configure, show }))
     .description("Show where the settings are and check them")

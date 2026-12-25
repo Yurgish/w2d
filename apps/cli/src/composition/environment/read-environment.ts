@@ -1,5 +1,7 @@
 import { homedir } from "node:os";
 import {
+  cardBackupsFolder,
+  cardStylesPath,
   configPath,
   installIdPath,
   leftWordsPath,
@@ -8,8 +10,10 @@ import {
 } from "#adapters/config-file/config-path.ts";
 import type { Environment } from "./environment.types.ts";
 
-export function readEnvironment(): Environment {
-  const { env, platform } = process;
+export function readEnvironment({
+  env,
+  platform,
+}: Pick<NodeJS.Process, "env" | "platform"> = process): Environment {
   return {
     env,
     platform,
@@ -17,6 +21,8 @@ export function readEnvironment(): Environment {
     configPath: configPath(env, platform),
     logPath: logPath(env, platform),
     leftWordsPath: leftWordsPath(env, platform),
+    cardBackupsFolder: cardBackupsFolder(env, platform),
+    cardStylesPath: cardStylesPath(env, platform),
     installIdPath: installIdPath(env, platform),
     piperFolder: piperFolder(env, platform),
   };

@@ -6,7 +6,7 @@ import { CARD_FIELDS } from "#note/note-fields.ts";
 import { createNoteType } from "#note-type/create-note-type.ts";
 import { connectDeck } from "./connect-deck.ts";
 
-const noteType = createNoteType(PRESETS.standard, "en");
+const noteType = createNoteType(PRESETS.intermediate, "en");
 const emptyFields = Object.fromEntries(CARD_FIELDS.map((name) => [name, ""]));
 const note: NoteDraft = {
   word: "ordeal",

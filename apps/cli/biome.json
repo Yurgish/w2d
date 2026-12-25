@@ -46,7 +46,8 @@
                       "ankiDataFolders",
                       "checkAnki",
                       "listDecks",
-                      "createVocabNoteType",
+                      "checkNoteType",
+                      "writeLook",
                       "openDeck"
                     ],
                     "message": "Only src/composition/ creates and calls adapters."
@@ -92,7 +93,8 @@
                       "ankiDataFolders",
                       "checkAnki",
                       "listDecks",
-                      "createVocabNoteType",
+                      "checkNoteType",
+                      "writeLook",
                       "openDeck"
                     ],
                     "message": "Only src/composition/ creates and calls adapters."
@@ -146,7 +148,8 @@
                       "ankiDataFolders",
                       "checkAnki",
                       "listDecks",
-                      "createVocabNoteType",
+                      "checkNoteType",
+                      "writeLook",
                       "openDeck"
                     ],
                     "message": "Only src/composition/ creates and calls adapters."
@@ -198,7 +201,8 @@
                       "ankiDataFolders",
                       "checkAnki",
                       "listDecks",
-                      "createVocabNoteType",
+                      "checkNoteType",
+                      "writeLook",
                       "openDeck"
                     ],
                     "message": "Only src/composition/ creates and calls adapters."
@@ -269,7 +273,8 @@
                       "ankiDataFolders",
                       "checkAnki",
                       "listDecks",
-                      "createVocabNoteType",
+                      "checkNoteType",
+                      "writeLook",
                       "openDeck"
                     ],
                     "message": "Only src/composition/ creates and calls adapters."
@@ -333,7 +338,8 @@
                       "ankiDataFolders",
                       "checkAnki",
                       "listDecks",
-                      "createVocabNoteType",
+                      "checkNoteType",
+                      "writeLook",
                       "openDeck"
                     ],
                     "message": "Only src/composition/ creates and calls adapters."

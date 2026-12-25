@@ -76,14 +76,14 @@ describe("createCardCss", () => {
   });
 
   it("hides the translation of a single meaning on any card that shows it on the question", () => {
-    const { standard } = PRESETS;
+    const { intermediate } = PRESETS;
     const repeated = ".answer.forward .sense:only-child .sense-head";
-    const asked = { ...standard.forward, front: ["word", "translation"] } as const;
+    const asked = { ...intermediate.forward, front: ["word", "translation"] } as const;
 
-    expect(rule(createCardCss({ ...standard, forward: asked }), repeated)).toContain(
+    expect(rule(createCardCss({ ...intermediate, forward: asked }), repeated)).toContain(
       "display: none",
     );
-    expect(rule(createCardCss(standard), repeated)).toBe("");
+    expect(rule(createCardCss(intermediate), repeated)).toBe("");
   });
 
   it("never shows a translation of an example on the question", () => {
@@ -94,10 +94,24 @@ describe("createCardCss", () => {
   });
 
   it("shows an arrow at an example only when its translation can be opened", () => {
-    const arrow = ".sense-body summary::after";
+    const arrow = ".sense-body .part-examples summary::after";
 
     expect(rule(css(["translation", "examples", "exampleTranslation"]), arrow)).toContain("▾");
     expect(rule(css(["translation", "examples"]), arrow)).toBe("");
+  });
+
+  it("hides the native definition under the usual one only when both are shown", () => {
+    const closed = ".sense-body details.part-definition:not([open]) ~ .part-definitionNative";
+    const arrow = ".sense-body .part-definition summary::after";
+
+    const both = css(["translation", "definition", "definitionNative"]);
+    expect(rule(both, closed)).toContain("display: none");
+    expect(rule(both, arrow)).toContain("▾");
+    for (const only of ["definition", "definitionNative"]) {
+      const styles = css(["translation", only, "examples", "exampleTranslation"]);
+      expect(rule(styles, closed)).toBe("");
+      expect(rule(styles, arrow)).toBe("");
+    }
   });
 
   it.each(Object.entries(PRESETS))("leaves the colours of %s to Anki", (_, layout) => {

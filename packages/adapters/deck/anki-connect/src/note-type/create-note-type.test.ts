@@ -42,12 +42,12 @@ function readFields(html: string): string[] {
 
 describe("createNoteType", () => {
   it("has one name for all accents of a language", () => {
-    expect(createNoteType(PRESETS.standard, "de").name).toBe("words2deck German");
-    expect(createNoteType(PRESETS.standard, "en-GB").name).toBe("words2deck English");
+    expect(createNoteType(PRESETS.intermediate, "de").name).toBe("words2deck German");
+    expect(createNoteType(PRESETS.intermediate, "en-GB").name).toBe("words2deck English");
   });
 
   it("keeps the names of the old templates, so cards can move here with their history", () => {
-    expect(createNoteType(PRESETS.standard, "de").templates.map(({ name }) => name)).toEqual([
+    expect(createNoteType(PRESETS.intermediate, "de").templates.map(({ name }) => name)).toEqual([
       "Forward",
       "Reverse",
       "Gap",
@@ -55,7 +55,7 @@ describe("createNoteType", () => {
   });
 
   it("makes a gap card only of a note that asks for it and has the sentence", () => {
-    const gap = createNoteType(PRESETS.standard, "de").templates[2];
+    const gap = createNoteType(PRESETS.intermediate, "de").templates[2];
     if (!gap) {
       throw new Error("Expected a template for gap cards");
     }
@@ -110,6 +110,15 @@ describe("createNoteType", () => {
     for (const field of ["Word", "Examples", "Audio", "Reading", "Forms", "Senses", "Context"]) {
       expect(front).not.toContain(`{{${field}}}`);
     }
+  });
+
+  it("puts the styles of the user after ours, so they win", () => {
+    const { css } = createNoteType(PRESETS.intermediate, "de");
+
+    expect(createNoteType(PRESETS.intermediate, "de", ".card { color: teal; }\n").css).toBe(
+      `${css}\n\n.card { color: teal; }`,
+    );
+    expect(createNoteType(PRESETS.intermediate, "de", "\n").css).toBe(css);
   });
 
   it("marks the answers for the styles", () => {

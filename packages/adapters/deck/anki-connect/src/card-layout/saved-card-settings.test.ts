@@ -6,25 +6,29 @@ import { SavedCardSettings } from "./saved-card-settings.schema.ts";
 const layout = (saved: unknown) => resolveLayout(SavedCardSettings.parse(saved), "de");
 const isAccepted = (saved: unknown) => SavedCardSettings.safeParse(saved).success;
 
-const { standard } = PRESETS;
-const { forward, reverse } = standard;
+const { forward, reverse } = PRESETS.intermediate;
+/** The cards of the older versions had only one definition. */
+const old = {
+  ...PRESETS.intermediate,
+  senses: ["translation", "definition", "examples", "exampleTranslation", "synonyms"],
+};
 
 describe("SavedCardSettings", () => {
   it("leaves new settings as they are", () => {
     const settings = {
       preset: "minimal",
       labels: "native",
-      byLanguage: { de: { preset: "full" } },
+      byLanguage: { de: { preset: "advanced" } },
     };
 
     expect(SavedCardSettings.parse(settings)).toEqual(settings);
     expect(SavedCardSettings.parse({})).toEqual({});
   });
 
-  it("shows the standard preset for the old settings that say the same", () => {
+  it("shows one definition, as before, when the old settings say so", () => {
     const same = { definitionLang: "learning", exampleOnFront: true, synonyms: true, forms: true };
 
-    expect(layout(same)).toEqual(standard);
+    expect(layout(same)).toEqual(old);
   });
 
   it.each([
@@ -36,12 +40,12 @@ describe("SavedCardSettings", () => {
     expect([own.front, own.back, reversed.back].flat()).toEqual(
       [forward.front, forward.back, reverse.back].flat().filter((block) => block !== id),
     );
-    expect(senses).toEqual(standard.senses);
+    expect(senses).toEqual(old.senses);
   });
 
   it("adds the notes to both answers", () => {
     expect(layout({ notes: true })).toEqual({
-      ...standard,
+      ...old,
       forward: { ...forward, back: ["forms", "senses", "context", "notes"] },
       reverse: {
         ...reverse,
@@ -73,7 +77,7 @@ describe("SavedCardSettings", () => {
       ],
     ],
   ])("translates %j to the parts of a meaning", (flags, senses) => {
-    expect(layout(flags)).toEqual({ ...standard, senses });
+    expect(layout(flags)).toEqual({ ...old, senses });
   });
 
   it("lets the new lists win, one by one", () => {

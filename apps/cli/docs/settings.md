@@ -13,7 +13,7 @@ Only `profile` is required. This file has the default values of everything else:
   "llm": { "provider": "gemini", "model": "gemini-3.5-flash-lite", "limits": {} },
   "anki": { "deck": "words2deck::en-uk", "url": "http://127.0.0.1:8765", "timeoutMs": 10000 },
   "note": { "addReverse": true },
-  "cards": { "preset": "standard", "labels": "learning" },
+  "cards": { "preset": "intermediate" },
   "pronunciation": { "sources": ["wikimedia"], "sourcesByLanguage": {}, "transcription": "simple" },
   "log": { "limit": 500 }
 }
@@ -68,20 +68,29 @@ A card is made of blocks. Choose a preset, or write your own lists:
 
 ```json
 "cards": {
-  "preset": "standard",
+  "preset": "intermediate",
   "labels": "learning",
   "forward": { "front": ["word", "audio", "example"], "back": ["senses", "forms"] },
   "reverse": { "front": ["translation"], "back": ["word", "audio", "senses"] },
-  "senses": ["translation", "definition", "examples"],
+  "senses": ["translation", "definition", "definitionNative", "examples"],
   "byLanguage": {
-    "de": { "preset": "minimal", "senses": ["translation", "definitionNative", "examples"] }
+    "de": { "preset": "beginner", "senses": ["translation", "definitionNative", "examples"] }
   }
 }
 ```
 
+| Setting      | What it is for                                                 | Cards you already have |
+| ------------ | -------------------------------------------------------------- | ---------------------- |
+| `preset`     | A ready look for your level; the settings below change it      | change                 |
+| `forward`    | The card from the word to its meaning: its question and answer | change                 |
+| `reverse`    | The reversed card, from the meaning to the word                | change                 |
+| `senses`     | What each meaning has: explanations, examples, synonyms        | change                 |
+| `labels`     | The language of words like "noun"                              | stay as they are       |
+| `byLanguage` | The same settings for one language                             | as above               |
+
 Every setting is optional. A list replaces the same list of the preset, and its order is the order on the card.
 
-Each language you learn has its own note type in Anki, e.g. `words2deck German`. `forward`, `reverse`, and `senses` are used only when it is created: changing them does not update an existing note type yet.
+Each language you learn has its own note type in Anki, e.g. `words2deck German`. After a change here run `w2d config cards --apply`: it updates also the cards you already have. [`w2d config cards`](commands.md#w2d-config-cards-preset) without options shows the cards and asks what to put on them.
 
 ### Blocks
 
@@ -105,40 +114,63 @@ Each language you learn has its own note type in Anki, e.g. `words2deck German`.
 
 `senses` says what each meaning has. The note has all the parts in any case.
 
-| Part                 | Shows                                                   |
-| -------------------- | ------------------------------------------------------- |
-| `translation`        | The translations; always there                          |
-| `definition`         | The definition in the language you learn                |
-| `definitionNative`   | The definition in your language                         |
-| `examples`           | All examples of a single meaning, or one of each        |
-| `exampleTranslation` | The translation of an example, folded; needs `examples` |
-| `synonyms`           | Words with the same meaning                             |
-| `antonyms`           | Words with the opposite meaning                         |
-| `register`           | Where the word is used, e.g. informal or medicine       |
+| Part                 | Shows                                                                          |
+| -------------------- | ------------------------------------------------------------------------------ |
+| `translation`        | The translations; always there                                                 |
+| `definition`         | The definition in the language you learn                                       |
+| `definitionNative`   | The definition in your language; with `definition`, a tap on that one opens it |
+| `examples`           | All examples of a single meaning, or one of each                               |
+| `exampleTranslation` | The translation of an example, folded; needs `examples`                        |
+| `synonyms`           | Words with the same meaning                                                    |
+| `antonyms`           | Words with the opposite meaning                                                |
+| `register`           | Where the word is used, e.g. informal or medicine                              |
 
 ### Presets
 
-| List            | `minimal`                         | `standard`                                                            | `full`                                                                                                         |
-| --------------- | --------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
-| `forward.front` | `word` `audio`                    | `word` `partOfSpeech` `reading` `audio` `example`                     | `word` `partOfSpeech` `reading` `audio` `example`                                                              |
-| `forward.back`  | `senses` `reading`                | `forms` `senses` `context`                                            | `forms` `senses` `context` `notes` `image`                                                                     |
-| `reverse.front` | `translation`                     | `translation` `partOfSpeech`                                          | `translation` `partOfSpeech`                                                                                   |
-| `reverse.back`  | `word` `audio` `senses` `reading` | `word` `reading` `audio` `forms` `senses` `context`                   | `word` `reading` `audio` `forms` `senses` `context` `notes` `image`                                            |
-| `senses`        | `translation` `examples`          | `translation` `definition` `examples` `exampleTranslation` `synonyms` | `translation` `definition` `definitionNative` `examples` `exampleTranslation` `synonyms` `antonyms` `register` |
+They differ in how much of your own language you see:
+
+- `beginner` explains everything in your language.
+- `intermediate`, the default one, explains in the language you learn; a tap opens the explanation in yours.
+- `advanced` explains only in the language you learn.
+- `minimal` has just the translation and examples.
+
+| List            | `beginner`                                                       | `intermediate`                                                                           | `advanced`                                                             | `minimal`                |
+| --------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------ |
+| `forward.front` | `word` `audio`                                                   | `word` `partOfSpeech` `reading` `audio` `example`                                        | `word` `example`                                                       | `word` `audio`           |
+| `forward.back`  | `forms` `senses` `context`                                       | `forms` `senses` `context`                                                               | `reading` `audio` `forms` `senses` `context`                           | `senses`                 |
+| `reverse.front` | `translation`                                                    | `translation` `partOfSpeech`                                                             | `translation`                                                          | `translation`            |
+| `reverse.back`  | `word` `audio` `forms` `senses` `context`                        | `word` `reading` `audio` `forms` `senses` `context`                                      | `word` `reading` `audio` `forms` `senses` `context`                    | `word` `audio` `senses`  |
+| `senses`        | `translation` `definitionNative` `examples` `exampleTranslation` | `translation` `definition` `definitionNative` `examples` `exampleTranslation` `synonyms` | `translation` `definition` `examples` `synonyms` `antonyms` `register` | `translation` `examples` |
+| `labels`        | `native`                                                         | `learning`                                                                               | `learning`                                                             | `learning`               |
 
 ### Labels
 
-`labels` is the language of words like "noun" or "plural" on the card: `learning`, `native`, or `english`. There are labels in English, German, and Ukrainian; other languages get English ones. They are written into the note, so a change is only for new notes.
+`labels` is the language of words like "noun" or "plural" on the card: `learning`, `native`, or `english`. There are labels in English, German, and Ukrainian; other languages get English ones. Without it, the preset decides. They are written into the note, so a change is only for new notes.
 
 ### One language
 
-`byLanguage` changes the cards of one language. Its key is the main code: `en`, also for `en-GB`. Without its own `preset` the language keeps your common lists; with it, it starts from that preset. `labels` does not belong to a preset.
+`byLanguage` changes the cards of one language. Its key is the main code: `en`, also for `en-GB`. Without its own `preset` the language keeps your common lists; with it, it starts from that preset and its labels.
+
+### Your own styles
+
+Write CSS in the file `cards.css` next to `config.json`. It goes after our styles on the cards of all languages, so it wins over them:
+
+```css
+.card {
+  font-size: 22px;
+}
+.block-word {
+  color: teal;
+}
+```
+
+A block has the class `block-<name>`, e.g. `block-forms`; most parts of a meaning have `part-<name>`, e.g. `part-synonyms`. Then run `w2d config cards --apply`. A change that you make in Anki itself works too, but w2d asks before it replaces the cards.
 
 ### In Anki
 
 - To correct a translation, edit the field `Senses`: the answer shows it. `Translation` is only the question of the reversed card.
 - Do not edit `SenseData` and `W2dMeta`: the program keeps its data there.
-- The colours come from the theme of Anki.
+- The colours come from the theme of Anki, unless you set them in `cards.css`.
 - Notes made before version 0.4 stay in `words2deck Vocab v1` with their old look. New words are compared with them too.
 - The settings of older versions, like `exampleOnFront` or `definitionLang`, still work.
 

@@ -66,13 +66,13 @@ export function createTerminal(
           ...(suggested !== undefined && { initialValue: suggested }),
         }),
       ),
-    selectMany: (message, choices, suggested) =>
+    selectMany: (message, choices, suggested, { allowEmpty = false } = {}) =>
       prompt<readonly string[]>(message, () =>
         multiselect({
           message,
           options: [...choices],
           initialValues: suggested,
-          required: true,
+          required: !allowEmpty,
           maxItems: 10,
         }),
       ),

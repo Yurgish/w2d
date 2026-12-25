@@ -5,6 +5,7 @@ import { showOutput } from "#adapters/terminal/show-output.ts";
 import { readListText } from "#adapters/word-list/read-list-text.ts";
 import { createProgram } from "#commands/create-program.ts";
 import { configureAudio } from "#composition/config/configure-audio.ts";
+import { configureCards } from "#composition/config/configure-cards.ts";
 import { configureDeck } from "#composition/config/configure-deck.ts";
 import { configureModel } from "#composition/config/configure-model.ts";
 import { configurePiper } from "#composition/config/configure-piper.ts";
@@ -20,6 +21,7 @@ try {
   const program = createProgram({
     configPath: environment.configPath,
     configureAudio: (request) => configureAudio(request, environment, terminal),
+    configureCards: (request) => configureCards(request, environment, terminal),
     configureDeck: (request) => configureDeck(request, environment, terminal),
     configureModel: (request) => configureModel(request, environment, terminal),
     configurePiper: (request) => configurePiper(request, environment, terminal),

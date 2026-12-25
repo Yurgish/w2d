@@ -42,4 +42,6 @@ export interface PreparedAdd {
   readonly isLogged: boolean;
   /** No generated voice says the words that nobody recorded. */
   readonly suggestsVoice: boolean;
+  /** The cards in Anki have an older look than the program and the settings give. */
+  readonly hasOldCards: () => Promise<boolean>;
 }
