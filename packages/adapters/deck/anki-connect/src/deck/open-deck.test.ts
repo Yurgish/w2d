@@ -53,7 +53,7 @@ async function open(fetch: typeof globalThis.fetch) {
 
 describe("openDeck", () => {
   it("adds an entry as a filled note and returns the word on it", async () => {
-    const { sent, fetch } = setup();
+    const { sent, fetch } = setup({ findNotes: [], notesInfo: [] });
     const deck = await open(fetch);
 
     expect(await deck.add(entry)).toEqual({ ok: true, value: { id: 42, word: "ordeal" } });
