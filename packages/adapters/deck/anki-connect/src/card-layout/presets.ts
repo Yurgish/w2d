@@ -9,11 +9,11 @@ const minimal: CardLayout = {
 const standard: CardLayout = {
   forward: {
     front: ["word", "partOfSpeech", "reading", "audio", "example"],
-    back: ["senses", "forms", "context"],
+    back: ["forms", "senses", "context"],
   },
   reverse: {
     front: ["translation", "partOfSpeech"],
-    back: ["word", "reading", "audio", "senses", "forms", "context"],
+    back: ["word", "reading", "audio", "forms", "senses", "context"],
   },
   senses: ["translation", "definition", "examples", "exampleTranslation", "synonyms"],
 };

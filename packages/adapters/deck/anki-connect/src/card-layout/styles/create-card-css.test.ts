@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
-import { CardSettings } from "./card-settings.schema.ts";
+import { CardSettings } from "#card-layout/card-settings.schema.ts";
+import { PRESETS } from "#card-layout/presets.ts";
+import { resolveLayout } from "#card-layout/resolve-layout.ts";
 import { createCardCss } from "./create-card-css.ts";
-import { PRESETS } from "./presets.ts";
-import { resolveLayout } from "./resolve-layout.ts";
 
 function css(senses: string[]): string {
   return createCardCss(resolveLayout(CardSettings.parse({ senses }), "de"));
@@ -27,7 +27,19 @@ describe("createCardCss", () => {
     const styles = css(["definition", "translation"]);
 
     expect(rule(styles, ".sense-body .part-definition")).toContain("order: 1");
-    expect(rule(styles, ".sense-body .part-translation")).toContain("order: 2");
+    expect(rule(styles, ".sense-body .sense-head")).toContain("order: 2");
+  });
+
+  it("shows the part of speech only where the meanings differ in it", () => {
+    const styles = css(["translation"]);
+
+    expect(rule(styles, ".senses:not(.mixed-pos) .part-partOfSpeech")).toContain("display: none");
+  });
+
+  it("shows the preposition only with several meanings: a single one has it in the word", () => {
+    const styles = css(["translation"]);
+
+    expect(rule(styles, ".sense:only-child .part-preposition")).toContain("display: none");
   });
 
   it("puts the number beside the meaning, and only when there are several", () => {
@@ -58,14 +70,14 @@ describe("createCardCss", () => {
   });
 
   it("does not repeat the translation of a single meaning on the reversed card", () => {
-    const repeated = ".answer.reverse .sense:only-child .part-translation";
+    const repeated = ".answer.reverse .sense:only-child .sense-head";
 
     expect(rule(css(["translation"]), repeated)).toContain("display: none");
   });
 
   it("hides the translation of a single meaning on any card that shows it on the question", () => {
     const { standard } = PRESETS;
-    const repeated = ".answer.forward .sense:only-child .part-translation";
+    const repeated = ".answer.forward .sense:only-child .sense-head";
     const asked = { ...standard.forward, front: ["word", "translation"] } as const;
 
     expect(rule(createCardCss({ ...standard, forward: asked }), repeated)).toContain(
@@ -79,6 +91,13 @@ describe("createCardCss", () => {
 
     expect(rule(styles, ".part-exampleTranslation")).toContain("display: none");
     expect(rule(styles, ".sense-body .part-exampleTranslation")).toContain("display: block");
+  });
+
+  it("shows an arrow at an example only when its translation can be opened", () => {
+    const arrow = ".sense-body summary::after";
+
+    expect(rule(css(["translation", "examples", "exampleTranslation"]), arrow)).toContain("▾");
+    expect(rule(css(["translation", "examples"]), arrow)).toBe("");
   });
 
   it.each(Object.entries(PRESETS))("leaves the colours of %s to Anki", (_, layout) => {

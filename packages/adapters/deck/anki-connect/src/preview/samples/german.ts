@@ -142,4 +142,27 @@ export const germanSamples: readonly Sample[] = [
       ],
     },
   },
+  {
+    reading: "/ˈfʁɔɪ̯ən/",
+    data: {
+      ...EMPTY_WORD,
+      lemma: "sich freuen",
+      senses: [
+        sampleSense(
+          "verb",
+          ["радіти"],
+          ["Glücklich sein, weil etwas passiert ist.", "Бути щасливим через те, що сталося."],
+          [["Ich freue mich über das Geschenk.", "Я радію подарунку.", "freue mich"]],
+          { fixedPreposition: "über" },
+        ),
+        sampleSense(
+          "verb",
+          ["чекати з радістю"],
+          ["Etwas Schönes erwarten.", "Очікувати на щось приємне."],
+          [["Wir freuen uns auf den Urlaub.", "Ми з радістю чекаємо на відпустку.", "freuen uns"]],
+          { fixedPreposition: "auf" },
+        ),
+      ],
+    },
+  },
 ];

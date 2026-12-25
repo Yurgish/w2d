@@ -1,15 +1,17 @@
 import type { DeckEntry } from "@w2d/core";
 import { Analysis } from "@w2d/core";
 import { describe, expect, it, vi } from "vitest";
+import { z } from "zod";
+import { PRESETS } from "#card-layout/presets.ts";
 import ordealJson from "#note/fixtures/ordeal.json" with { type: "json" };
-import { NOTE_FIELDS } from "#note/note-fields.ts";
-import { createVocabNoteType } from "#note-type/create-vocab-note-type.ts";
+import { CARD_FIELDS, NOTE_FIELDS } from "#note/note-fields.ts";
+import { createNoteType } from "#note-type/create-note-type.ts";
 import { openDeck } from "./open-deck.ts";
 
 const ordeal = Analysis.parse(ordealJson);
 const entry: DeckEntry = { analysis: ordeal, input: { text: "ordeal" }, pronunciation: undefined };
 const settings = {
-  noteType: createVocabNoteType(),
+  noteType: createNoteType(PRESETS.standard, "en"),
   profile: { nativeLang: "uk", learningLangs: ["en"] },
 };
 
@@ -20,7 +22,7 @@ function setup(results: Record<string, unknown> = {}) {
     sent.push(call);
     const replies: Record<string, unknown> = {
       modelNames: [settings.noteType.name],
-      modelFieldNames: [...NOTE_FIELDS],
+      modelFieldNames: [...CARD_FIELDS],
       createDeck: 1,
       addNote: 42,
       updateNote: null,
@@ -53,7 +55,7 @@ async function open(fetch: typeof globalThis.fetch) {
 
 describe("openDeck", () => {
   it("adds an entry as a filled note and returns the word on it", async () => {
-    const { sent, fetch } = setup();
+    const { sent, fetch } = setup({ findNotes: [], notesInfo: [] });
     const deck = await open(fetch);
 
     expect(await deck.add(entry)).toEqual({ ok: true, value: { id: 42, word: "ordeal" } });
@@ -72,7 +74,10 @@ describe("openDeck", () => {
     });
   });
 
-  it("replaces a note and keeps its id", async () => {
+  it.each([
+    ["an old note", NOTE_FIELDS, 2],
+    ["a note of the language", CARD_FIELDS, 3],
+  ])("replaces %s in its own format and keeps its id", async (_, names, version) => {
     const { sent, fetch } = setup();
     const deck = await open(fetch);
     const existing = {
@@ -80,7 +85,7 @@ describe("openDeck", () => {
       word: "ordeal",
       transcriptions: [],
       tags: ["exam"],
-      fields: {},
+      fields: Object.fromEntries(names.map((name) => [name, ""])),
       senses: [],
     };
 
@@ -88,7 +93,11 @@ describe("openDeck", () => {
       ok: true,
       value: { id: 7, word: "ordeal" },
     });
-    expect(sent.at(-1)?.action).toBe("updateNote");
+    const { action, params } = sent.at(-1) ?? {};
+    const { fields } = z.object({ fields: z.record(z.string(), z.string()) }).parse(params?.note);
+    expect(action).toBe("updateNote");
+    expect(names).toEqual(expect.arrayContaining(Object.keys(fields)));
+    expect(JSON.parse(fields.W2dMeta ?? "")).toMatchObject({ v: version });
   });
 
   it("refuses an analysis that is not finished, without calling Anki", async () => {

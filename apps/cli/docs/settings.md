@@ -13,15 +13,7 @@ Only `profile` is required. This file has the default values of everything else:
   "llm": { "provider": "gemini", "model": "gemini-3.5-flash-lite", "limits": {} },
   "anki": { "deck": "words2deck::en-uk", "url": "http://127.0.0.1:8765", "timeoutMs": 10000 },
   "note": { "addReverse": true },
-  "cards": {
-    "definitionLang": "learning",
-    "exampleOnFront": true,
-    "exampleTranslation": false,
-    "synonyms": true,
-    "antonyms": false,
-    "forms": true,
-    "notes": false
-  },
+  "cards": { "preset": "standard", "labels": "learning" },
   "pronunciation": { "sources": ["wikimedia"], "sourcesByLanguage": {}, "transcription": "simple" },
   "log": { "limit": 500 }
 }
@@ -72,11 +64,83 @@ The key is not in this file. `w2d setup` saves it in the keychain of the system:
 
 ## Cards
 
-`cards` is used only when the note type is created in Anki: changing it does not update an existing note type yet.
+A card is made of blocks. Choose a preset, or write your own lists:
 
-- `definitionLang`: the language of the definitions, `learning`, `native`, or `both`.
-- `exampleOnFront`: show the example on the front side.
-- `exampleTranslation`, `synonyms`, `antonyms`, `forms`, `notes`: show this part on the card. The note has all of it in any case.
+```json
+"cards": {
+  "preset": "standard",
+  "labels": "learning",
+  "forward": { "front": ["word", "audio", "example"], "back": ["senses", "forms"] },
+  "reverse": { "front": ["translation"], "back": ["word", "audio", "senses"] },
+  "senses": ["translation", "definition", "examples"],
+  "byLanguage": {
+    "de": { "preset": "minimal", "senses": ["translation", "definitionNative", "examples"] }
+  }
+}
+```
+
+Every setting is optional. A list replaces the same list of the preset, and its order is the order on the card.
+
+Each language you learn has its own note type in Anki, e.g. `words2deck German`. `forward`, `reverse`, and `senses` are used only when it is created: changing them does not update an existing note type yet.
+
+### Blocks
+
+`forward` asks for the meaning of a word, `reverse` asks for the word. "Always" is a block that the side must have; "–" means that it would give the answer away or is already on the card.
+
+| Block          | Shows                                    | `forward.front` | `forward.back` | `reverse.front` | `reverse.back` |
+| -------------- | ---------------------------------------- | --------------- | -------------- | --------------- | -------------- |
+| `word`         | The word with its article                | always          | –              | –               | always         |
+| `partOfSpeech` | Noun, verb, idiom                        | yes             | yes            | yes             | yes            |
+| `reading`      | The transcription, or how to read kanji  | yes             | yes            | –               | yes            |
+| `audio`        | The sound; its author is folded          | yes             | yes            | –               | yes            |
+| `example`      | One example for each meaning             | yes             | –              | –               | –              |
+| `translation`  | The translations of all meanings         | –               | –              | always          | –              |
+| `senses`       | The meanings with their parts, see below | –               | always         | –               | always         |
+| `forms`        | The gender and the forms                 | yes             | yes            | –               | yes            |
+| `context`      | The sentence where you met the word      | yes             | yes            | –               | yes            |
+| `notes`        | A literal translation, "a form of…"      | –               | yes            | –               | yes            |
+| `image`        | A picture that you added in Anki         | yes             | yes            | yes             | yes            |
+
+### Parts of a meaning
+
+`senses` says what each meaning has. The note has all the parts in any case.
+
+| Part                 | Shows                                                   |
+| -------------------- | ------------------------------------------------------- |
+| `translation`        | The translations; always there                          |
+| `definition`         | The definition in the language you learn                |
+| `definitionNative`   | The definition in your language                         |
+| `examples`           | All examples of a single meaning, or one of each        |
+| `exampleTranslation` | The translation of an example, folded; needs `examples` |
+| `synonyms`           | Words with the same meaning                             |
+| `antonyms`           | Words with the opposite meaning                         |
+| `register`           | Where the word is used, e.g. informal or medicine       |
+
+### Presets
+
+| List            | `minimal`                         | `standard`                                                            | `full`                                                                                                         |
+| --------------- | --------------------------------- | --------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `forward.front` | `word` `audio`                    | `word` `partOfSpeech` `reading` `audio` `example`                     | `word` `partOfSpeech` `reading` `audio` `example`                                                              |
+| `forward.back`  | `senses` `reading`                | `forms` `senses` `context`                                            | `forms` `senses` `context` `notes` `image`                                                                     |
+| `reverse.front` | `translation`                     | `translation` `partOfSpeech`                                          | `translation` `partOfSpeech`                                                                                   |
+| `reverse.back`  | `word` `audio` `senses` `reading` | `word` `reading` `audio` `forms` `senses` `context`                   | `word` `reading` `audio` `forms` `senses` `context` `notes` `image`                                            |
+| `senses`        | `translation` `examples`          | `translation` `definition` `examples` `exampleTranslation` `synonyms` | `translation` `definition` `definitionNative` `examples` `exampleTranslation` `synonyms` `antonyms` `register` |
+
+### Labels
+
+`labels` is the language of words like "noun" or "plural" on the card: `learning`, `native`, or `english`. There are labels in English, German, and Ukrainian; other languages get English ones. They are written into the note, so a change is only for new notes.
+
+### One language
+
+`byLanguage` changes the cards of one language. Its key is the main code: `en`, also for `en-GB`. Without its own `preset` the language keeps your common lists; with it, it starts from that preset. `labels` does not belong to a preset.
+
+### In Anki
+
+- To correct a translation, edit the field `Senses`: the answer shows it. `Translation` is only the question of the reversed card.
+- Do not edit `SenseData` and `W2dMeta`: the program keeps its data there.
+- The colours come from the theme of Anki.
+- Notes made before version 0.4 stay in `words2deck Vocab v1` with their old look. New words are compared with them too.
+- The settings of older versions, like `exampleOnFront` or `definitionLang`, still work.
 
 ## Pronunciation
 

@@ -6,6 +6,7 @@ import { CardSettings } from "#card-layout/card-settings.schema.ts";
 import { PRESETS } from "#card-layout/presets.ts";
 import { resolveLayout } from "#card-layout/resolve-layout.ts";
 import { CARD_FIELDS } from "#note/note-fields.ts";
+import { renderCard } from "#preview/render-card.ts";
 import { createNoteType } from "./create-note-type.ts";
 
 function cards(settings: unknown = {}) {
@@ -49,7 +50,22 @@ describe("createNoteType", () => {
     expect(createNoteType(PRESETS.standard, "de").templates.map(({ name }) => name)).toEqual([
       "Forward",
       "Reverse",
+      "Gap",
     ]);
+  });
+
+  it("makes a gap card only of a note that asks for it and has the sentence", () => {
+    const gap = createNoteType(PRESETS.standard, "de").templates[2];
+    if (!gap) {
+      throw new Error("Expected a template for gap cards");
+    }
+    const front = (fields: Record<string, string>) =>
+      renderCard(gap, { Word: "Haus", Translation: "дім", ...fields }).front;
+
+    expect(front({})).toBe("");
+    expect(front({ ExampleMasked: "Das […] ist alt." })).toBe("");
+    expect(front({ AddGap: "y" })).toBe("");
+    expect(front({ AddGap: "y", ExampleMasked: "Das […] ist alt." })).toContain("Das […] ist alt.");
   });
 
   it.each(Object.entries(PRESETS))(

@@ -47,6 +47,11 @@ describe("samplesFor", () => {
     expect(samples.some(({ senses }) => senses.length === 1)).toBe(true);
     expect(samples.some(({ senses }) => senses.length === 4)).toBe(true);
     expect(samples.some((sample) => parts(sample) > 1)).toBe(true);
+    expect(
+      samples.some(
+        ({ senses }) => senses.length > 1 && typeof senses[0]?.fixedPreposition === "string",
+      ),
+    ).toBe(true);
     expect(samples.some(({ entryType }) => entryType === "idiom")).toBe(true);
     expect(
       samples.some(({ senses }) => senses.some(({ definitionL1 }) => definitionL1 === null)),

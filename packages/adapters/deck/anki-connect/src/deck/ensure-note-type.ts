@@ -4,18 +4,21 @@ import { z } from "zod";
 import { callAnki } from "#connection/call-anki.ts";
 import type { AnkiConnection } from "#connection/call-anki.types.ts";
 import type { NoteType } from "#note-type/note-type.types.ts";
+import { signNoteType } from "#note-type/sign-note-type.ts";
 
 /** An existing note type is never changed: the user may have edited its templates. */
 export async function ensureNoteType(
   connection: AnkiConnection,
-  { name, fields, templates, css }: NoteType,
+  noteType: NoteType,
 ): Promise<Result<unknown, DeckError>> {
+  const { name, fields } = noteType;
   const names = await callAnki(connection, "modelNames", {}, z.array(z.string()));
   if (!names.ok) {
     return names;
   }
 
   if (!names.value.includes(name)) {
+    const { templates, css } = signNoteType(noteType);
     const params = {
       modelName: name,
       inOrderFields: fields,

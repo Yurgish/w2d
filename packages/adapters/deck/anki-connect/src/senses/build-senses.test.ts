@@ -44,6 +44,24 @@ describe("buildSenses", () => {
     }
   });
 
+  it("marks meanings with different parts of speech, and always writes them", () => {
+    const verb: Sense = { ...house, partOfSpeech: "verb" };
+    const label = '<span class="part-partOfSpeech">Nomen</span>';
+
+    expect(build(house, verb)).toContain('class="senses mixed-pos"');
+    expect(build(house, house)).toContain('class="senses"');
+    expect(build(house)).toContain('class="senses"');
+    expect(count(build(house, house), label)).toBe(2);
+  });
+
+  it("writes the preposition beside the translation of its meaning", () => {
+    const html = build({ ...house, fixedPreposition: "auf" }, house);
+    const [, first = "", second = ""] = html.split('<div class="sense-head"');
+
+    expect(first).toContain('<span class="part-preposition">+ auf</span>');
+    expect(second).not.toContain("part-preposition");
+  });
+
   it("keeps the example of each meaning inside that meaning", () => {
     const senses = ["eins", "zwei", "drei", "vier"].map((text) => ({
       ...house,

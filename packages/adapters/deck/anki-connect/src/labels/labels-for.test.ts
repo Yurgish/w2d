@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { formLabel } from "./form-label.ts";
-import { labelsFor } from "./labels-for.ts";
+import { labelLanguage, labelsFor } from "./labels-for.ts";
 
 describe("labelsFor", () => {
   it.each([
@@ -22,6 +22,8 @@ describe("labelsFor", () => {
 
   it("uses English for a language without labels", () => {
     expect(labelsFor("ja").partOfSpeech.verb).toBe("verb");
+    expect(labelLanguage("ja")).toBe("en");
+    expect(labelLanguage("de-AT")).toBe("de");
   });
 });
 

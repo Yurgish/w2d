@@ -1,15 +1,16 @@
 import { describe, expect, it, vi } from "vitest";
+import { PRESETS } from "#card-layout/presets.ts";
 import type { NoteDraft } from "#note/build-note.types.ts";
-import type { NoteField } from "#note/note-fields.ts";
-import { NOTE_FIELDS } from "#note/note-fields.ts";
-import { createVocabNoteType } from "#note-type/create-vocab-note-type.ts";
+import type { CardField } from "#note/note-fields.ts";
+import { CARD_FIELDS } from "#note/note-fields.ts";
+import { createNoteType } from "#note-type/create-note-type.ts";
 import { connectDeck } from "./connect-deck.ts";
 
-const noteType = createVocabNoteType();
-const emptyFields = Object.fromEntries(NOTE_FIELDS.map((name) => [name, ""]));
+const noteType = createNoteType(PRESETS.standard, "en");
+const emptyFields = Object.fromEntries(CARD_FIELDS.map((name) => [name, ""]));
 const note: NoteDraft = {
   word: "ordeal",
-  fields: { ...(emptyFields as Record<NoteField, string>), Word: "ordeal" },
+  fields: { ...(emptyFields as Record<CardField, string>), Word: "ordeal" },
   tags: ["w2d"],
 };
 
@@ -23,11 +24,13 @@ interface Call {
 function setup(replies: Record<string, unknown> = {}) {
   const results: Record<string, unknown> = {
     modelNames: ["Basic", noteType.name],
-    modelFieldNames: [...NOTE_FIELDS],
+    modelFieldNames: [...CARD_FIELDS],
     createModel: {},
     createDeck: 1,
     addNote: 42,
     canAddNotes: [true],
+    findNotes: [],
+    notesInfo: [],
     storeMediaFile: "w2d_en_ordeal_1.mp3",
     ...replies,
   };
@@ -60,10 +63,11 @@ describe("connectDeck", () => {
     expect(calls[1]).toMatchObject({
       version: 6,
       params: {
-        modelName: "words2deck Vocab v1",
-        inOrderFields: [...NOTE_FIELDS],
+        modelName: "words2deck English",
+        inOrderFields: [...CARD_FIELDS],
         isCloze: false,
-        cardTemplates: [{ Name: "Forward" }, { Name: "Reverse" }],
+        css: expect.stringMatching(/\/\* w2d:1:[\da-f]{8} \*\/$/u),
+        cardTemplates: [{ Name: "Forward" }, { Name: "Reverse" }, { Name: "Gap" }],
       },
     });
     expect(calls[2]?.params).toEqual({ deck: "English" });
@@ -77,13 +81,13 @@ describe("connectDeck", () => {
   });
 
   it("reports fields missing from an existing note type", async () => {
-    const { fetch } = setup({ modelFieldNames: NOTE_FIELDS.filter((name) => name !== "Synonyms") });
+    const { fetch } = setup({ modelFieldNames: CARD_FIELDS.filter((name) => name !== "Synonyms") });
 
     expect(await connectDeck({}, noteType, { fetch })).toEqual({
       ok: false,
       error: {
         code: "note_type_mismatch",
-        message: 'Note type "words2deck Vocab v1" has no fields: Synonyms',
+        message: 'Note type "words2deck English" has no fields: Synonyms',
       },
     });
   });
@@ -121,13 +125,13 @@ describe("connectDeck", () => {
   });
 });
 
-describe("findSameWord", () => {
-  const info = (word: string, translation: string) => ({
-    noteId: 7,
-    tags: ["w2d"],
-    fields: { Word: { value: word, order: 0 }, Translation: { value: translation, order: 4 } },
-  });
+const info = (word: string, translation: string) => ({
+  noteId: 7,
+  tags: ["w2d"],
+  fields: { Word: { value: word, order: 0 }, Translation: { value: translation, order: 4 } },
+});
 
+describe("findSameWord", () => {
   it("returns the translations of notes with exactly the same word", async () => {
     const { calls, fetch } = setup({
       findNotes: [1, 2],
@@ -155,7 +159,7 @@ describe("findSameWord", () => {
       ],
     });
     expect(calls.at(-2)?.params).toEqual({
-      query: String.raw`deck:"English" -deck:"English\:\:*" note:"words2deck Vocab v1" Word:"ordeal"`,
+      query: String.raw`deck:"English" -deck:"English\:\:*" (note:"words2deck English" OR note:"words2deck Vocab v1") Word:"ordeal"`,
     });
   });
 
@@ -178,14 +182,17 @@ describe("replaceNote", () => {
     senses: [],
   };
 
-  it("changes the old note and keeps the picture, the reversed card, and the user's tags", async () => {
+  it("changes the old note and keeps the picture, what makes cards, and the user's tags", async () => {
     const { calls, fetch, actions } = setup({ updateNote: null });
     const deck = await open(fetch);
     expect((await deck.replaceNote(existing, { ...note, tags: ["w2d", "pos::noun"] })).ok).toBe(
       true,
     );
 
-    const { Image: _image, AddReverse: _addReverse, ...fields } = note.fields;
+    const kept = new Set(["Image", "AddReverse", "AddGap", "ExampleMasked"]);
+    const fields = Object.fromEntries(
+      Object.entries(note.fields).filter(([name]) => !kept.has(name)),
+    );
     expect(calls.at(-1)).toMatchObject({ action: "updateNote" });
     expect(calls.at(-1)?.params).toEqual({
       note: { id: 7, fields, tags: ["exam", "w2d", "pos::noun"] },
@@ -214,13 +221,28 @@ describe("addNote", () => {
       params: {
         note: {
           deckName: "English",
-          modelName: "words2deck Vocab v1",
+          modelName: "words2deck English",
           fields: { Word: "ordeal" },
           tags: ["w2d"],
           options: { allowDuplicate: false, duplicateScope: "deck" },
         },
       },
     });
+  });
+
+  it("refuses a word of the old note type before it stores the audio", async () => {
+    const media = { fileName: "w2d_en_ordeal_1.mp3", data: new Uint8Array([0]) };
+    const { calls, fetch, actions } = setup({
+      findNotes: [7],
+      notesInfo: [info("ordeal", "мука")],
+    });
+    const deck = await open(fetch);
+
+    expect(await deck.addNote({ ...note, media })).toMatchObject({ error: { code: "duplicate" } });
+    expect(calls.at(-2)?.params.query).toContain('(note:"words2deck Vocab v1")');
+    expect(actions()).not.toContain("storeMediaFile");
+    expect(actions()).not.toContain("addNote");
+    expect(await deck.addNote(note, { allowDuplicate: true })).toEqual({ ok: true, value: 42 });
   });
 
   describe("with audio", () => {

@@ -1,13 +1,15 @@
+export { resolveLabels } from "#card-layout/resolve-labels.ts";
+export { resolveLayout } from "#card-layout/resolve-layout.ts";
+export { SavedCardSettings } from "#card-layout/saved-card-settings.schema.ts";
 export { AnkiConnectOptions } from "#connection/anki-connect-options.schema.ts";
 export { checkAnki } from "#connection/check-anki.ts";
 export { listDecks } from "#connection/list-decks.ts";
 export type { AnkiDeps } from "#deck/connect-deck.types.ts";
-export { type NoteSettings, openDeck } from "#deck/open-deck.ts";
+export { type DeckSettings, openDeck } from "#deck/open-deck.ts";
 export { ankiDataFolders } from "#installation/anki-data-folders.ts";
 export { ANKI_CONNECT_CODE, ankiPages } from "#installation/anki-pages.ts";
 export type { AnkiSystem } from "#installation/anki-system.types.ts";
 export { NoteOptions } from "#note/note-options.schema.ts";
-export { CardOptions } from "#note-type/card-options.schema.ts";
-export { createVocabNoteType } from "#note-type/create-vocab-note-type.ts";
+export { createNoteType } from "#note-type/create-note-type.ts";
 export { createPreview } from "#preview/create-preview.ts";
 export { createTestCard } from "#preview/create-test-card.ts";

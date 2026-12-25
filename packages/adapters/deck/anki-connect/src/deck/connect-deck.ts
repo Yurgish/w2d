@@ -1,10 +1,11 @@
 import type { DeckError, Result } from "@w2d/core";
-import { ok } from "@w2d/core";
+import { err, ok } from "@w2d/core";
 import { z } from "zod";
 import { AnkiConnectOptions } from "#connection/anki-connect-options.schema.ts";
 import { callAnki } from "#connection/call-anki.ts";
 import type { AnkiConnection } from "#connection/call-anki.types.ts";
 import type { NoteType } from "#note-type/note-type.types.ts";
+import { VOCAB_V1 } from "#note-type/vocab-v1.ts";
 import type { AnkiDeps, DraftDeck } from "./connect-deck.types.ts";
 import { ensureNoteType } from "./ensure-note-type.ts";
 import { findSameWord } from "./find-same-word.ts";
@@ -32,9 +33,20 @@ export async function connectDeck(
 
   return ok({
     name: deck,
-    findSameWord: (note) => findSameWord(connection, deck, noteType.name, note),
+    findSameWord: (note) => findSameWord(connection, deck, [noteType.name, VOCAB_V1], note),
     replaceNote: (existing, note) => replaceNote(connection, existing, note),
-    async addNote({ fields, tags, media }, { allowDuplicate = false } = {}) {
+    async addNote(draft, { allowDuplicate = false } = {}) {
+      const { word, fields, tags, media } = draft;
+      if (!allowDuplicate) {
+        // Anki looks for duplicates only among notes of one type.
+        const old = await findSameWord(connection, deck, [VOCAB_V1], draft);
+        if (!old.ok) {
+          return old;
+        }
+        if (old.value.length > 0) {
+          return err({ code: "duplicate", message: `"${word}" is already in "${VOCAB_V1}"` });
+        }
+      }
       const note = {
         deckName: deck,
         modelName: noteType.name,

@@ -1,6 +1,6 @@
 import { labelsFor } from "#labels/labels-for.ts";
-import { buildTextFields } from "#note/build-text-fields.ts";
 import type { CardField } from "#note/note-fields.ts";
+import { buildTextFields } from "#note/text/build-text-fields.ts";
 import type { Sample } from "./samples/sample.types.ts";
 
 /** The fields that a note with this word has in Anki. */

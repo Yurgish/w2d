@@ -18,14 +18,14 @@ const Notes = z.array(
 export async function findSameWord(
   connection: AnkiConnection,
   deck: string,
-  noteType: string,
+  noteTypes: readonly string[],
   { word, fields }: NoteDraft,
 ): Promise<Result<readonly ExistingNote[], DeckError>> {
   const query = [
     `deck:"${escapeSearch(deck)}"`,
     // The search includes nested decks, but the duplicate check does not.
     `-deck:"${escapeSearch(`${deck}::`)}*"`,
-    `note:"${escapeSearch(noteType)}"`,
+    `(${noteTypes.map((name) => `note:"${escapeSearch(name)}"`).join(" OR ")})`,
     `Word:"${escapeSearch(fields.Word)}"`,
   ];
   const ids = await callAnki(

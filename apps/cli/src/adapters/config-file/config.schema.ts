@@ -1,5 +1,5 @@
 import { primaryLanguage, TranscriptionStyle } from "@w2d/core";
-import { AnkiConnectOptions, CardOptions, NoteOptions } from "@w2d/deck-anki-connect";
+import { AnkiConnectOptions, NoteOptions, SavedCardSettings } from "@w2d/deck-anki-connect";
 import { LlmLimits, ProviderId } from "@w2d/llm-openai-compatible";
 import { z } from "zod";
 import { languageName } from "#shared/language-name.ts";
@@ -36,7 +36,7 @@ export const Config = z.strictObject({
     })
     .prefault({}),
   note: NoteOptions.strict().prefault({}),
-  cards: CardOptions.strict().prefault({}),
+  cards: SavedCardSettings.prefault({}),
   pronunciation: z
     .strictObject({
       /** In the order of priority; an empty list turns audio and transcriptions off. */
