@@ -1,7 +1,7 @@
 import type { BlockId } from "#card-blocks/card-blocks.ts";
 import type { SensePartId } from "#senses/sense-parts.ts";
 
-interface CardSides {
+export interface CardSides {
   readonly front: readonly BlockId[];
   readonly back: readonly BlockId[];
 }
