@@ -1,5 +1,5 @@
-import { writeFile } from "node:fs/promises";
-import { afterEach, beforeEach, describe, expect, it } from "vitest";
+import { readFile, writeFile } from "node:fs/promises";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { CardsRequest } from "#commands/config/cards/cards-request.types.ts";
 import { GERMAN, openCardsPlayground } from "#dev/cards-check/open-cards-playground.ts";
 import { stubTerminal } from "#testing/stub-terminal.ts";
@@ -11,8 +11,9 @@ beforeEach(async () => {
 });
 afterEach(() => playground.close());
 
+const open = vi.fn<(path: string) => void>();
 const configure = (request: CardsRequest, ...answers: string[]) =>
-  configureCards(request, playground.environment, stubTerminal(...answers).terminal);
+  configureCards(request, playground.environment, stubTerminal(...answers).terminal, open);
 
 const minimal: CardsRequest = { kind: "preset", preset: "minimal" };
 const outcome = (state: string) => ({
@@ -46,6 +47,25 @@ describe("a preset", () => {
 
     expect(await configure(minimal)).toMatchObject(outcome("missing"));
     expect(playground.anki.models.size).toBe(0);
+  });
+});
+
+describe("the questions", () => {
+  it("come after a page with the user's own styles", async () => {
+    await writeFile(playground.environment.cardStylesPath, ".card { color: teal; }");
+
+    expect(await configure({ kind: "ask" }, "minimal")).toMatchObject(outcome("updated"));
+    const page = await readFile(open.mock.calls[0]?.[0] ?? "", "utf8");
+    expect(page).toContain("color: teal");
+    expect(page).toContain("die Bank");
+  });
+
+  it("change nothing when the user cancels", async () => {
+    const before = structuredClone(playground.look());
+
+    expect(await configure({ kind: "ask" })).toMatchObject({ ok: false });
+    expect(playground.look()).toEqual(before);
+    expect((await playground.readConfig()).cards.byLanguage).toEqual({ de: { labels: "native" } });
   });
 });
 
