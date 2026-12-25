@@ -254,7 +254,7 @@ A field that you edited in Anki stays as you wrote it, and so do notes that cann
 
 `--undo` asks which run to undo if there were several in this deck; with `--yes` or without a terminal it takes the last one. A field that was changed after that run stays, and the command names it.
 
-If that does not help, import the last `.apkg` file from `migrate-backups` in Anki and choose to update notes "Always": with "If newer" nothing comes back. The last three such files are kept.
+If that does not help, import the last `.apkg` file from `migrate-backups` in Anki 23.10 or newer and set "Update notes" to "Always": "If newer" brings nothing back. This also replaces the edits you made in the notes of this deck after the copy. The reviews of the cards you have stay as they are now. The last three such files are kept.
 
 ## `w2d why [text]`
 

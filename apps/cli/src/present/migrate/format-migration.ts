@@ -92,6 +92,6 @@ function describeUndone({
 function describeCopies({ notes, deck }: MigrationCopies): CommandMessage {
   return {
     kind: "info",
-    text: `To bring the old texts back, run "w2d migrate --undo". They are in ${notes}\nIf that does not help, there is a copy of the deck: ${deck}\nImport it in Anki and choose to update notes "Always": with "If newer" nothing comes back`,
+    text: `To bring the old texts back, run "w2d migrate --undo". They are in ${notes}\nIf that does not help, there is a copy of the deck: ${deck}\nImport it in Anki 23.10 or newer and set "Update notes" to "Always" ("If newer" brings nothing back). This also replaces the edits you made in these notes after the copy`,
   };
 }
