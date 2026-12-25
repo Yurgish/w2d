@@ -1,4 +1,4 @@
-import type { Labels } from "./labels.types.ts";
+import type { KnownForm, Labels } from "./labels.types.ts";
 
 export const german: Labels = {
   partOfSpeech: {
@@ -45,6 +45,6 @@ export const german: Labels = {
     comparative: "Komparativ",
     superlative: "Superlativ",
     feminine: "weibliche Form",
-  },
-  literally: "wörtlich",
+  } satisfies Record<KnownForm, string>,
+  literally: "wörtlich:",
 };

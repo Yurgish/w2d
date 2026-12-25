@@ -1,4 +1,4 @@
-import type { Labels } from "./labels.types.ts";
+import type { KnownForm, Labels } from "./labels.types.ts";
 
 export const ukrainian: Labels = {
   partOfSpeech: {
@@ -45,6 +45,6 @@ export const ukrainian: Labels = {
     comparative: "вищий ступінь",
     superlative: "найвищий ступінь",
     feminine: "жіноча форма",
-  },
-  literally: "дослівно",
+  } satisfies Record<KnownForm, string>,
+  literally: "дослівно:",
 };

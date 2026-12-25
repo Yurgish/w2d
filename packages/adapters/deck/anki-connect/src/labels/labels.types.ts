@@ -17,7 +17,8 @@ export interface Labels {
   readonly entryType: Readonly<Record<Exclude<EntryType, "word">, string>>;
   readonly gender: Readonly<Record<NonNullable<Analysis["gender"]>, string>>;
   readonly register: Readonly<Record<Exclude<Register, "neutral">, string>>;
-  readonly forms: Readonly<Record<KnownForm, string>>;
+  /** By the name in lower case; a name that is not here stays as the AI wrote it. */
+  readonly forms: Readonly<Partial<Record<string, string>>>;
   /** Before a word-for-word translation of an idiom. */
   readonly literally: string;
 }

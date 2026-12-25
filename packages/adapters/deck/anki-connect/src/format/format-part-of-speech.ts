@@ -1,24 +1,13 @@
-import type { Analysis, PartOfSpeech } from "@w2d/core";
+import type { Labels } from "#labels/labels.types.ts";
+import type { SenseData } from "#senses/sense-data.schema.ts";
 import { uniqueNonEmpty } from "./unique-non-empty.ts";
 
-const LABELS: Record<PartOfSpeech, string> = {
-  noun: "n",
-  verb: "v",
-  adjective: "adj",
-  adverb: "adv",
-  pronoun: "pron",
-  preposition: "prep",
-  conjunction: "conj",
-  interjection: "interj",
-  numeral: "num",
-  particle: "particle",
-  phrase: "phrase",
-  other: "",
-};
-
-export function formatPartOfSpeech({ entryType, senses }: Analysis): string {
+export function formatPartOfSpeech(
+  { entryType, senses }: Pick<SenseData, "entryType" | "senses">,
+  labels: Labels,
+): string {
   if (entryType !== "word") {
-    return entryType.replaceAll("_", " ");
+    return labels.entryType[entryType];
   }
-  return uniqueNonEmpty(senses.map((sense) => LABELS[sense.partOfSpeech])).join(" / ");
+  return uniqueNonEmpty(senses.map((sense) => labels.partOfSpeech[sense.partOfSpeech])).join(" / ");
 }
