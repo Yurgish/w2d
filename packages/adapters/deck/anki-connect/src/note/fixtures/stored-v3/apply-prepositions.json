@@ -1,0 +1,22 @@
+{
+  "Word": "to apply",
+  "PartOfSpeech": "verb",
+  "Forms": "",
+  "Translation": "<ol><li>подавати заяву</li><li>стосуватися</li></ol>",
+  "Definition": "<ol><li>To ask for something in writing, such as a job.</li><li>To concern somebody or something.</li></ol>",
+  "DefinitionNative": "<ol><li>Письмово просити, наприклад, роботу.</li><li>Мати відношення до когось або чогось.</li></ol>",
+  "Synonyms": "",
+  "Antonyms": "",
+  "Examples": "<div class=\"question-example\"><div class=\"example\">She <b>applied</b> for a new job.</div></div><div class=\"question-example\"><div class=\"example\">The rule <b>applies</b> to everyone.</div></div>",
+  "Notes": "",
+  "Senses": "<div class=\"senses\"><div class=\"sense\"><div class=\"sense-body\"><div class=\"sense-head\" dir=\"auto\"><span class=\"part-translation\">подавати заяву</span> <span class=\"part-preposition\">+ for</span> <span class=\"part-partOfSpeech\">verb</span></div><details class=\"part-definition\" dir=\"auto\"><summary>To ask for something in writing, such as a job.</summary></details><div class=\"part-definitionNative\" dir=\"auto\">Письмово просити, наприклад, роботу.</div><div class=\"part-examples\" dir=\"auto\"><details class=\"example\"><summary>She <b>applied</b> for a new job.</summary><div class=\"part-exampleTranslation\">Вона подала заяву на нову роботу.</div></details></div></div></div><div class=\"sense\"><div class=\"sense-body\"><div class=\"sense-head\" dir=\"auto\"><span class=\"part-translation\">стосуватися</span> <span class=\"part-preposition\">+ to</span> <span class=\"part-partOfSpeech\">verb</span></div><details class=\"part-definition\" dir=\"auto\"><summary>To concern somebody or something.</summary></details><div class=\"part-definitionNative\" dir=\"auto\">Мати відношення до когось або чогось.</div><div class=\"part-examples\" dir=\"auto\"><details class=\"example\"><summary>The rule <b>applies</b> to everyone.</summary><div class=\"part-exampleTranslation\">Це правило стосується всіх.</div></details></div></div></div></div>",
+  "SenseData": "{\"entryType\":\"word\",\"lemma\":\"apply\",\"article\":null,\"gender\":null,\"forms\":[],\"literalTranslation\":null,\"inputFormNote\":null,\"senses\":[{\"partOfSpeech\":\"verb\",\"fixedPreposition\":\"for\",\"translations\":[\"подавати заяву\"],\"definition\":\"To ask for something in writing, such as a job.\",\"definitionL1\":\"Письмово просити, наприклад, роботу.\",\"examples\":[{\"text\":\"She applied for a new job.\",\"translation\":\"Вона подала заяву на нову роботу.\",\"targetParts\":[\"applied\"]}],\"register\":\"neutral\",\"domain\":null,\"synonyms\":[],\"antonyms\":[],\"matchesContext\":false},{\"partOfSpeech\":\"verb\",\"fixedPreposition\":\"to\",\"translations\":[\"стосуватися\"],\"definition\":\"To concern somebody or something.\",\"definitionL1\":\"Мати відношення до когось або чогось.\",\"examples\":[{\"text\":\"The rule applies to everyone.\",\"translation\":\"Це правило стосується всіх.\",\"targetParts\":[\"applies\"]}],\"register\":\"neutral\",\"domain\":null,\"synonyms\":[],\"antonyms\":[],\"matchesContext\":false}]}",
+  "Reading": "",
+  "ExampleMasked": "",
+  "Context": "",
+  "Audio": "",
+  "AudioSource": "",
+  "Image": "",
+  "AddReverse": "y",
+  "W2dMeta": "{\"v\":3,\"src\":\"en\",\"dst\":\"uk\",\"labels\":\"en\",\"hashes\":{\"Word\":\"285d2d60\",\"PartOfSpeech\":\"d23518a0\",\"Forms\":\"811c9dc5\",\"Translation\":\"da0b1693\",\"Definition\":\"c97e51db\",\"DefinitionNative\":\"ff28a42e\",\"Synonyms\":\"811c9dc5\",\"Antonyms\":\"811c9dc5\",\"Examples\":\"66da984a\",\"Notes\":\"811c9dc5\",\"Senses\":\"91f9c355\"}}"
+}

@@ -1,0 +1,22 @@
+{
+  "Word": "das Haus",
+  "PartOfSpeech": "Nomen",
+  "Forms": "Neutrum · Plural: Häuser",
+  "Translation": "будинок, дім",
+  "Definition": "Ein Gebäude, in dem Menschen wohnen.",
+  "DefinitionNative": "Будівля, у якій живуть люди.",
+  "Synonyms": "Gebäude",
+  "Antonyms": "",
+  "Examples": "<div class=\"question-example\"><div class=\"example\">Das <b>Haus</b> ist sehr alt.</div></div><div class=\"example\">Wir kaufen ein <b>Haus</b>.</div>",
+  "Notes": "Häuser — множина від Haus",
+  "Senses": "<div class=\"senses\"><div class=\"sense\"><div class=\"sense-body\"><div class=\"sense-head\" dir=\"auto\"><span class=\"part-translation\">будинок, дім</span> <span class=\"part-partOfSpeech\">Nomen</span></div><details class=\"part-definition\" dir=\"auto\"><summary>Ein Gebäude, in dem Menschen wohnen.</summary></details><div class=\"part-definitionNative\" dir=\"auto\">Будівля, у якій живуть люди.</div><div class=\"part-examples\" dir=\"auto\"><details class=\"example\"><summary>Das <b>Haus</b> ist sehr alt.</summary><div class=\"part-exampleTranslation\">Будинок дуже старий.</div></details><details class=\"example\"><summary>Wir kaufen ein <b>Haus</b>.</summary><div class=\"part-exampleTranslation\">Ми купуємо будинок.</div></details></div><div class=\"part-synonyms\" dir=\"auto\">≈ Gebäude</div></div></div></div>",
+  "SenseData": "{\"entryType\":\"word\",\"lemma\":\"Haus\",\"article\":\"das\",\"gender\":\"n\",\"forms\":[{\"name\":\"plural\",\"value\":\"Häuser\"}],\"literalTranslation\":null,\"inputFormNote\":\"Häuser — множина від Haus\",\"senses\":[{\"partOfSpeech\":\"noun\",\"fixedPreposition\":null,\"translations\":[\"будинок\",\"дім\"],\"definition\":\"Ein Gebäude, in dem Menschen wohnen.\",\"definitionL1\":\"Будівля, у якій живуть люди.\",\"examples\":[{\"text\":\"Das Haus ist sehr alt.\",\"translation\":\"Будинок дуже старий.\",\"targetParts\":[\"Haus\"]},{\"text\":\"Wir kaufen ein Haus.\",\"translation\":\"Ми купуємо будинок.\",\"targetParts\":[\"Haus\"]}],\"register\":\"neutral\",\"domain\":null,\"synonyms\":[\"Gebäude\"],\"antonyms\":[],\"matchesContext\":false}]}",
+  "Reading": "/haʊ̯s/",
+  "ExampleMasked": "",
+  "Context": "",
+  "Audio": "",
+  "AudioSource": "",
+  "Image": "",
+  "AddReverse": "y",
+  "W2dMeta": "{\"v\":3,\"src\":\"de\",\"dst\":\"uk\",\"labels\":\"de\",\"hashes\":{\"Word\":\"8c1e4cca\",\"PartOfSpeech\":\"e655fdda\",\"Forms\":\"f42aaa42\",\"Translation\":\"83909a32\",\"Definition\":\"b5a51e6b\",\"DefinitionNative\":\"85e62c7a\",\"Synonyms\":\"12d30cd6\",\"Antonyms\":\"811c9dc5\",\"Examples\":\"1dcf4b5d\",\"Notes\":\"8212b457\",\"Senses\":\"63a9d263\"},\"ipa\":{\"from\":\"wikimedia\"},\"audio\":{\"why\":[\"not_found\"]}}"
+}

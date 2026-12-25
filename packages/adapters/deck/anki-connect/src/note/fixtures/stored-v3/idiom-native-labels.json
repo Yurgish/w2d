@@ -1,0 +1,22 @@
+{
+  "Word": "break the ice",
+  "PartOfSpeech": "ідіома",
+  "Forms": "",
+  "Translation": "розрядити обстановку",
+  "Definition": "To make people feel more relaxed when they first meet.",
+  "DefinitionNative": "Допомогти людям почуватися невимушено під час знайомства.",
+  "Synonyms": "",
+  "Antonyms": "",
+  "Examples": "<div class=\"question-example\"><div class=\"example\">He told a joke to <b>break the ice</b>.</div></div>",
+  "Notes": "дослівно: зламати лід",
+  "Senses": "<div class=\"senses\"><div class=\"sense\"><div class=\"sense-body\"><div class=\"sense-head\" dir=\"auto\"><span class=\"part-translation\">розрядити обстановку</span> <span class=\"part-partOfSpeech\">вислів</span></div><details class=\"part-definition\" dir=\"auto\"><summary>To make people feel more relaxed when they first meet.</summary></details><div class=\"part-definitionNative\" dir=\"auto\">Допомогти людям почуватися невимушено під час знайомства.</div><div class=\"part-examples\" dir=\"auto\"><details class=\"example\"><summary>He told a joke to <b>break the ice</b>.</summary><div class=\"part-exampleTranslation\">Він пожартував, щоб розрядити обстановку.</div></details></div><div class=\"part-register\" dir=\"auto\">розмовне</div></div></div></div>",
+  "SenseData": "{\"entryType\":\"idiom\",\"lemma\":\"break the ice\",\"article\":null,\"gender\":null,\"forms\":[],\"literalTranslation\":\"зламати лід\",\"inputFormNote\":null,\"senses\":[{\"partOfSpeech\":\"phrase\",\"fixedPreposition\":null,\"translations\":[\"розрядити обстановку\"],\"definition\":\"To make people feel more relaxed when they first meet.\",\"definitionL1\":\"Допомогти людям почуватися невимушено під час знайомства.\",\"examples\":[{\"text\":\"He told a joke to break the ice.\",\"translation\":\"Він пожартував, щоб розрядити обстановку.\",\"targetParts\":[\"break the ice\"]}],\"register\":\"informal\",\"domain\":null,\"synonyms\":[],\"antonyms\":[],\"matchesContext\":false}]}",
+  "Reading": "",
+  "ExampleMasked": "",
+  "Context": "",
+  "Audio": "",
+  "AudioSource": "",
+  "Image": "",
+  "AddReverse": "y",
+  "W2dMeta": "{\"v\":3,\"src\":\"en\",\"dst\":\"uk\",\"labels\":\"uk\",\"hashes\":{\"Word\":\"2cd59464\",\"PartOfSpeech\":\"f6e40667\",\"Forms\":\"811c9dc5\",\"Translation\":\"9fd80552\",\"Definition\":\"9611f484\",\"DefinitionNative\":\"ddddab65\",\"Synonyms\":\"811c9dc5\",\"Antonyms\":\"811c9dc5\",\"Examples\":\"0febc5df\",\"Notes\":\"97a90951\",\"Senses\":\"2376936a\"}}"
+}
