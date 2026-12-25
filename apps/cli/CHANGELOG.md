@@ -1,5 +1,53 @@
 # words2deck
 
+## 0.4.0
+
+### Minor Changes
+
+- dd50e52: **New cards: each meaning has its own explanation and examples**
+  
+  Before, a word with several meanings had all translations in one place and all examples in another, so it was hard to see what belongs together. Now they are side by side:
+  
+  ```text
+  bank
+  
+  1. берег
+     the land along the side of a river
+     We sat on the river bank.
+  
+  2. банк
+     a place where people keep their money
+     I need to go to the bank.
+  ```
+  
+  New words get the new cards by themselves. The cards you already have keep their old look. What the new ones show is up to you: see `w2d config cards` below.
+- d2460b1: **Choose what is on your cards: `w2d config cards`**
+  
+  Just starting, or already reading books? Pick a ready look for your level, or choose yourself what each side shows. You see the cards in your browser before you decide.
+  
+  ```bash
+  w2d config cards             # look at the cards and choose
+  w2d config cards beginner    # everything is explained in your language
+  w2d config cards advanced    # only in the language you learn
+  w2d config cards --undo      # bring the old look back
+  ```
+  
+  It also changes the new cards you have already made. Only words like "noun" stay in the old language there: `w2d migrate` below updates them. [All the looks](https://github.com/Yurgish/w2d/blob/words2deck@0.4.0/apps/cli/docs/settings.md#presets)
+- dd50e52: **Update the notes you already have: `w2d migrate`**
+  
+  Words like "noun" are written into a note when you add it, so another look from `w2d config cards` does not change their language. This command does, without AI. You see what will change before you agree:
+  
+  ```text
+  $ w2d migrate
+  25 of 25 notes in the deck "German" are out of date
+  
+  For example, "Haus", PartOfSpeech:
+    now:   Nomen
+    after: іменник
+  ```
+  
+  Your reviews and everything you edited in Anki stay. Changed your mind? `w2d migrate --undo` brings the old texts back. It is for the new cards only: notes made before version 0.4 stay as they are. When a later version of w2d writes notes in a better way, the same command will update yours. [More about it](https://github.com/Yurgish/w2d/blob/words2deck@0.4.0/apps/cli/docs/commands.md#w2d-migrate)
+
 ## 0.3.0
 
 ### Minor Changes
