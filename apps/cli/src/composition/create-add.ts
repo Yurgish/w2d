@@ -16,6 +16,7 @@ import { recordAttempt } from "#commands/add/record-attempt.ts";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import { FIRST_RUN } from "#present/first-run.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
+import { loadDeckSettings } from "./anki/load-deck-settings.ts";
 import { createAddWordDeps } from "./create-add-word-deps.ts";
 import { createFormatList } from "./create-format-list.ts";
 import { createSetup } from "./create-setup.ts";
@@ -58,6 +59,7 @@ export async function createAdd(
   }
   const run = {
     config: config.value,
+    deckSettings: await loadDeckSettings(config.value, environment),
     deck: overrides.deck ?? deckName(config.value),
     sources,
     provider: provider.value,

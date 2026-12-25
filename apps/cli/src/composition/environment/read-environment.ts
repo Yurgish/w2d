@@ -1,5 +1,6 @@
 import { homedir } from "node:os";
 import {
+  cardStylesPath,
   configPath,
   installIdPath,
   leftWordsPath,
@@ -17,6 +18,7 @@ export function readEnvironment(): Environment {
     configPath: configPath(env, platform),
     logPath: logPath(env, platform),
     leftWordsPath: leftWordsPath(env, platform),
+    cardStylesPath: cardStylesPath(env, platform),
     installIdPath: installIdPath(env, platform),
     piperFolder: piperFolder(env, platform),
   };

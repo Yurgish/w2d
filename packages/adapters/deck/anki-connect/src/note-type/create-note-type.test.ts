@@ -112,6 +112,15 @@ describe("createNoteType", () => {
     }
   });
 
+  it("puts the styles of the user after ours, so they win", () => {
+    const { css } = createNoteType(PRESETS.standard, "de");
+
+    expect(createNoteType(PRESETS.standard, "de", ".card { color: teal; }\n").css).toBe(
+      `${css}\n\n.card { color: teal; }`,
+    );
+    expect(createNoteType(PRESETS.standard, "de", "\n").css).toBe(css);
+  });
+
   it("marks the answers for the styles", () => {
     expect(cards().forward.back).toContain('class="answer forward"');
     expect(cards().reverse.back).toContain('class="answer reverse"');

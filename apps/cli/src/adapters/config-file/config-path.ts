@@ -17,6 +17,11 @@ export function logPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): stri
   return join(dirname(configPath(env, platform)), "log.jsonl");
 }
 
+/** The user writes it by hand; it is added to the styles of all cards. */
+export function cardStylesPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
+  return join(dirname(configPath(env, platform)), "cards.css");
+}
+
 /** Big downloaded files: they stay on this computer and do not roam with the settings. */
 export function piperFolder(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
   if (platform === "win32") {

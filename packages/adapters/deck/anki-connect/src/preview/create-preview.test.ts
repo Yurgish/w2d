@@ -33,6 +33,10 @@ describe("createPreview", () => {
     expect(page).not.toContain("[sound:");
   });
 
+  it("shows the styles of the user", () => {
+    expect(createPreview("de", ".card { color: teal; }")).toContain(".card { color: teal; }");
+  });
+
   it("needs nothing from the network", () => {
     expect(page).not.toMatch(/<(?:script|link|img|iframe)\b/u);
   });

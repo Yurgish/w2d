@@ -2,11 +2,19 @@ import { z } from "zod";
 import { startServer } from "./start-server.ts";
 
 const Fields = z.record(z.string(), z.string());
+const Sides = z.record(z.string(), z.object({ Front: z.string(), Back: z.string() }));
 const Request = z.object({
   action: z.string(),
   params: z
     .object({
       modelName: z.string().optional(),
+      css: z.string().optional(),
+      cardTemplates: z
+        .array(z.object({ Name: z.string(), Front: z.string(), Back: z.string() }))
+        .optional(),
+      model: z
+        .object({ name: z.string(), templates: Sides.optional(), css: z.string().optional() })
+        .optional(),
       inOrderFields: z.array(z.string()).optional(),
       query: z.string().optional(),
       notes: z.array(z.number()).optional(),
@@ -21,17 +29,31 @@ const Request = z.object({
     .default({}),
 });
 type Request = z.infer<typeof Request>;
-type Result = readonly (string | number | object)[] | number | null;
+type Result = readonly (string | number | object)[] | object | number | null;
 
 /** Anki wraps each value when it shows a note. */
 const Shown = z.string().transform((value) => ({ value }));
 
-/** Enough of AnkiConnect to add words. `open` is false while Anki is closed. */
+export interface Model {
+  readonly fields: readonly string[];
+  templates: z.infer<typeof Sides>;
+  css: string;
+}
+
+/** Enough of AnkiConnect to add words and to change their look. `open` is false while Anki is closed. */
 export async function startFakeAnki() {
-  const models = new Map<string, readonly string[]>();
+  const models = new Map<string, Model>();
   const notes: { readonly fields: Record<string, string>; readonly tags: string[] }[] = [];
   const state = { open: true, requests: 0, onNote: (_count: number) => {} };
   const wordOf = (fields: Record<string, string>) => fields.Word ?? "";
+
+  function find(name = ""): Model {
+    const model = models.get(name);
+    if (!model) {
+      throw new Error(`model was not found: ${name}`);
+    }
+    return model;
+  }
 
   function answer({ action, params }: Request): Result {
     const { modelName = "", note, query = "" } = params;
@@ -39,12 +61,28 @@ export async function startFakeAnki() {
       case "modelNames":
         return [...models.keys()];
       case "modelFieldNames":
-        return models.get(modelName) ?? [];
+        return find(modelName).fields;
       case "createModel":
         if (models.has(modelName)) {
           throw new Error("Model name already exists");
         }
-        models.set(modelName, params.inOrderFields ?? []);
+        models.set(modelName, {
+          fields: params.inOrderFields ?? [],
+          css: params.css ?? "",
+          templates: Object.fromEntries(
+            (params.cardTemplates ?? []).map(({ Name, ...sides }) => [Name, sides]),
+          ),
+        });
+        return null;
+      case "modelTemplates":
+        return find(modelName).templates;
+      case "modelStyling":
+        return { css: find(modelName).css };
+      case "updateModelTemplates":
+        Object.assign(find(params.model?.name).templates, params.model?.templates);
+        return null;
+      case "updateModelStyling":
+        find(params.model?.name).css = params.model?.css ?? "";
         return null;
       case "createDeck":
         return 1;
@@ -89,5 +127,5 @@ export async function startFakeAnki() {
     }
     response.end(JSON.stringify(reply));
   });
-  return { ...server, state, words: () => notes.map(({ fields }) => wordOf(fields)) };
+  return { ...server, state, models, words: () => notes.map(({ fields }) => wordOf(fields)) };
 }
