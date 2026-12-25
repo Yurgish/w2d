@@ -7,6 +7,8 @@ export interface SensePart {
   readonly required?: true;
   /** The part that it belongs to: it is written there and cannot be shown without it. */
   readonly inside?: string;
+  /** Shown instead where this part is empty; the meaning gets the class `className`. */
+  readonly fallback?: { readonly part: string; readonly className: string };
   /** HTML; empty if this meaning has nothing to show. */
   readonly content?: (sense: Sense, labels: Labels) => string;
 }

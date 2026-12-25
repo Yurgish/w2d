@@ -12,11 +12,18 @@ export function buildSenses({ senses }: Pick<SenseData, "senses">, labels: Label
 }
 
 function buildSense(sense: Sense, labels: Labels): string {
-  const parts = PARTS.map(({ id, content }) => {
+  const classes = ["sense"];
+  const parts = PARTS.map(({ id, content, fallback }) => {
     const html = content?.(sense, labels) ?? "";
-    return html === "" ? "" : `<div class="part-${id}" dir="auto">${html}</div>`;
+    if (html !== "") {
+      return `<div class="part-${id}" dir="auto">${html}</div>`;
+    }
+    if (fallback) {
+      classes.push(fallback.className);
+    }
+    return "";
   });
-  const classes = sense.definitionL1 === null ? "sense no-native" : "sense";
   // The number stands beside the body, so the body can order its parts.
-  return `<div class="${classes}"><div class="sense-body">${parts.join("")}</div></div>`;
+  const body = `<div class="sense-body">${parts.join("")}</div>`;
+  return `<div class="${classes.join(" ")}">${body}</div>`;
 }

@@ -13,7 +13,11 @@ export const SENSE_PARTS = [
     content: ({ translations }) => escapeHtml(translations.join(", ")),
   },
   { id: "definition", content: ({ definition }) => escapeHtml(definition) },
-  { id: "definitionNative", content: ({ definitionL1 }) => escapeHtml(definitionL1 ?? "") },
+  {
+    id: "definitionNative",
+    fallback: { part: "definition", className: "no-native" },
+    content: ({ definitionL1 }) => escapeHtml(definitionL1 ?? ""),
+  },
   { id: "examples", content: ({ examples }) => examples.map(formatExample).join("") },
   { id: "exampleTranslation", inside: "examples" },
   // Signs instead of words: they need no translation.

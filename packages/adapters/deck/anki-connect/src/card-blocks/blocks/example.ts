@@ -9,5 +9,6 @@ export const example = {
     "reverse.front": "forbidden",
     "reverse.back": "redundant",
   },
+  repeatedIn: "examples",
   content: "{{Examples}}",
 } as const satisfies CardBlock;
