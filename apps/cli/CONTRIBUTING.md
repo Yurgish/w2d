@@ -27,6 +27,22 @@ pnpm dev:cli:reset log deck      # only the named parts
 
 **Audio files are not deleted.** Anki has one media folder for all decks, and a card in your own deck may use the same file. To remove the files that no card uses, open Tools → Check Media in Anki. It lists all unused files of the collection, not only ours, so look through the list first.
 
+## Look of the cards
+
+```bash
+pnpm dev:cards       # German sample words
+pnpm dev:cards en    # English ones
+```
+
+It opens a page with the cards of all presets side by side; at the top you choose the word and the background. It needs neither Anki nor the AI.
+
+A browser does not show what the apps of Anki do with our HTML, so after a change of the markup or the styles look at it there too, also on a phone. Next to the page, in `.sandbox/cards/`, there is one finished card:
+
+1. In Anki open Tools → Manage Note Types → Add → Clone: Basic, then Cards.
+2. Paste `front.html`, `back.html`, and `style.css` into the front, the back, and the styling.
+3. Add a note of this type with any text and look at it with the light and the dark theme.
+4. Delete the note and the note type.
+
 ## Checks of a list of words
 
 Adding a list must not lose a word, add it twice, or go over a limit, so it has tests of its own besides the usual ones:

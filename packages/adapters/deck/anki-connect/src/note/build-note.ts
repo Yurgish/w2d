@@ -2,14 +2,13 @@ import type { Analysis, LookupInput, Profile, Result, WordPronunciation } from "
 import { err, lemmaLanguage, ok, primaryLanguage } from "@w2d/core";
 import { escapeHtml } from "#format/escape-html.ts";
 import { formatExamples } from "#format/format-examples.ts";
-import { formatForms } from "#format/format-forms.ts";
-import { formatList } from "#format/format-list.ts";
-import { formatNotes } from "#format/format-notes.ts";
-import { formatPartOfSpeech } from "#format/format-part-of-speech.ts";
+import { formatOldNotes } from "#format/format-notes.ts";
 import { formatWord } from "#format/format-word.ts";
 import { uniqueNonEmpty } from "#format/unique-non-empty.ts";
+import { vocabV1 } from "#labels/vocab-v1.ts";
 import type { BuildNoteError, NoteDraft } from "./build-note.types.ts";
 import { buildTags } from "./build-tags.ts";
+import { buildCommonFields } from "./build-text-fields.ts";
 import { NoteOptions } from "./note-options.schema.ts";
 import { buildPronunciation } from "./pronunciation/build-pronunciation.ts";
 
@@ -33,7 +32,6 @@ export function buildNote(
   const lemmaLang = lemmaLanguage(analysis, nativeLang, profile);
   const language = primaryLanguage(lemmaLang);
   const isSentence = entryType === "sentence" || entryType === "proverb";
-  const hasNativeDefinition = senses.some((sense) => sense.definitionL1 !== null);
 
   const word = formatWord(analysis, language);
   const sound = buildPronunciation(pronunciation, analysis.lemma, language);
@@ -42,23 +40,13 @@ export function buildNote(
   return ok({
     word,
     fields: {
-      Word: escapeHtml(word),
+      ...buildCommonFields(analysis, { language, labels: vocabV1 }),
       Reading: escapeHtml(uniqueNonEmpty([analysis.reading ?? "", sound.ipa]).join(" · ")),
-      PartOfSpeech: formatPartOfSpeech(analysis),
-      Forms: formatForms(analysis),
-      Translation: formatList(senses.map((sense) => sense.translations.join(", "))),
-      Definition: formatList(senses.map((sense) => sense.definition)),
-      // A gap would shift the numbers, so a missing definition is replaced.
-      DefinitionNative: hasNativeDefinition
-        ? formatList(senses.map((sense) => sense.definitionL1 ?? sense.definition))
-        : "",
       Examples: formatExamples(senses),
       ExampleMasked: "",
-      Synonyms: escapeHtml(uniqueNonEmpty(senses.flatMap((sense) => sense.synonyms)).join(", ")),
-      Antonyms: escapeHtml(uniqueNonEmpty(senses.flatMap((sense) => sense.antonyms)).join(", ")),
       // With a highlight, the text itself is the sentence.
       Context: escapeHtml(input.context ?? (input.highlight ? input.text : "")),
-      Notes: formatNotes(analysis),
+      Notes: formatOldNotes(analysis),
       Audio: sound.audio,
       AudioSource: sound.audioSource,
       Image: "",

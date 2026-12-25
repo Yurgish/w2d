@@ -1,0 +1,87 @@
+import { describe, expect, it } from "vitest";
+import { CardSettings } from "./card-settings.schema.ts";
+import { createCardCss } from "./create-card-css.ts";
+import { PRESETS } from "./presets.ts";
+import { resolveLayout } from "./resolve-layout.ts";
+
+function css(senses: string[]): string {
+  return createCardCss(resolveLayout(CardSettings.parse({ senses }), "de"));
+}
+
+/** The declarations of the rule with exactly this selector. */
+function rule(styles: string, selector: string): string {
+  const start = styles.indexOf(`\n${selector} {`);
+  return start === -1 ? "" : styles.slice(start, styles.indexOf("}", start));
+}
+
+describe("createCardCss", () => {
+  it("hides every part of a meaning except the chosen ones", () => {
+    const styles = css(["translation", "synonyms"]);
+
+    expect(rule(styles, ".sense-body > *")).toContain("display: none");
+    expect(rule(styles, ".sense-body .part-synonyms")).toContain("display: block");
+    expect(rule(styles, ".sense-body .part-definition")).toBe("");
+  });
+
+  it("orders the parts as in the settings", () => {
+    const styles = css(["definition", "translation"]);
+
+    expect(rule(styles, ".sense-body .part-definition")).toContain("order: 1");
+    expect(rule(styles, ".sense-body .part-translation")).toContain("order: 2");
+  });
+
+  it("puts the number beside the meaning, and only when there are several", () => {
+    const styles = css(["translation"]);
+
+    expect(rule(styles, ".sense")).toContain("display: flex");
+    expect(rule(styles, ".sense-body")).toContain("flex-direction: column");
+    expect(rule(styles, ".sense::before")).toContain("counter(sense)");
+    expect(rule(styles, ".sense:only-child::before")).toContain("display: none");
+  });
+
+  it("shows the usual definition where the native one is missing", () => {
+    const fallback = ".no-native .part-definition";
+
+    const native = css(["translation", "examples", "definitionNative"]);
+    expect(rule(native, fallback)).toContain("display: block");
+    expect(rule(native, fallback)).toContain("order: 3");
+    // With both parts the usual definition is there anyway, once.
+    expect(rule(css(["translation", "definition", "definitionNative"]), fallback)).toBe("");
+    expect(rule(css(["translation"]), fallback)).toBe("");
+  });
+
+  it("does not repeat the example of the question when the meanings have examples", () => {
+    const repeated = ".answer .block-example";
+
+    expect(rule(css(["translation", "examples"]), repeated)).toContain("display: none");
+    expect(rule(css(["translation"]), repeated)).toBe("");
+  });
+
+  it("does not repeat the translation of a single meaning on the reversed card", () => {
+    const repeated = ".answer.reverse .sense:only-child .part-translation";
+
+    expect(rule(css(["translation"]), repeated)).toContain("display: none");
+  });
+
+  it("hides the translation of a single meaning on any card that shows it on the question", () => {
+    const { standard } = PRESETS;
+    const repeated = ".answer.forward .sense:only-child .part-translation";
+    const asked = { ...standard.forward, front: ["word", "translation"] } as const;
+
+    expect(rule(createCardCss({ ...standard, forward: asked }), repeated)).toContain(
+      "display: none",
+    );
+    expect(rule(createCardCss(standard), repeated)).toBe("");
+  });
+
+  it("never shows a translation of an example on the question", () => {
+    const styles = css(["translation", "examples", "exampleTranslation"]);
+
+    expect(rule(styles, ".part-exampleTranslation")).toContain("display: none");
+    expect(rule(styles, ".sense-body .part-exampleTranslation")).toContain("display: block");
+  });
+
+  it.each(Object.entries(PRESETS))("leaves the colours of %s to Anki", (_, layout) => {
+    expect(createCardCss(layout)).not.toMatch(/color|background|opacity|nightMode/iu);
+  });
+});

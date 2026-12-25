@@ -1,4 +1,4 @@
-import type { NoteField } from "#note/note-fields.ts";
+import type { CardField } from "#note/note-fields.ts";
 
 export interface CardTemplate {
   readonly name: string;
@@ -8,7 +8,7 @@ export interface CardTemplate {
 
 export interface NoteType {
   readonly name: string;
-  readonly fields: readonly NoteField[];
+  readonly fields: readonly CardField[];
   readonly templates: readonly CardTemplate[];
   readonly css: string;
 }

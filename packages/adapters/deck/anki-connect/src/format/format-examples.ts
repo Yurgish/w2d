@@ -1,31 +1,15 @@
 import type { Sense } from "@w2d/core";
-import { splitByTarget } from "@w2d/core";
 import { escapeHtml } from "./escape-html.ts";
+import { highlightTarget } from "./highlight-target.ts";
+import { orderExamples } from "./order-examples.ts";
 
 const MAX_EXAMPLES = 3;
 
-type Example = Sense["examples"][number];
-
-/** The first example of every sense goes before the second ones, so each meaning is shown. */
 export function formatExamples(senses: readonly Sense[]): string {
-  const longest = Math.max(0, ...senses.map((sense) => sense.examples.length));
-  return Array.from({ length: longest }, (_, index) =>
-    senses.flatMap((sense) => sense.examples[index] ?? []),
-  )
-    .flat()
-    .slice(0, MAX_EXAMPLES)
-    .map(formatExample)
-    .join("");
+  return orderExamples(senses, MAX_EXAMPLES).map(formatExample).join("");
 }
 
-function formatExample({ text, translation, targetParts }: Example): string {
-  // Without an exact match the example is still useful, only not highlighted.
-  const segments = splitByTarget(text, targetParts) ?? [{ text, isTarget: false }];
-  const html = segments
-    .map((segment) => {
-      const escaped = escapeHtml(segment.text);
-      return segment.isTarget ? `<b>${escaped}</b>` : escaped;
-    })
-    .join("");
-  return `<div class="example">${html}<div class="example-translation">${escapeHtml(translation)}</div></div>`;
+function formatExample(example: Sense["examples"][number]): string {
+  const translation = escapeHtml(example.translation);
+  return `<div class="example">${highlightTarget(example)}<div class="example-translation">${translation}</div></div>`;
 }
