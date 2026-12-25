@@ -1,8 +1,9 @@
-import { escapeHtml } from "#format/escape-html.ts";
+import { formatSenseHead } from "#format/format-sense-head.ts";
 import type { SensePart } from "#senses/sense-part.types.ts";
 
 export const translation = {
   id: "translation",
   required: true,
-  content: ({ translations }) => escapeHtml(translations.join(", ")),
+  row: "sense-head",
+  content: formatSenseHead,
 } as const satisfies SensePart;

@@ -115,4 +115,30 @@ export const englishSamples: readonly Sample[] = [
       ],
     },
   },
+  {
+    reading: "/əˈplaɪ/",
+    data: {
+      ...EMPTY_WORD,
+      lemma: "apply",
+      senses: [
+        sampleSense(
+          "verb",
+          ["подавати заяву"],
+          [
+            "To ask for something in writing, such as a job.",
+            "Письмово просити, наприклад, роботу.",
+          ],
+          [["She applied for a new job.", "Вона подала заяву на нову роботу.", "applied"]],
+          { fixedPreposition: "for" },
+        ),
+        sampleSense(
+          "verb",
+          ["стосуватися"],
+          ["To concern somebody or something.", "Мати відношення до когось або чогось."],
+          [["The rule applies to everyone.", "Це правило стосується всіх.", "applies"]],
+          { fixedPreposition: "to" },
+        ),
+      ],
+    },
+  },
 ];

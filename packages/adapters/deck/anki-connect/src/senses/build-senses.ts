@@ -5,15 +5,17 @@ import { SENSE_PARTS } from "./sense-parts.ts";
 
 /** All parts are written: the styles of the note type hide the ones that are turned off. */
 export function buildSenses({ senses }: Pick<SenseData, "senses">, labels: Labels): string {
-  return `<div class="senses">${senses.map((sense) => buildSense(sense, labels)).join("")}</div>`;
+  const isMixed = new Set(senses.map(({ partOfSpeech }) => partOfSpeech)).size > 1;
+  const name = isMixed ? "senses mixed-pos" : "senses";
+  return `<div class="${name}">${senses.map((sense) => buildSense(sense, labels)).join("")}</div>`;
 }
 
 function buildSense(sense: Sense, labels: Labels): string {
   const classes = ["sense"];
-  const parts = SENSE_PARTS.map(({ id, content, fallback }) => {
+  const parts = SENSE_PARTS.map(({ id, row, content, fallback }) => {
     const html = content?.(sense, labels) ?? "";
     if (html !== "") {
-      return `<div class="part-${id}" dir="auto">${html}</div>`;
+      return `<div class="${row ?? `part-${id}`}" dir="auto">${html}</div>`;
     }
     if (fallback) {
       classes.push(fallback.className);

@@ -1,6 +1,7 @@
 import { CARD_BLOCKS } from "#card-blocks/card-blocks.ts";
 import { CARD_KINDS } from "#card-kinds/card-kinds.ts";
 import type { CardLayout } from "#card-layout/card-layout.types.ts";
+import { rowClass } from "#senses/row-class.ts";
 import { SENSE_PARTS } from "#senses/sense-parts.ts";
 import { CARD_CSS } from "./card-css.ts";
 
@@ -20,7 +21,7 @@ export function createCardCss(layout: CardLayout): string {
 }
 
 function showPart(parent: string, id: string, index: number): string {
-  return `${parent} .part-${id} { display: block; order: ${index + 1}; }`;
+  return `${parent} .${rowClass(id)} { display: block; order: ${index + 1}; }`;
 }
 
 /** The answer has the question inside, so what is on both would be there twice. */
@@ -34,7 +35,7 @@ function hideRepeats(layout: CardLayout): string[] {
     }
     return CARD_KINDS.flatMap((card) =>
       layout[card.id].front.includes(id)
-        ? `.answer.${card.id} .sense:only-child .part-${partOf.part} { display: none; }`
+        ? `.answer.${card.id} .sense:only-child .${rowClass(partOf.part)} { display: none; }`
         : [],
     );
   });

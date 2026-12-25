@@ -34,7 +34,11 @@ export const CARD_CSS = `
 .sense:only-child::before { display: none; }
 .sense-body { display: flex; flex: 1; flex-direction: column; gap: 0.4em; min-width: 0; }
 .sense-body > * { display: none; }
-.part-translation { font-size: 1.1em; font-weight: 700; line-height: 1.3; }
+.sense-head { font-size: 1.1em; line-height: 1.3; }
+.part-translation { font-weight: 700; }
+.part-preposition, .part-partOfSpeech { margin-left: 0.3em; font-size: 0.8em; }
+.sense:only-child .part-preposition { display: none; }
+.senses:not(.mixed-pos) .part-partOfSpeech { display: none; }
 .part-synonyms, .part-antonyms, .part-register { font-size: 0.85em; }
 .part-examples { font-style: italic; }
 .example + .example { margin-top: 0.5em; }

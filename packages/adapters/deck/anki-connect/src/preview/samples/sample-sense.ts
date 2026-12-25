@@ -7,7 +7,9 @@ export function sampleSense(
   translations: string[],
   [definition, definitionL1]: [string, string | null],
   examples: [text: string, translation: string, ...target: string[]][],
-  more: Partial<Pick<Sense, "synonyms" | "antonyms" | "register" | "domain">> = {},
+  more: Partial<
+    Pick<Sense, "synonyms" | "antonyms" | "register" | "domain" | "fixedPreposition">
+  > = {},
 ): Sense {
   return {
     partOfSpeech,
