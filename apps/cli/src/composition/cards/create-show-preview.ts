@@ -12,8 +12,9 @@ export function createShowPreview(
   { cardStylesPath, platform }: Environment,
   open: typeof openPage,
 ): CardsDeps["showPreview"] {
-  return async () => {
-    const page = createPreview(language, await readCardStyles(cardStylesPath));
+  return async (custom) => {
+    const styles = await readCardStyles(cardStylesPath);
+    const page = createPreview(language, { styles, custom });
     const path = join(await mkdtemp(join(tmpdir(), "w2d-cards-")), "preview.html");
     await writeFile(path, page);
     open(path, platform);

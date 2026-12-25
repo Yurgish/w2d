@@ -1,3 +1,4 @@
+import type { CardLayout } from "#card-layout/card-layout.types.ts";
 import { PRESETS } from "#card-layout/presets.ts";
 import { createNoteType } from "#note-type/create-note-type.ts";
 import type { CardLook } from "#note-type/note-type.types.ts";
@@ -8,9 +9,12 @@ import { samplesFor } from "./samples/samples-for.ts";
 
 /**
  * A page with the cards of all presets side by side. It works from a file, without scripts.
- * `styles` are the user's own, as on the cards.
+ * `custom` is one more look next to them; `styles` are the user's own, as on the cards.
  */
-export function createPreview(language: string, styles = ""): string {
+export function createPreview(
+  language: string,
+  { styles, custom }: { readonly styles?: string; readonly custom?: CardLayout | undefined } = {},
+): string {
   const samples = samplesFor(language);
   const inputs = samples.map(
     ({ data }, index) =>
@@ -20,7 +24,7 @@ export function createPreview(language: string, styles = ""): string {
   const choice = samples.map(
     (_, index) => `#word-${index}:checked ~ #cards-${index} { display: grid; }`,
   );
-  const noteTypes = Object.entries(PRESETS).map(
+  const noteTypes = Object.entries({ ...PRESETS, ...(custom && { yours: custom }) }).map(
     ([title, layout]) => [title, createNoteType(layout, language, styles)] as const,
   );
   const cards = samples.map((sample, index) => {

@@ -54,7 +54,7 @@ describe("the questions", () => {
   it("come after a page with the user's own styles", async () => {
     await writeFile(playground.environment.cardStylesPath, ".card { color: teal; }");
 
-    expect(await configure({ kind: "ask" }, "minimal")).toMatchObject(outcome("updated"));
+    expect(await configure({ kind: "ask" }, "minimal", "native")).toMatchObject(outcome("updated"));
     const page = await readFile(open.mock.calls[0]?.[0] ?? "", "utf8");
     expect(page).toContain("color: teal");
     expect(page).toContain("die Bank");

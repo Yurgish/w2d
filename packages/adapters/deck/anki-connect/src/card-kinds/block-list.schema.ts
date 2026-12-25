@@ -17,9 +17,12 @@ export function blockList(card: CardKind, side: CardSide) {
     const rule = ruleFor(block, card, side);
     return { id: block.id, required: rule === "required", refusal: REFUSALS[rule] };
   });
-  return z.array(BlockId).superRefine((ids, ctx) => {
-    for (const message of listProblems(`${card.id}.${side}`, ids, items)) {
-      ctx.addIssue({ code: "custom", message });
-    }
-  });
+  return z
+    .array(BlockId)
+    .readonly()
+    .superRefine((ids, ctx) => {
+      for (const message of listProblems(`${card.id}.${side}`, ids, items)) {
+        ctx.addIssue({ code: "custom", message });
+      }
+    });
 }

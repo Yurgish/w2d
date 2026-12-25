@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { PRESETS } from "#card-layout/presets.ts";
 import { createPreview } from "./create-preview.ts";
 import { samplesFor } from "./samples/samples-for.ts";
 
@@ -34,7 +35,17 @@ describe("createPreview", () => {
   });
 
   it("shows the styles of the user", () => {
-    expect(createPreview("de", ".card { color: teal; }")).toContain(".card { color: teal; }");
+    expect(createPreview("de", { styles: ".card { color: teal; }" })).toContain(
+      ".card { color: teal; }",
+    );
+  });
+
+  it("shows the look of the user next to the presets", () => {
+    const { forward, reverse } = PRESETS.minimal;
+    const custom = { forward, reverse, senses: ["translation"] as const };
+
+    expect(count(frame, /<h2>yours</gu)).toBe(0);
+    expect(count(createPreview("de", { custom }), /<h2>yours</gu)).toBe(samplesFor("de").length);
   });
 
   it("needs nothing from the network", () => {

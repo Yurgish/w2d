@@ -1,6 +1,6 @@
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
-import { resolveLayout } from "@w2d/deck-anki-connect";
+import { resolveLabels, resolveLayout } from "@w2d/deck-anki-connect";
 import {
   choosePreset,
   languageCards,
@@ -39,7 +39,11 @@ export async function configureCards(
     request.kind === "preset"
       ? ok(choosePreset(previous, request.preset))
       : await askCards(
-          { own: previous, layout: resolveLayout(cards, profile.learningLang) },
+          {
+            own: previous,
+            layout: resolveLayout(cards, profile.learningLang),
+            labels: resolveLabels(cards, profile.learningLang),
+          },
           { terminal, showPreview: createShowPreview(profile.learningLang, environment, open) },
         );
   if (!own.ok) {
