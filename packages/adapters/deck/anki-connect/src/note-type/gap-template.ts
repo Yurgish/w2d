@@ -1,7 +1,7 @@
 import { renderBlocks } from "#card-blocks/render-blocks.ts";
 import { buildTemplate } from "./build-template.ts";
 
-const GAP = { id: "gap", templateName: "Gap", enabledBy: "AddGap" } as const;
+export const GAP = { id: "gap", templateName: "Gap", enabledBy: "AddGap" } as const;
 
 /**
  * A sentence without the word. Nothing fills its fields yet, so there are no such cards, but

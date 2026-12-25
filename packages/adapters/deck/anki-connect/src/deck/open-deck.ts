@@ -48,7 +48,7 @@ export async function openDeck(
       return note.ok ? deck.findSameWord(note.value) : note;
     },
     async replace(existing, entry) {
-      const note = build(entry);
+      const note = build(entry, noteFormat(Object.keys(existing.fields)));
       if (!note.ok) {
         return note;
       }

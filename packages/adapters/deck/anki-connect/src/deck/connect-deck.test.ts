@@ -182,14 +182,17 @@ describe("replaceNote", () => {
     senses: [],
   };
 
-  it("changes the old note and keeps the picture, the reversed card, and the user's tags", async () => {
+  it("changes the old note and keeps the picture, what makes cards, and the user's tags", async () => {
     const { calls, fetch, actions } = setup({ updateNote: null });
     const deck = await open(fetch);
     expect((await deck.replaceNote(existing, { ...note, tags: ["w2d", "pos::noun"] })).ok).toBe(
       true,
     );
 
-    const { Image: _image, AddReverse: _addReverse, ...fields } = note.fields;
+    const kept = new Set(["Image", "AddReverse", "AddGap", "ExampleMasked"]);
+    const fields = Object.fromEntries(
+      Object.entries(note.fields).filter(([name]) => !kept.has(name)),
+    );
     expect(calls.at(-1)).toMatchObject({ action: "updateNote" });
     expect(calls.at(-1)?.params).toEqual({
       note: { id: 7, fields, tags: ["exam", "w2d", "pos::noun"] },
