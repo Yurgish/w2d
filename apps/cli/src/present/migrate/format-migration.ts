@@ -4,7 +4,8 @@ import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import { describeDiagnosis } from "#present/errors/describe-diagnosis.ts";
 import { describeFailure } from "#present/errors/describe-failure.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
-import type { MigrationCopies, MigrationOutcome } from "./migration.types.ts";
+import { listFields, listWords } from "./list-notes.ts";
+import type { MigrationCopies, MigrationOutcome, WriteProblem } from "./migration.types.ts";
 
 export function formatMigration(result: Result<MigrationOutcome, CliError>): CommandOutput {
   if (!result.ok) {
@@ -38,23 +39,59 @@ function describe(outcome: MigrationOutcome): CommandMessage[] {
         { kind: "error", text: `${describeDiagnosis(outcome.diagnosis)}\nNothing was changed` },
       ];
     case "stopped":
-      return [
-        {
-          kind: "error",
-          text: `Stopped at "${outcome.word}": ${describeDiagnosis(outcome.diagnosis)}`,
-        },
-        {
-          kind: "info",
-          text: `Updated notes: ${outcome.updated} of ${outcome.total}. Run "w2d migrate" again to update the rest`,
-        },
-        describeCopies(outcome.copies),
-      ];
+      return [...describeProblem(outcome.problem, "w2d migrate"), describeCopies(outcome.copies)];
+    case "undone":
+      return describeUndone(outcome);
+    case "undo_stopped":
+      return describeProblem(outcome.problem, "w2d migrate --undo");
   }
+}
+
+function describeProblem(
+  { word, done, total, diagnosis }: WriteProblem,
+  command: string,
+): CommandMessage[] {
+  return [
+    { kind: "error", text: `Stopped at "${word}": ${describeDiagnosis(diagnosis)}` },
+    {
+      kind: "info",
+      text: `Changed notes: ${done} of ${total}. Run "${command}" again to go on with the rest`,
+    },
+  ];
+}
+
+function describeUndone({
+  count,
+  changedLater,
+  deleted,
+}: Extract<MigrationOutcome, { state: "undone" }>): CommandMessage[] {
+  const messages: CommandMessage[] = [
+    {
+      kind: "success",
+      text:
+        count === 0
+          ? "There is nothing to bring back"
+          : `Notes with their old texts again: ${count}. Their reviews stay as they were`,
+    },
+  ];
+  if (changedLater.length > 0) {
+    messages.push({
+      kind: "info",
+      text: `These fields were changed after that run, so they stay as they are: ${listFields(changedLater)}`,
+    });
+  }
+  if (deleted.length > 0) {
+    messages.push({
+      kind: "info",
+      text: `These notes are not in Anki any more: ${listWords(deleted)}`,
+    });
+  }
+  return messages;
 }
 
 function describeCopies({ notes, deck }: MigrationCopies): CommandMessage {
   return {
     kind: "info",
-    text: `The old texts: ${notes}\nA copy of the deck: ${deck}\nTo get the deck back, import the copy in Anki and choose to update notes "Always": with "If newer" nothing comes back`,
+    text: `To bring the old texts back, run "w2d migrate --undo". They are in ${notes}\nIf that does not help, there is a copy of the deck: ${deck}\nImport it in Anki and choose to update notes "Always": with "If newer" nothing comes back`,
   };
 }

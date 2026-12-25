@@ -8,16 +8,18 @@ import type { FoundNote } from "./found-note.types.ts";
 /** Anki does nothing else while it answers, so one answer must not be too long. */
 const PORTION = 100;
 
-const Notes = z.array(
-  z.object({
-    noteId: z.number(),
-    tags: z.array(z.string()),
-    fields: z.record(z.string(), z.object({ value: z.string() })),
-    // Old versions of the add-on do not give them.
-    cards: z.array(z.number()).default([]),
-  }),
-);
+const Note = z.object({
+  noteId: z.number(),
+  tags: z.array(z.string()),
+  fields: z.record(z.string(), z.object({ value: z.string() })),
+  // Old versions of the add-on do not give them.
+  cards: z.array(z.number()).default([]),
+});
+/** The answer for a note that is not in Anki. */
+const NoNote = z.strictObject({}).transform(() => undefined);
+const Notes = z.array(z.union([NoNote, Note]));
 
+/** Leaves out the notes that are not in Anki. */
 export async function getNotes(
   connection: AnkiConnection,
   ids: readonly number[],
@@ -29,15 +31,15 @@ export async function getNotes(
     if (!notes.ok) {
       return notes;
     }
-    found.push(
-      ...notes.value.map(({ noteId, fields, ...note }) => ({
-        ...note,
-        id: noteId,
-        fields: Object.fromEntries(
-          Object.entries(fields).map(([name, { value }]) => [name, value]),
-        ),
-      })),
-    );
+    found.push(...notes.value.flatMap((note) => (note ? toFoundNote(note) : [])));
   }
   return ok(found);
+}
+
+function toFoundNote({ noteId, fields, ...note }: z.infer<typeof Note>): FoundNote {
+  return {
+    ...note,
+    id: noteId,
+    fields: Object.fromEntries(Object.entries(fields).map(([name, { value }]) => [name, value])),
+  };
 }

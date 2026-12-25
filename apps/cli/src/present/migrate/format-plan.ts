@@ -1,4 +1,5 @@
 import { htmlToLines } from "@w2d/deck-anki-connect";
+import { listFields, listWords } from "./list-notes.ts";
 import type { MigrationPlan, NoteUpdate } from "./migration.types.ts";
 
 /** What `w2d migrate` is going to do, and what it leaves. */
@@ -10,22 +11,17 @@ export function formatPlan({
   unreadable,
   newer,
 }: MigrationPlan): string {
-  const edits = edited.map(({ word, fields }) => `"${word}" (${fields.join(", ")})`).join(", ");
   return [
     `${updates.length} of ${total} notes in the deck "${deck}" are out of date`,
     updates.length > 0 && formatExample(updates),
-    edited.length > 0 && `You edited these fields, so they stay as they are: ${edits}`,
+    edited.length > 0 && `You edited these fields, so they stay as they are: ${listFields(edited)}`,
     unreadable.length > 0 &&
-      `These notes stay because their data cannot be read: ${list(unreadable)}`,
+      `These notes stay because their data cannot be read: ${listWords(unreadable)}`,
     newer.length > 0 &&
-      `These notes stay because a newer version of w2d wrote them: ${list(newer)}. Update w2d: npm install --global words2deck`,
+      `These notes stay because a newer version of w2d wrote them: ${listWords(newer)}. Update w2d: npm install --global words2deck`,
   ]
     .filter((part) => part !== false)
     .join("\n\n");
-}
-
-function list(words: readonly string[]): string {
-  return words.map((word) => `"${word}"`).join(", ");
 }
 
 /** The first difference that can be read; often only the HTML differs. */

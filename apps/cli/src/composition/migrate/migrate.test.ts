@@ -38,12 +38,20 @@ async function add(deckName: string, ...words: string[]) {
 /** Now the labels must be in Ukrainian, so all the notes are out of date. */
 const changeSettings = () => playground.saveConfig({ labels: "native" });
 
-function run(request: Partial<MigrateRequest> = {}, answers = [true], interactive = true) {
+function run(
+  request: Partial<MigrateRequest> = {},
+  answers: (string | boolean)[] = [true],
+  interactive = true,
+) {
   const { terminal, notes } = stubTerminal(...answers);
-  const result = migrate({ yes: false, deck: DECK, ...request }, playground.environment, {
-    ...terminal,
-    interactive,
-  });
+  const result = migrate(
+    { yes: false, undo: false, deck: DECK, ...request },
+    playground.environment,
+    {
+      ...terminal,
+      interactive,
+    },
+  );
   return Object.assign(result, { shown: notes });
 }
 
@@ -112,7 +120,7 @@ describe("w2d migrate", () => {
         return { ok: true as const, value: undefined };
       },
     };
-    await migrate({ yes: false, deck: DECK }, playground.environment, editing);
+    await migrate({ yes: false, undo: false, deck: DECK }, playground.environment, editing);
 
     expect(fieldOf("Baum", "Senses")).toBe("mine");
     expect(fieldOf("Haus", "Senses")).toContain("іменник");
@@ -196,9 +204,103 @@ it("stops when Anki stops, and the next run updates the rest", async () => {
     state.open = false;
   };
 
-  expect(await run()).toMatchObject({ value: { state: "stopped", word: "Haus", total: 3 } });
+  expect(await run()).toMatchObject({
+    value: { state: "stopped", problem: { word: "Haus", total: 3 } },
+  });
   state.open = true;
   state.onUpdate = () => undefined;
   expect(await run()).toMatchObject({ value: { state: "updated", count: 2 } });
   expect(partsOfSpeech()).toEqual(["іменник", "іменник", "іменник"]);
+});
+
+describe("w2d migrate --undo", () => {
+  const undo = (answers: string[] = [], interactive = true) =>
+    run({ undo: true }, answers, interactive);
+  const texts = () =>
+    ["Haus", "Baum", "Hund"].map((word) => ({ ...playground.anki.note(word).fields }));
+
+  it("brings the old texts back, and the notes can be updated again", async () => {
+    const before = texts();
+    await changeSettings();
+    await run();
+
+    expect(await undo()).toEqual({
+      ok: true,
+      value: { state: "undone", count: 3, changedLater: [], deleted: [] },
+    });
+    expect(texts()).toEqual(before);
+    expect(await undo()).toMatchObject({ value: { state: "undone", count: 0 } });
+    expect(await run()).toMatchObject({ value: { state: "updated", count: 3 } });
+  });
+
+  it("leaves a field that the user changed after the run", async () => {
+    await changeSettings();
+    await run();
+    playground.anki.note("Baum").fields.Senses = "mine";
+
+    expect(await undo()).toMatchObject({
+      value: { count: 3, changedLater: [{ word: "Baum", fields: ["Senses"] }] },
+    });
+    expect(fieldOf("Baum", "Senses")).toBe("mine");
+    expect(partsOfSpeech()).toEqual(["Nomen", "Nomen", "Nomen"]);
+  });
+
+  it("names a deleted note and brings back the others", async () => {
+    await changeSettings();
+    await run();
+    playground.anki.deleteNote("Baum");
+
+    expect(await undo()).toMatchObject({ value: { count: 2, deleted: ["Baum"] } });
+    expect(fieldOf("Hund", "PartOfSpeech")).toBe("Nomen");
+  });
+
+  it("takes the last run in a script, and asks which one in a terminal", async () => {
+    await changeSettings();
+    await run();
+    await playground.saveConfig({ labels: "english" });
+    await run();
+
+    expect(await undo([], false)).toMatchObject({ value: { count: 3 } });
+    expect(partsOfSpeech()).toEqual(["іменник", "іменник", "іменник"]);
+
+    const [oldest = ""] = (await backups()).filter((name) => name.endsWith(".json"));
+    const saved = await readFile(join(playground.environment.noteBackupsFolder, oldest), "utf8");
+    const { at } = NoteBackup.parse(JSON.parse(saved));
+    expect(await undo([at])).toMatchObject({ value: { count: 3 } });
+    expect(partsOfSpeech()).toEqual(["Nomen", "Nomen", "Nomen"]);
+  });
+
+  it("goes on with the rest after Anki has stopped", async () => {
+    await changeSettings();
+    await run();
+    const { state } = playground.anki;
+    state.onUpdate = () => {
+      state.open = false;
+    };
+    expect(await undo()).toMatchObject({ value: { state: "undo_stopped" } });
+
+    state.open = true;
+    state.onUpdate = () => undefined;
+    expect(await undo()).toMatchObject({ value: { state: "undone", count: 2 } });
+    expect(partsOfSpeech()).toEqual(["Nomen", "Nomen", "Nomen"]);
+  });
+
+  it("does not undo a run in another deck", async () => {
+    await changeSettings();
+    await run();
+
+    expect(await run({ undo: true, deck: "Other" })).toMatchObject({
+      error: { code: "no_note_backup" },
+    });
+  });
+
+  it("does not undo an older run when it cannot read the last one", async () => {
+    await changeSettings();
+    await run();
+    const { noteBackupsFolder } = playground.environment;
+    await writeFile(join(noteBackupsFolder, "2999-01-01T00-00-00-000Z.json"), "{");
+
+    expect(await undo()).toMatchObject({ error: { code: "note_backup_unreadable" } });
+    expect(partsOfSpeech()).toEqual(["іменник", "іменник", "іменник"]);
+  });
 });

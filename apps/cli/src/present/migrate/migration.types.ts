@@ -10,12 +10,18 @@ export interface NoteUpdate {
   readonly meta: string;
 }
 
+/** Some fields of a note, by their names in Anki. */
+export interface NoteFields {
+  readonly word: string;
+  readonly fields: readonly string[];
+}
+
 export interface MigrationPlan {
   readonly deck: string;
   readonly total: number;
   readonly updates: readonly NoteUpdate[];
   /** Such a note can be in `updates` too, with its other fields. */
-  readonly edited: readonly { readonly word: string; readonly fields: readonly string[] }[];
+  readonly edited: readonly NoteFields[];
   /** Words of the notes that stay as they are. */
   readonly unreadable: readonly string[];
   readonly newer: readonly string[];
@@ -27,6 +33,15 @@ export interface MigrationCopies {
   readonly deck: string;
 }
 
+/** Why not all the notes were written. */
+export interface WriteProblem {
+  /** The note where it happened. */
+  readonly word: string;
+  readonly done: number;
+  readonly total: number;
+  readonly diagnosis: Diagnosis;
+}
+
 export type MigrationOutcome =
   | { readonly state: "no_notes"; readonly deck: string; readonly noteType: string }
   | { readonly state: "current" }
@@ -35,10 +50,15 @@ export type MigrationOutcome =
   | { readonly state: "failed"; readonly diagnosis: Diagnosis }
   | {
       readonly state: "stopped";
-      /** The note where it happened. */
-      readonly word: string;
-      readonly updated: number;
-      readonly total: number;
-      readonly diagnosis: Diagnosis;
+      readonly problem: WriteProblem;
       readonly copies: MigrationCopies;
-    };
+    }
+  | {
+      readonly state: "undone";
+      readonly count: number;
+      /** They stay as they are. */
+      readonly changedLater: readonly NoteFields[];
+      /** Words of the notes that are not in Anki any more. */
+      readonly deleted: readonly string[];
+    }
+  | { readonly state: "undo_stopped"; readonly problem: WriteProblem };

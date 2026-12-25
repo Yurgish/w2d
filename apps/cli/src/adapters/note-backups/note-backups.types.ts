@@ -1,5 +1,6 @@
 import type { Result } from "@w2d/core";
 import type { CliError } from "#shared/cli-error.types.ts";
+import type { NoteBackup } from "./note-backup.schema.ts";
 
 type Fields = Readonly<Record<string, string>>;
 
@@ -22,6 +23,8 @@ export interface NoteChanges {
 export interface NoteBackups {
   /** Call it before the change in Anki, and do not change anything if it fails. Returns the path. */
   add(run: NoteChanges): Promise<Result<string, CliError>>;
+  /** The runs in this deck, from the newest one. */
+  list(deck: string): Promise<Result<readonly NoteBackup[], CliError>>;
 }
 
 /** Copies of the whole deck, for the case that the backups of notes do not help. */

@@ -239,6 +239,7 @@ Updates the notes you already have to how w2d writes them now, e.g. after an upd
 ```bash
 w2d migrate                              # show what will change, then ask
 w2d migrate --yes                        # without questions
+w2d migrate --undo                       # bring the old texts back
 ```
 
 Before the change it shows how many notes are out of date and an example, and asks. Then it saves two copies in `migrate-backups` next to `config.json`: the old texts and the whole deck with its reviews.
@@ -247,10 +248,13 @@ Before the change it shows how many notes are out of date and an example, and as
 | ------------------- | ------------------------------------------------------------------------- |
 | `-y, --yes`         | Do not ask. Without a terminal and without this option nothing is changed |
 | `-d, --deck <name>` | Another deck than in the settings                                         |
+| `--undo`            | Bring back the texts from before a run                                    |
 
 A field that you edited in Anki stays as you wrote it, and so do notes that cannot be read or that a newer version of w2d wrote. The command names all of them.
 
-To get the deck back, import the last `.apkg` file from `migrate-backups` in Anki and choose to update notes "Always": with "If newer" nothing comes back. The last three such files are kept.
+`--undo` asks which run to undo if there were several in this deck; with `--yes` or without a terminal it takes the last one. A field that was changed after that run stays, and the command names it.
+
+If that does not help, import the last `.apkg` file from `migrate-backups` in Anki and choose to update notes "Always": with "If newer" nothing comes back. The last three such files are kept.
 
 ## `w2d why [text]`
 

@@ -44,6 +44,7 @@ export interface FakeNote {
   readonly modelName: string;
   readonly fields: Record<string, string>;
   readonly tags: string[];
+  isDeleted?: boolean;
 }
 
 export interface Model {
@@ -126,20 +127,23 @@ export async function startFakeAnki() {
         return notes.length;
       }
       case "findNotes":
-        return notes.flatMap((saved, index) => (isFound(saved, query) ? [index + 1] : []));
-      case "notesInfo":
-        return notes.flatMap(({ fields, tags }, index) =>
-          params.notes?.includes(index + 1)
-            ? [
-                {
-                  noteId: index + 1,
-                  tags,
-                  fields: z.record(z.string(), Shown).parse(fields),
-                  cards: [index + 1001],
-                },
-              ]
-            : [],
+        return notes.flatMap((saved, index) =>
+          !saved.isDeleted && isFound(saved, query) ? [index + 1] : [],
         );
+      case "notesInfo":
+        return notes.flatMap(({ fields, tags, isDeleted }, index) => {
+          if (!params.notes?.includes(index + 1)) {
+            return [];
+          }
+          return isDeleted
+            ? {}
+            : {
+                noteId: index + 1,
+                tags,
+                fields: z.record(z.string(), Shown).parse(fields),
+                cards: [index + 1001],
+              };
+        });
       case "updateNoteFields":
         Object.assign(notes[(note?.id ?? 0) - 1]?.fields ?? {}, note?.fields);
         state.onUpdate();
@@ -170,18 +174,24 @@ export async function startFakeAnki() {
     }
     response.end(JSON.stringify(reply));
   });
+
+  function findNote(word: string): FakeNote {
+    const found = notes.find(({ fields }) => wordOf(fields) === word);
+    if (!found) {
+      throw new Error(`There is no note "${word}"`);
+    }
+    return found;
+  }
+
   return {
     ...server,
     state,
     models,
     words: () => notes.map(({ fields }) => wordOf(fields)),
     /** Change its fields to edit it. */
-    note(word: string) {
-      const found = notes.find(({ fields }) => wordOf(fields) === word);
-      if (!found) {
-        throw new Error(`There is no note "${word}"`);
-      }
-      return found;
+    note: findNote,
+    deleteNote(word: string) {
+      findNote(word).isDeleted = true;
     },
   };
 }

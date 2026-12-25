@@ -4,8 +4,8 @@ import { hashLook, signNoteType } from "@w2d/deck-anki-connect";
 import { languageCards, withLanguageCards } from "#adapters/config-file/cards/language-cards.ts";
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import { updateConfigFile } from "#adapters/config-file/update-config-file.ts";
+import { askBackup } from "#adapters/terminal/ask-backup.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
-import { askBackup } from "#commands/setup/cards/ask-backup.ts";
 import { askReplaceEdited } from "#commands/setup/cards/ask-replace-edited.ts";
 import { loadDeckSettings } from "#composition/anki/load-deck-settings.ts";
 import type { Environment } from "#composition/environment/environment.types.ts";
@@ -49,7 +49,11 @@ export async function undoCards(
       return outcome({ state: "kept" });
     }
   }
-  const backup = await askBackup(backups, terminal);
+  const backup = await askBackup(
+    "Bring back the cards as they were before which change?",
+    backups,
+    terminal,
+  );
   if (!backup.ok) {
     return backup;
   }

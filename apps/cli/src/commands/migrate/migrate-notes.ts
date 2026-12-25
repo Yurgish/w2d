@@ -3,7 +3,6 @@ import { err, ok } from "@w2d/core";
 import type { NoteChange } from "#adapters/note-backups/note-backups.types.ts";
 import { formatPlan } from "#present/migrate/format-plan.ts";
 import type {
-  MigrationCopies,
   MigrationOutcome,
   MigrationPlan,
   NoteUpdate,
@@ -12,6 +11,8 @@ import type { CliError } from "#shared/cli-error.types.ts";
 import type { Diagnosis } from "#shared/diagnosis.schema.ts";
 import type { MigrateDeps, MigrateRequest } from "./migrate.types.ts";
 import { planMigration } from "./plan-migration.ts";
+import type { NoteWrite } from "./write-notes.ts";
+import { writeNotes } from "./write-notes.ts";
 
 /** Writes the notes of a deck again from the data inside them. */
 export async function migrateNotes(
@@ -54,9 +55,20 @@ export async function migrateNotes(
   }
   const changes = fresh.value.updates.map(toChange);
   const backup = await deps.backUpNotes(at, changes);
-  return backup.ok
-    ? ok(await updateAll(fresh.value.updates, { notes: backup.value, deck: deckCopy.value }, deps))
-    : backup;
+  if (!backup.ok) {
+    return backup;
+  }
+  const copies = { notes: backup.value, deck: deckCopy.value };
+  const problem = await writeNotes(
+    changes,
+    'Stopped. Run "w2d migrate" again to update the rest',
+    deps,
+  );
+  return ok(
+    problem
+      ? { state: "stopped", problem, copies }
+      : { state: "updated", count: changes.length, copies },
+  );
 }
 
 async function readPlan(deps: MigrateDeps): Promise<Result<MigrationPlan, Diagnosis>> {
@@ -64,31 +76,8 @@ async function readPlan(deps: MigrateDeps): Promise<Result<MigrationPlan, Diagno
   return notes.ok ? ok(planMigration(deps.deck, notes.value, deps.labels)) : notes;
 }
 
-function toChange({ note, word, outdated, meta }: NoteUpdate): NoteChange {
+function toChange({ note, word, outdated, meta }: NoteUpdate): NoteChange & NoteWrite {
   const next = { ...outdated, W2dMeta: meta };
   const old = Object.fromEntries(Object.keys(next).map((name) => [name, note.fields[name] ?? ""]));
-  return { id: note.id, word, old, next };
-}
-
-/** Stops at the first problem: the notes that are left can be updated by another run. */
-async function updateAll(
-  updates: readonly NoteUpdate[],
-  copies: MigrationCopies,
-  deps: MigrateDeps,
-): Promise<MigrationOutcome> {
-  const progress = deps.terminal.progress('Stopped. Run "w2d migrate" again to update the rest');
-  try {
-    for (const [updated, update] of updates.entries()) {
-      progress.show(`Updating notes: ${updated + 1} of ${updates.length}`);
-      const saved = await deps.updateNote(update.note, toChange(update).next);
-      if (!saved.ok) {
-        const { word } = update;
-        const total = updates.length;
-        return { state: "stopped", word, updated, total, diagnosis: saved.error, copies };
-      }
-    }
-  } finally {
-    progress.hide();
-  }
-  return { state: "updated", count: updates.length, copies };
+  return { id: note.id, note, word, old, next };
 }

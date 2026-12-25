@@ -50,6 +50,7 @@
                       "writeLook",
                       "openDeck",
                       "readNotes",
+                      "readNotesById",
                       "updateNote",
                       "exportDeck"
                     ],
@@ -100,6 +101,7 @@
                       "writeLook",
                       "openDeck",
                       "readNotes",
+                      "readNotesById",
                       "updateNote",
                       "exportDeck"
                     ],
@@ -158,6 +160,7 @@
                       "writeLook",
                       "openDeck",
                       "readNotes",
+                      "readNotesById",
                       "updateNote",
                       "exportDeck"
                     ],
@@ -214,6 +217,7 @@
                       "writeLook",
                       "openDeck",
                       "readNotes",
+                      "readNotesById",
                       "updateNote",
                       "exportDeck"
                     ],
@@ -289,6 +293,7 @@
                       "writeLook",
                       "openDeck",
                       "readNotes",
+                      "readNotesById",
                       "updateNote",
                       "exportDeck"
                     ],
@@ -357,6 +362,7 @@
                       "writeLook",
                       "openDeck",
                       "readNotes",
+                      "readNotesById",
                       "updateNote",
                       "exportDeck"
                     ],

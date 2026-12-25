@@ -69,6 +69,10 @@ export function describeCliError(error: CliError): string {
 
     case "note_backup_failed":
       return `Cannot save a copy of your notes to ${error.path}, so nothing was changed in Anki: ${error.detail}`;
+    case "note_backup_unreadable":
+      return `Cannot read ${error.path}, so nothing was changed in Anki. To undo another run, move this file away: ${error.detail}`;
+    case "no_note_backup":
+      return `There is nothing to undo: "w2d migrate" has not changed notes in the deck "${error.deck}"`;
 
     case "no_terminal":
       return `Run in a terminal to answer: ${error.question}`;

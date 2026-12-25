@@ -26,7 +26,11 @@ export async function updateNote(
   if (!saved.ok) {
     return saved;
   }
-  const problems = saved.value.flatMap((after) => findProblems(note, next, after));
+  const [after] = saved.value;
+  if (!after) {
+    return err({ code: "rejected", message: "The note is not in Anki any more" });
+  }
+  const problems = findProblems(note, next, after);
   return problems.length === 0
     ? ok(undefined)
     : err({ code: "rejected", message: `After the change Anki has other ${problems.join(", ")}` });

@@ -30,7 +30,8 @@ export type CliError =
         | "list_not_saved"
         | "left_words_failed"
         | "card_backup_failed"
-        | "note_backup_failed";
+        | "note_backup_failed"
+        | "note_backup_unreadable";
       readonly path: string;
       readonly detail: string;
     }
@@ -38,6 +39,7 @@ export type CliError =
   | { readonly code: "no_terminal"; readonly question: string }
   | { readonly code: "cancelled" }
   | { readonly code: "confirmation_missing" }
+  | { readonly code: "no_note_backup"; readonly deck: string }
   | { readonly code: "piper_not_ready" | "piper_unsupported" | "settings_missing" }
   | { readonly code: "deck_name_empty" | "preset_and_option" | "no_card_backup" }
   | { readonly code: "piper_no_voices"; readonly language: string }
