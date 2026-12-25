@@ -40,11 +40,12 @@ export interface Terminal {
     choices: readonly Choice[],
     suggested?: string,
   ): Promise<Result<string, TerminalError>>;
-  /** At least one value. `suggested` are already marked. */
+  /** At least one value, unless `allowEmpty`. `suggested` are already marked. */
   selectMany(
     message: string,
     choices: readonly Choice[],
     suggested: readonly string[],
+    options?: { readonly allowEmpty?: boolean },
   ): Promise<Result<readonly string[], TerminalError>>;
   /** `validate` returns what is wrong with the value. `suggested` is shown and taken on a plain Enter. */
   ask(
