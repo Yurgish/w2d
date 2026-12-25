@@ -6,7 +6,11 @@ import { createDeckSettings } from "./create-deck-settings.ts";
 
 export async function loadDeckSettings(
   config: Config,
-  { cardStylesPath }: Pick<Environment, "cardStylesPath">,
+  { cardStylesPath, env }: Pick<Environment, "cardStylesPath" | "env">,
 ): Promise<DeckSettings> {
-  return createDeckSettings(config, await readCardStyles(cardStylesPath));
+  const settings = createDeckSettings(config, await readCardStyles(cardStylesPath));
+  const { noteType } = settings;
+  // Only for development: trying a new look must not change the user's own cards.
+  const name = `${noteType.name}${env.W2D_NOTE_TYPE_SUFFIX ?? ""}`;
+  return { ...settings, noteType: { ...noteType, name } };
 }

@@ -12,9 +12,10 @@ Run the commands at the root of the repo. Tests of the CLI alone: `pnpm --filter
 | -------------------------- | ------------------------------------ | ---------------------------- |
 | Settings, log, left words  | `%APPDATA%\w2d\` or `~/.config/w2d/` | `.sandbox/w2d/` in this repo |
 | Anki deck                  | the one you chose in setup           | `w2d-test`, unless `--deck`  |
+| Note type                  | `words2deck English`                 | `words2deck English (dev)`   |
 | After a change in the code | needs `pnpm build`                   | works at once                |
 
-The AI key, the Anki collection, the note type, and the media folder are the same for both.
+The AI key, the Anki collection, and the media folder are the same for both. `src/dev/sandbox.ts` sets the environment variables that make the difference; `W2D_NOTE_TYPE_SUFFIX` is only for development, so it is not in the docs for users.
 
 ```bash
 pnpm dev:cli add bow             # any arguments of w2d; the first run starts setup
