@@ -1,6 +1,6 @@
 {
   "name": "words2deck",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Adds words to Anki from the terminal, with translations, examples, and pronunciation",
   "keywords": [
     "anki",
