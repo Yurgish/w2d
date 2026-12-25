@@ -9,3 +9,5 @@ export type { AnkiSystem } from "#installation/anki-system.types.ts";
 export { NoteOptions } from "#note/note-options.schema.ts";
 export { CardOptions } from "#note-type/card-options.schema.ts";
 export { createVocabNoteType } from "#note-type/create-vocab-note-type.ts";
+export { createPreview } from "#preview/create-preview.ts";
+export { createTestCard } from "#preview/create-test-card.ts";

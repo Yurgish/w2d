@@ -34,6 +34,7 @@
   "scripts": {
     "build": "tsdown",
     "dev": "node --conditions=@w2d/source --env-file-if-exists=../../.env src/dev/start.ts",
+    "dev:cards": "node --conditions=@w2d/source src/dev/preview-cards.ts",
     "dev:reset": "node --conditions=@w2d/source --env-file-if-exists=../../.env src/dev/reset.ts",
     "typecheck": "tsc -p tsconfig.json",
     "lint:types": "oxlint -c ../../oxlint.config.ts .",
