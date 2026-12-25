@@ -29,7 +29,8 @@ export type CliError =
         | "list_unreadable"
         | "list_not_saved"
         | "left_words_failed"
-        | "card_backup_failed";
+        | "card_backup_failed"
+        | "note_backup_failed";
       readonly path: string;
       readonly detail: string;
     }

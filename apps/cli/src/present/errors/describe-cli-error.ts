@@ -67,6 +67,9 @@ export function describeCliError(error: CliError): string {
     case "card_backup_failed":
       return `Cannot use ${error.path}, where the old look of the cards is kept, so nothing was changed in Anki: ${error.detail}`;
 
+    case "note_backup_failed":
+      return `Cannot save a copy of your notes to ${error.path}, so nothing was changed in Anki: ${error.detail}`;
+
     case "no_terminal":
       return `Run in a terminal to answer: ${error.question}`;
     case "cancelled":
