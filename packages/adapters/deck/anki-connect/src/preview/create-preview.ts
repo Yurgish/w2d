@@ -45,6 +45,9 @@ function showCards(layout: CardLayout, sample: Sample, language: string): string
   return templates
     .map((template) => {
       const { front, back } = renderCard(template, fields);
+      if (front === "") {
+        return ""; // Anki makes no such card either.
+      }
       return `<h3>${template.name}</h3>${isolate(front, css)}${isolate(back, css)}`;
     })
     .join("");

@@ -9,7 +9,7 @@ import { signNoteType } from "./sign-note-type.ts";
  * when the last version is already released, raise TEMPLATE_VERSION and add a line,
  * otherwise update the last line.
  */
-const LOOKS: Record<string, string> = { 1: "e11a3e26 0d9becda 483cd98f" };
+const LOOKS: Record<string, string> = { 1: "51abcba8 368bc36c 0e670e11" };
 
 const template = { name: "Forward", front: "{{Word}}\n", back: "{{FrontSide}}" };
 const noteType: NoteType = {
