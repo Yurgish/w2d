@@ -93,6 +93,13 @@ describe("createCardCss", () => {
     expect(rule(styles, ".sense-body .part-exampleTranslation")).toContain("display: block");
   });
 
+  it("shows an arrow at an example only when its translation can be opened", () => {
+    const arrow = ".sense-body summary::after";
+
+    expect(rule(css(["translation", "examples", "exampleTranslation"]), arrow)).toContain("▾");
+    expect(rule(css(["translation", "examples"]), arrow)).toBe("");
+  });
+
   it.each(Object.entries(PRESETS))("leaves the colours of %s to Anki", (_, layout) => {
     expect(createCardCss(layout)).not.toMatch(/color|background|opacity|nightMode/iu);
   });

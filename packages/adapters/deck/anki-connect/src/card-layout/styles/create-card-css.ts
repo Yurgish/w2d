@@ -15,6 +15,9 @@ export function createCardCss(layout: CardLayout): string {
         ? showPart(`.${fallback.className}`, fallback.part, shown.indexOf(id))
         : [],
     ),
+    ...SENSE_PARTS.flatMap(({ id, stylesWhenShown = [] }) =>
+      shown.includes(id) ? stylesWhenShown : [],
+    ),
     ...hideRepeats(layout),
   ];
   return `${CARD_CSS}\n${rules.join("\n")}\n`;
