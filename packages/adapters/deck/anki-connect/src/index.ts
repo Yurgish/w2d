@@ -14,5 +14,7 @@ export { ANKI_CONNECT_CODE, ankiPages } from "#installation/anki-pages.ts";
 export type { AnkiSystem } from "#installation/anki-system.types.ts";
 export { NoteOptions } from "#note/note-options.schema.ts";
 export { createNoteType } from "#note-type/create-note-type.ts";
+export { hashLook } from "#note-type/hash-look.ts";
+export type { CardLook, NoteType } from "#note-type/note-type.types.ts";
 export { createPreview } from "#preview/create-preview.ts";
 export { createTestCard } from "#preview/create-test-card.ts";

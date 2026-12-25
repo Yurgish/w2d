@@ -25,7 +25,11 @@ export type CliError =
   | { readonly code: "no_word" | "word_and_list" | "list_empty" }
   | { readonly code: "list_exists"; readonly path: string }
   | {
-      readonly code: "list_unreadable" | "list_not_saved" | "left_words_failed";
+      readonly code:
+        | "list_unreadable"
+        | "list_not_saved"
+        | "left_words_failed"
+        | "card_backup_failed";
       readonly path: string;
       readonly detail: string;
     }

@@ -60,6 +60,9 @@ export function describeCliError(error: CliError): string {
     case "left_words_failed":
       return `Cannot use ${error.path}, where the words that are left are saved: ${error.detail}`;
 
+    case "card_backup_failed":
+      return `Cannot use ${error.path}, where the old look of the cards is kept, so nothing was changed in Anki: ${error.detail}`;
+
     case "no_terminal":
       return `Run in a terminal to answer: ${error.question}`;
     case "cancelled":
