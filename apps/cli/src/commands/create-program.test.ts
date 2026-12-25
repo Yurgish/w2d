@@ -49,13 +49,8 @@ function commandsOf(parent: Command, path = "w2d"): { name: string; command: Com
 
 it.each(commandsOf(program()))("has every option of $name in the docs", async (item) => {
   const docs = await readFile(new URL("../../docs/commands.md", import.meta.url), "utf8");
-  const section = docs
-    .split(/^## /mu)
-    .find(
-      (text) =>
-        text.startsWith(`\`${item.name}\``) ||
-        /^`[^<[]*/u.exec(text)?.[0].trim() === `\`${item.name}`,
-    );
+  const heading = new RegExp(`^\`${item.name}(?: [<[].*)?\``, "u");
+  const section = docs.split(/^## /mu).find((text) => heading.test(text));
 
   expect(section).toBeDefined();
   for (const { long } of item.command.options) {
