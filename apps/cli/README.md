@@ -43,6 +43,7 @@ w2d format notes.txt                              # a list in any format: the AI
 w2d why serendipity                               # what happened with this word, and why
 w2d config model                                  # another AI or model, without the whole setup
 w2d config deck                                   # another deck for new notes
+w2d migrate                                       # update the notes you already have, without AI
 w2d config --open                                 # open the settings file
 w2d --help                                        # everything else
 ```

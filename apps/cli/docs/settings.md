@@ -79,14 +79,14 @@ A card is made of blocks. Choose a preset, or write your own lists:
 }
 ```
 
-| Setting      | What it is for                                                 | Cards you already have |
-| ------------ | -------------------------------------------------------------- | ---------------------- |
-| `preset`     | A ready look for your level; the settings below change it      | change                 |
-| `forward`    | The card from the word to its meaning: its question and answer | change                 |
-| `reverse`    | The reversed card, from the meaning to the word                | change                 |
-| `senses`     | What each meaning has: explanations, examples, synonyms        | change                 |
-| `labels`     | The language of words like "noun"                              | stay as they are       |
-| `byLanguage` | The same settings for one language                             | as above               |
+| Setting      | What it is for                                                 | Cards you already have  |
+| ------------ | -------------------------------------------------------------- | ----------------------- |
+| `preset`     | A ready look for your level; the settings below change it      | change                  |
+| `forward`    | The card from the word to its meaning: its question and answer | change                  |
+| `reverse`    | The reversed card, from the meaning to the word                | change                  |
+| `senses`     | What each meaning has: explanations, examples, synonyms        | change                  |
+| `labels`     | The language of words like "noun"                              | change by `w2d migrate` |
+| `byLanguage` | The same settings for one language                             | as above                |
 
 Every setting is optional. A list replaces the same list of the preset, and its order is the order on the card.
 
@@ -145,7 +145,7 @@ They differ in how much of your own language you see:
 
 ### Labels
 
-`labels` is the language of words like "noun" or "plural" on the card: `learning`, `native`, or `english`. There are labels in English, German, and Ukrainian; other languages get English ones. Without it, the preset decides. They are written into the note, so a change is only for new notes.
+`labels` is the language of words like "noun" or "plural" on the card: `learning`, `native`, or `english`. There are labels in English, German, and Ukrainian; other languages get English ones. Without it, the preset decides. They are written into the note, so a change is only for new notes; [`w2d migrate`](commands.md#w2d-migrate) writes it into the ones you already have.
 
 ### One language
 

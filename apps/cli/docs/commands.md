@@ -1,6 +1,6 @@
 # Commands
 
-`w2d --help` and `w2d <command> --help` show the same options in the terminal. Anki must be open for `add`.
+`w2d --help` and `w2d <command> --help` show the same options in the terminal. Anki must be open for `add` and `migrate`.
 
 ## `w2d add <text>`
 
@@ -184,7 +184,7 @@ w2d config cards --undo                  # bring the old look back
 
 The [presets](settings.md#presets) are for your level: `beginner`, `intermediate`, `advanced`, and `minimal` for the shortest cards.
 
-Without options you choose one of them, or the blocks of each side yourself. The first item of the menu opens a page with the cards of all presets in your browser and then asks again. Your own cards can be seen there too, next to the presets, before you take them, change something else, or leave everything as it was. The language of words like "noun" changes only on new cards. Everything is saved for the language you learn; other languages keep their look.
+Without options you choose one of them, or the blocks of each side yourself. The first item of the menu opens a page with the cards of all presets in your browser and then asks again. Your own cards can be seen there too, next to the presets, before you take them, change something else, or leave everything as it was. The language of words like "noun" changes only on new cards; [`w2d migrate`](#w2d-migrate) changes it on the ones you already have. Everything is saved for the language you learn; other languages keep their look.
 
 If Anki is closed, the settings are saved, and `--apply` updates the cards later. `w2d add` tells when they have an older look than in the settings, for example after an update of w2d.
 
@@ -235,6 +235,8 @@ The files are in `%LOCALAPPDATA%\w2d\piper` on Windows, `~/Library/Application S
 ## `w2d migrate`
 
 Updates the notes you already have to how w2d writes them now, e.g. after an update of w2d or when you choose another language of the labels. It takes the data that each note keeps inside, so it needs no AI. Your reviews, the audio, the pictures, the sentence of yours, and the tags stay as they are.
+
+It works with one deck, without the decks inside it, and with the notes of the language you learn, e.g. `words2deck German`. Notes in `words2deck Vocab v1`, made before version 0.4, stay as they are.
 
 ```bash
 w2d migrate                              # show what will change, then ask
