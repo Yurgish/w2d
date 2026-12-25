@@ -29,7 +29,6 @@ const intermediate = {
     "exampleTranslation",
     "synonyms",
   ],
-  folded: ["definitionNative"],
 };
 
 describe("resolveLayout", () => {
@@ -42,12 +41,10 @@ describe("resolveLayout", () => {
 
     expect(beginner.senses).toContain("definitionNative");
     expect(beginner.senses).not.toContain("definition");
-    expect(beginner.folded).toEqual([]);
 
     expect(advanced.senses).toContain("definition");
     expect(advanced.senses).not.toContain("definitionNative");
     expect(advanced.senses).not.toContain("exampleTranslation");
-    expect(advanced.folded).toEqual(["translation"]);
   });
 
   it.each(Object.entries(PRESETS))("follows the rules of the blocks in %s", (_, preset) => {
@@ -108,11 +105,6 @@ describe("CardSettings", () => {
     expect(problems({ senses: ["translation", "exampleTranslation"] })).toEqual([
       'senses: "exampleTranslation" needs "examples"',
     ]);
-  });
-
-  it("folds only what can stand under a tap", () => {
-    expect(problems({ folded: ["translation", "definitionNative"] })).toEqual([]);
-    expect(problems({ folded: ["examples"] })).toEqual(['folded: "examples" cannot be folded']);
   });
 
   it("rejects unknown settings and presets", () => {

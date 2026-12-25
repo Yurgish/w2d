@@ -5,7 +5,5 @@ export const translation = {
   id: "translation",
   required: true,
   row: "sense-head",
-  // The rest of the row stays: it tells the meanings apart.
-  foldedClass: "part-translation",
   content: formatSenseHead,
 } as const satisfies SensePart;

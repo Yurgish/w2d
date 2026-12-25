@@ -100,33 +100,6 @@ describe("createCardCss", () => {
     expect(rule(css(["translation", "examples"]), arrow)).toBe("");
   });
 
-  it("hides a folded part until a tap, and has the button only then", () => {
-    const hidden = ".answer.forward .unfold:not([open]) ~ .senses .part-definitionNative";
-    const button = ".answer.forward .unfold";
-
-    const { intermediate, beginner } = PRESETS;
-    expect(rule(createCardCss(intermediate), hidden)).toContain("display: none");
-    expect(rule(createCardCss(intermediate), button)).toContain("display: block");
-    expect(rule(createCardCss(beginner), hidden)).toBe("");
-    expect(rule(createCardCss(beginner), button)).toBe("");
-    expect(rule(createCardCss(beginner), ".unfold")).toContain("display: none");
-  });
-
-  it("does not fold what the meanings do not show", () => {
-    const senses = ["translation", "definition"] as const;
-
-    expect(
-      rule(createCardCss({ ...PRESETS.intermediate, senses }), ".answer.forward .unfold"),
-    ).toBe("");
-  });
-
-  it("does not fold the translation where it is the question", () => {
-    const styles = createCardCss(PRESETS.advanced);
-
-    expect(rule(styles, ".answer.forward .unfold")).toContain("display: block");
-    expect(rule(styles, ".answer.reverse .unfold")).toBe("");
-  });
-
   it.each(Object.entries(PRESETS))("leaves the colours of %s to Anki", (_, layout) => {
     expect(createCardCss(layout)).not.toMatch(/color|background|opacity|nightMode/iu);
   });

@@ -31,11 +31,10 @@ export const SavedCardSettings = z
       forward: { ...forward, ...settings.forward },
       reverse: { ...reverse, ...settings.reverse },
       senses: settings.senses ?? senses,
-      folded: settings.folded ?? [],
     };
   });
 
-/** The default preset with only what the flags change. They had both definitions open. */
+/** The default preset with only what the flags change. */
 function translateFlags(flags: OldFlags) {
   const { forward, reverse, senses } = PRESETS[DEFAULT_PRESET];
   const back = <Id extends string>(list: readonly Id[]) =>

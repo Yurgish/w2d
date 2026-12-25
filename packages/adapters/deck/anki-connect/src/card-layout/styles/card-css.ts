@@ -28,7 +28,6 @@ export const CARD_CSS = `
  
 /* The meanings: the text is on the left, but the whole column is in the middle. */
 .senses { width: fit-content; max-width: 100%; margin: 0 auto; text-align: left; counter-reset: sense; }
-.unfold { display: none; margin-bottom: 0.6em; font-size: 0.85em; }
 .sense { display: flex; gap: 0.4em; counter-increment: sense; }
 .sense + .sense { margin-top: 1.5em; }
 .sense::before { flex: none; min-width: 1.2em; content: counter(sense) "."; font-weight: 700; line-height: 1.43; }
@@ -55,11 +54,9 @@ export const CARD_CSS = `
 .block-image { margin-top: 1.25em; }
 .block-context { font-style: italic; }
 .credits { margin-top: 0.4em; font-size: 0.65em; }
-.credits summary, .unfold summary { cursor: pointer; }
-.unfold summary::after { content: "\\a0 ▾"; }
-.unfold[open] summary::after { content: "\\a0 ▴"; }
-.credits summary, .example summary, .unfold summary { list-style: none; }
-.credits summary::-webkit-details-marker, .example summary::-webkit-details-marker, .unfold summary::-webkit-details-marker { display: none; }
+.credits summary { cursor: pointer; }
+.credits summary, .example summary { list-style: none; }
+.credits summary::-webkit-details-marker, .example summary::-webkit-details-marker { display: none; }
  
 @media (max-width: 480px) {
   .card { padding: 1em 1em 1.5em; font-size: 18px; }

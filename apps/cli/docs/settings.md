@@ -73,7 +73,6 @@ A card is made of blocks. Choose a preset, or write your own lists:
   "forward": { "front": ["word", "audio", "example"], "back": ["senses", "forms"] },
   "reverse": { "front": ["translation"], "back": ["word", "audio", "senses"] },
   "senses": ["translation", "definition", "definitionNative", "examples"],
-  "folded": ["definitionNative"],
   "byLanguage": {
     "de": { "preset": "beginner", "senses": ["translation", "definitionNative", "examples"] }
   }
@@ -86,7 +85,6 @@ A card is made of blocks. Choose a preset, or write your own lists:
 | `forward`    | The card from the word to its meaning: its question and answer | change                 |
 | `reverse`    | The reversed card, from the meaning to the word                | change                 |
 | `senses`     | What each meaning has: explanations, examples, synonyms        | change                 |
-| `folded`     | What of it waits for a tap                                     | change                 |
 | `labels`     | The language of words like "noun"                              | stay as they are       |
 | `byLanguage` | The same settings for one language                             | as above               |
 
@@ -127,15 +125,13 @@ Each language you learn has its own note type in Anki, e.g. `words2deck German`.
 | `antonyms`           | Words with the opposite meaning                         |
 | `register`           | Where the word is used, e.g. informal or medicine       |
 
-`folded` names the parts that open with a tap on 🌐 above the meanings: `translation` and `definitionNative` can be there. A card that asks with the translation does not hide it on the answer.
-
 ### Presets
 
 They differ in how much of your own language you see:
 
 - `beginner` explains everything in your language.
-- `intermediate`, the default one, explains in the language you learn. Your language is one tap away, so you try to understand first.
-- `advanced` has only the language you learn, and even the translation needs a tap.
+- `intermediate`, the default one, explains in both languages.
+- `advanced` explains only in the language you learn.
 - `minimal` has just the translation and examples.
 
 | List            | `beginner`                                                       | `intermediate`                                                                           | `advanced`                                                             | `minimal`                |
@@ -145,7 +141,6 @@ They differ in how much of your own language you see:
 | `reverse.front` | `translation`                                                    | `translation` `partOfSpeech`                                                             | `translation`                                                          | `translation`            |
 | `reverse.back`  | `word` `audio` `forms` `senses` `context`                        | `word` `reading` `audio` `forms` `senses` `context`                                      | `word` `reading` `audio` `forms` `senses` `context`                    | `word` `audio` `senses`  |
 | `senses`        | `translation` `definitionNative` `examples` `exampleTranslation` | `translation` `definition` `definitionNative` `examples` `exampleTranslation` `synonyms` | `translation` `definition` `examples` `synonyms` `antonyms` `register` | `translation` `examples` |
-| `folded`        |                                                                  | `definitionNative`                                                                       | `translation`                                                          |                          |
 | `labels`        | `native`                                                         | `learning`                                                                               | `learning`                                                             | `learning`               |
 
 ### Labels

@@ -79,7 +79,7 @@ describe("the docs of cards", () => {
   it.each(PRESET_IDS)("lists the preset %s", (preset) => {
     const column = 1 + PRESET_IDS.indexOf(preset);
     const lists = table("Presets").map((row) => ids(row[column]));
-    const { forward, reverse, senses, folded } = layout({ preset });
+    const { forward, reverse, senses } = layout({ preset });
     const labels = resolveLabels({ preset }, "en");
 
     expect(lists).toEqual([
@@ -88,7 +88,6 @@ describe("the docs of cards", () => {
       reverse.front,
       reverse.back,
       senses,
-      folded,
       [labels],
     ]);
   });

@@ -19,30 +19,12 @@ export function createCardCss(layout: CardLayout): string {
       shown.includes(id) ? stylesWhenShown : [],
     ),
     ...hideRepeats(layout),
-    ...foldParts(layout),
   ];
   return `${CARD_CSS}\n${rules.join("\n")}\n`;
 }
 
 function showPart(parent: string, id: string, index: number): string {
   return `${parent} .${rowClass(id)} { display: block; order: ${index + 1}; }`;
-}
-
-/** What the question of a card has is no secret on its answer, so there it is not folded. */
-function foldParts(layout: CardLayout): string[] {
-  return CARD_KINDS.flatMap((card) => {
-    const asked = new Set(
-      CARD_BLOCKS.flatMap(({ id, partOf }) =>
-        partOf && layout[card.id].front.includes(id) ? partOf.part : [],
-      ),
-    );
-    const hidden = SENSE_PARTS.flatMap(({ id, foldedClass }) =>
-      foldedClass && layout.senses.includes(id) && layout.folded.includes(id) && !asked.has(id)
-        ? `.answer.${card.id} .unfold:not([open]) ~ .senses .${foldedClass} { display: none; }`
-        : [],
-    );
-    return hidden.length === 0 ? [] : [`.answer.${card.id} .unfold { display: block; }`, ...hidden];
-  });
 }
 
 /** The answer has the question inside, so what is on both would be there twice. */

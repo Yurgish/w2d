@@ -11,7 +11,6 @@ const { forward, reverse } = PRESETS.intermediate;
 const old = {
   ...PRESETS.intermediate,
   senses: ["translation", "definition", "examples", "exampleTranslation", "synonyms"],
-  folded: [],
 };
 
 describe("SavedCardSettings", () => {

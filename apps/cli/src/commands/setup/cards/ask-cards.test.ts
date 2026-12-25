@@ -13,21 +13,19 @@ function setup(...answers: Parameters<typeof stubTerminal>) {
   return { ...stub, showPreview, deps: { terminal: stub.terminal, showPreview } };
 }
 
-/** The answers about both sides of both cards, a meaning, what to hide, and the labels. */
+/** The answers about both sides of both cards, a meaning, and the labels. */
 const answers = [
   ["audio"],
   ["image", "notes"],
   [],
   ["audio"],
   ["exampleTranslation", "synonyms", "definitionNative"],
-  ["definitionNative"],
   "native",
 ];
 const custom = {
   forward: { front: ["word", "audio"], back: ["senses", "notes", "image"] },
   reverse: { front: ["translation"], back: ["word", "audio", "senses"] },
   senses: ["translation", "definitionNative", "synonyms"],
-  folded: ["definitionNative"],
   labels: "native",
 };
 
@@ -57,15 +55,6 @@ describe("askCards", () => {
     expect(questions[1]).toContain("Always there: the word");
   });
 
-  it("offers to hide only what the meanings have", async () => {
-    const { deps, terminal } = setup("custom", ...answers.with(4, []).with(5, []), "take");
-    await askCards(current, deps);
-
-    const [, choices, suggested] = vi.mocked(terminal.selectMany).mock.calls[5] ?? [];
-    expect(choices?.map(({ value }) => value)).toEqual(["translation"]);
-    expect(suggested).toEqual(["translation"]);
-  });
-
   it("starts from the last choice when the user wants to change something else", async () => {
     const again = answers.with(1, []);
     const { deps, terminal } = setup("custom", ...answers, "change", "custom", ...again, "take");
@@ -73,7 +62,7 @@ describe("askCards", () => {
     expect(await askCards(current, deps)).toEqual(
       ok({ ...custom, forward: { front: ["word", "audio"], back: ["senses"] } }),
     );
-    expect(vi.mocked(terminal.selectMany).mock.calls[7]?.[2]).toEqual(["notes", "image"]);
+    expect(vi.mocked(terminal.selectMany).mock.calls[6]?.[2]).toEqual(["notes", "image"]);
   });
 
   it("changes nothing when the user does not take them", async () => {

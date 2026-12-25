@@ -8,8 +8,8 @@ import type {
 
 export const PRESET_NAMES: Readonly<Record<PresetId, string>> = {
   beginner: "Beginner: explained in your language",
-  intermediate: "Intermediate: explained in the language you learn, yours after a tap",
-  advanced: "Advanced: only the language you learn, the translation after a tap",
+  intermediate: "Intermediate: explained in both languages",
+  advanced: "Advanced: explained in the language you learn",
   minimal: "Minimal: just the translation and examples",
 };
 
