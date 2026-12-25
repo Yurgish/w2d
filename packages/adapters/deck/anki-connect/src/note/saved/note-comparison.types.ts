@@ -10,6 +10,8 @@ export interface ComparedNote {
   readonly status: "compared";
   /** The new HTML of the fields that only the program has written. */
   readonly outdated: Readonly<Record<string, string>>;
+  /** `W2dMeta` to write together with `outdated`. */
+  readonly meta: string;
   /** Names of the fields that the user has changed. */
   readonly edited: readonly string[];
 }

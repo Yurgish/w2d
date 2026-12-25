@@ -18,6 +18,17 @@ function compared(fields: Fields, labels: Parameters<typeof compareNote>[1] = "l
   return comparison;
 }
 
+function changes(fields: Fields, labels?: Parameters<typeof compareNote>[1]) {
+  const { outdated, edited } = compared(fields, labels);
+  return { outdated, edited };
+}
+
+/** The note after a run of `w2d migrate`. */
+function updated(fields: Fields, labels: Parameters<typeof compareNote>[1]): Fields {
+  const { outdated, meta: W2dMeta } = compared(fields, labels);
+  return { ...fields, ...outdated, W2dMeta };
+}
+
 function withMeta(changes: object): Fields {
   return { ...current, W2dMeta: escapeHtml(JSON.stringify({ ...meta, ...changes })) };
 }
@@ -29,8 +40,7 @@ function writtenBefore(old: Fields): Fields {
 
 describe("compareNote", () => {
   it("finds nothing in a note that is as the program would write it now", () => {
-    expect(compareNote(current, "learning")).toEqual({
-      status: "compared",
+    expect(changes(current)).toEqual({
       outdated: {},
       edited: [],
     });
@@ -39,8 +49,7 @@ describe("compareNote", () => {
   it("gives the new text of a field that the program wrote in an older way", () => {
     const note = writtenBefore({ Senses: "<ul><li>будинок</li></ul>" });
 
-    expect(compared(note)).toEqual({
-      status: "compared",
+    expect(changes(note)).toEqual({
       outdated: { Senses: current.Senses },
       edited: [],
     });
@@ -74,17 +83,47 @@ describe("compareNote", () => {
     const old = writtenBefore({ Notes: "Häuser, alt" });
     const decomposed = Object.entries(old).map(([name, html]) => [name, html.normalize("NFD")]);
 
-    expect(compared({ ...Object.fromEntries(decomposed), SenseData: current.SenseData })).toEqual({
-      status: "compared",
+    expect(changes({ ...Object.fromEntries(decomposed), SenseData: current.SenseData })).toEqual({
       outdated: { Notes: current.Notes },
       edited: [],
     });
   });
 
+  it("remembers what it writes, and keeps the rest of the meta", () => {
+    const note = writtenBefore({ Senses: "old meanings" });
+    const before = JSON.parse(unescapeHtml(note.W2dMeta ?? ""));
+    const after = JSON.parse(unescapeHtml(compared(note, "native").meta));
+
+    expect(after).toEqual({
+      ...before,
+      labels: "uk",
+      hashes: { ...before.hashes, ...hashFields(compared(note, "native").outdated) },
+    });
+    expect(after.ipa).toEqual({ from: "wikimedia" });
+  });
+
+  it("does not take an edited field for its own in the runs that follow", () => {
+    const old = writtenBefore({ Notes: "old notes", Senses: "old meanings" });
+    const mine = { ...old, Senses: "my meanings" };
+    const once = updated(mine, "learning");
+    const twice = updated(once, "native");
+
+    expect(once).toMatchObject({ Notes: current.Notes, Senses: "my meanings" });
+    expect(changes(once)).toEqual({ outdated: {}, edited: ["Senses"] });
+    expect(twice).toMatchObject({ PartOfSpeech: "іменник", Senses: "my meanings" });
+    expect(changes(twice, "native")).toEqual({ outdated: {}, edited: ["Senses"] });
+  });
+
+  it("keeps the language of the labels while an edited field still has the old one", () => {
+    const { meta: after } = compared({ ...current, Senses: "my meanings" }, "native");
+
+    expect(JSON.parse(unescapeHtml(after)).labels).toBe("de");
+  });
+
   it("does not look at what does not come from the stored data", () => {
     const note = { ...current, Reading: "mine", Context: "mine", Image: "mine", Audio: "mine" };
 
-    expect(compared(note)).toMatchObject({ outdated: {}, edited: [] });
+    expect(changes(note)).toEqual({ outdated: {}, edited: [] });
   });
 
   it.each([

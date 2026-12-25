@@ -23,8 +23,10 @@ export async function findSameWord(
       // The search ignores case, but "Polish" and "polish" are different words.
       .filter((note) => note.fields.Word === fields.Word)
       .map((note) => ({
-        ...note,
+        id: note.id,
         word,
+        fields: note.fields,
+        tags: note.tags,
         transcriptions: note.fields.Reading?.match(IPA) ?? [],
         senses: htmlToLines(note.fields.Translation ?? "").map(splitTranslations),
       })),

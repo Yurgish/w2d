@@ -10,6 +10,8 @@ export const NoteMeta = z.looseObject({
   src: z.string(),
   /** The native language. */
   dst: z.string(),
+  /** The language of the labels. */
+  labels: z.string(),
   /** Of each text field, as the program wrote it. */
   hashes: z.record(z.string(), z.string()),
 });

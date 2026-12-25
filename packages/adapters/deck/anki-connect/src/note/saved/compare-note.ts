@@ -1,7 +1,8 @@
 import { primaryLanguage } from "@w2d/core";
+import { escapeHtml } from "#format/escape-html.ts";
 import { readJsonField } from "#format/read-json-field.ts";
 import type { LabelChoice } from "#labels/label-choice.schema.ts";
-import { chosenLanguage, labelsFor } from "#labels/labels-for.ts";
+import { chosenLanguage, labelLanguage, labelsFor } from "#labels/labels-for.ts";
 import { buildTextFields } from "#note/text/build-text-fields.ts";
 import { hashFields } from "#note/text/hash-fields.ts";
 import { readSenseData } from "#senses/sense-data-field.ts";
@@ -26,18 +27,24 @@ export function compareNote(
     return { status: "unreadable" };
   }
 
+  const labelLang = labelLanguage(chosenLanguage(labels, { learning: meta.src, native: meta.dst }));
   const built = buildTextFields(data, {
     language: primaryLanguage(meta.src),
-    labels: labelsFor(chosenLanguage(labels, { learning: meta.src, native: meta.dst })),
+    labels: labelsFor(labelLang),
   });
   // By hashes, because they do not depend on how Anki writes an accent.
   const wanted = hashFields(built);
   const actual = hashFields(fields);
   const different = Object.entries(built).filter(([name]) => actual[name] !== wanted[name]);
   const isOurs = (name: string) => actual[name] === meta.hashes[name];
-  return {
-    status: "compared",
-    outdated: Object.fromEntries(different.filter(([name]) => isOurs(name))),
-    edited: different.flatMap(([name]) => (isOurs(name) ? [] : name)),
+  const outdated = Object.fromEntries(different.filter(([name]) => isOurs(name)));
+  const edited = different.flatMap(([name]) => (isOurs(name) ? [] : name));
+  const nextMeta: NoteMeta = {
+    ...meta,
+    // With an edited field a part of the note stays as it was.
+    ...(edited.length === 0 && { v: NOTE_VERSION, labels: labelLang }),
+    // An edited field keeps its old hash, otherwise the next run would take it for ours.
+    hashes: { ...meta.hashes, ...hashFields(outdated) },
   };
+  return { status: "compared", outdated, meta: escapeHtml(JSON.stringify(nextMeta)), edited };
 }

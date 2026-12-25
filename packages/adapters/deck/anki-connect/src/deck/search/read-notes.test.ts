@@ -19,6 +19,7 @@ function anki(count: number, failsAt = Number.POSITIVE_INFINITY) {
           result: ids.map((noteId) => ({
             noteId,
             tags: ["w2d"],
+            cards: [noteId + 1000],
             fields: {
               Word: { value: `word ${noteId}`, order: 0 },
               Senses: { value: "", order: 1 },
@@ -47,7 +48,7 @@ describe("readNotes", () => {
   it("gives the fields of every note as they are in Anki", async () => {
     expect(await read(anki(1).fetch)).toEqual({
       ok: true,
-      value: [{ id: 0, tags: ["w2d"], fields: { Word: "word 0", Senses: "" } }],
+      value: [{ id: 0, tags: ["w2d"], cards: [1000], fields: { Word: "word 0", Senses: "" } }],
     });
   });
 
