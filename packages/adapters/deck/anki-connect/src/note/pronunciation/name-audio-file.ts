@@ -1,4 +1,5 @@
 import type { AudioFile } from "@w2d/core";
+import { fnv1a } from "#shared/fnv1a.ts";
 
 /** Anki cuts names longer than 120 bytes, and a letter can take three. */
 const MAX_LEMMA_LENGTH = 25;
@@ -17,14 +18,5 @@ export function nameAudioFile(
     .normalize("NFC")
     .replaceAll(/[^\p{L}\p{M}\p{N}]+/gu, "-")
     .slice(0, MAX_LEMMA_LENGTH);
-  return `w2d_${language}_${name}_${hash(data)}.${extension}`;
-}
-
-/** FNV-1a: it only has to tell recordings of one word apart. */
-function hash(data: Uint8Array): string {
-  let value = 0x811c9dc5;
-  for (const byte of data) {
-    value = Math.imul(value ^ byte, 0x01000193);
-  }
-  return (value >>> 0).toString(16).padStart(8, "0");
+  return `w2d_${language}_${name}_${fnv1a(data)}.${extension}`;
 }
