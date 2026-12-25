@@ -84,6 +84,18 @@ describe("buildSenses", () => {
     expect(build({ ...house, definitionL1: null })).toContain('class="sense no-native"');
   });
 
+  it("opens the native definition with a tap on the usual one, if there is a native one", () => {
+    const usual = "Ein Gebäude, in dem Menschen wohnen.";
+
+    expect(build(house)).toContain(
+      `<details class="part-definition" dir="auto"><summary>${usual}</summary></details>` +
+        '<div class="part-definitionNative"',
+    );
+    expect(build({ ...house, definitionL1: null })).toContain(
+      `<div class="part-definition" dir="auto">${usual}</div>`,
+    );
+  });
+
   it("leaves out the parts that have nothing to show", () => {
     const html = build({ ...house, synonyms: [], examples: [] });
 

@@ -15,8 +15,8 @@ export function createCardCss(layout: CardLayout): string {
         ? showPart(`.${fallback.className}`, fallback.part, shown.indexOf(id))
         : [],
     ),
-    ...SENSE_PARTS.flatMap(({ id, stylesWhenShown = [] }) =>
-      shown.includes(id) ? stylesWhenShown : [],
+    ...SENSE_PARTS.flatMap(({ id, openedBy }) =>
+      openedBy && shown.includes(openedBy) && shown.includes(id) ? openWithTap(openedBy, id) : [],
     ),
     ...hideRepeats(layout),
   ];
@@ -25,6 +25,17 @@ export function createCardCss(layout: CardLayout): string {
 
 function showPart(parent: string, id: string, index: number): string {
   return `${parent} .${rowClass(id)} { display: block; order: ${index + 1}; }`;
+}
+
+function openWithTap(opener: string, opened: string): string[] {
+  const row = `.sense-body .${rowClass(opener)}`;
+  return [
+    `.sense-body details.${rowClass(opener)}:not([open]) ~ .${rowClass(opened)} { display: none; }`,
+    `${row} summary { cursor: pointer; }`,
+    // The space does not break, so the arrow never stands alone on a line.
+    `${row} summary::after { content: "\\a0 ▾"; font-style: normal; }`,
+    `${row}[open] > summary::after, ${row} [open] > summary::after { content: "\\a0 ▴"; }`,
+  ];
 }
 
 /** The answer has the question inside, so what is on both would be there twice. */

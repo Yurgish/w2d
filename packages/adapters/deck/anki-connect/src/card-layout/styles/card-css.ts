@@ -55,8 +55,8 @@ export const CARD_CSS = `
 .block-context { font-style: italic; }
 .credits { margin-top: 0.4em; font-size: 0.65em; }
 .credits summary { cursor: pointer; }
-.credits summary, .example summary { list-style: none; }
-.credits summary::-webkit-details-marker, .example summary::-webkit-details-marker { display: none; }
+.credits summary, .sense-body summary { list-style: none; }
+.credits summary::-webkit-details-marker, .sense-body summary::-webkit-details-marker { display: none; }
  
 @media (max-width: 480px) {
   .card { padding: 1em 1em 1.5em; font-size: 18px; }

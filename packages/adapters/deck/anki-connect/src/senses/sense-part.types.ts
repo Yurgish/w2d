@@ -11,8 +11,8 @@ export interface SensePart<Id extends string = string> {
   readonly needs?: string;
   /** Shown instead where this part is empty; the meaning gets the class `className`. */
   readonly fallback?: { readonly part: string; readonly className: string };
-  /** Rules that are there only when the part is chosen. */
-  readonly stylesWhenShown?: readonly string[];
+  /** When both are shown, this part stays hidden until a tap on that one. */
+  readonly openedBy?: string;
   /** HTML; empty if this meaning has nothing to show. */
   readonly content?: (sense: Sense, labels: Labels) => string;
 }

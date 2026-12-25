@@ -8,7 +8,7 @@ const beginner: CardLayout = {
   senses: ["translation", "definitionNative", "examples", "exampleTranslation"],
 };
 
-/** The way from one language to the other: the explanations are in both. */
+/** The way from one language to the other: a tap opens the explanation in the known one. */
 const intermediate: CardLayout = {
   forward: {
     front: ["word", "partOfSpeech", "reading", "audio", "example"],

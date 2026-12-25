@@ -114,23 +114,23 @@ Each language you learn has its own note type in Anki, e.g. `words2deck German`.
 
 `senses` says what each meaning has. The note has all the parts in any case.
 
-| Part                 | Shows                                                   |
-| -------------------- | ------------------------------------------------------- |
-| `translation`        | The translations; always there                          |
-| `definition`         | The definition in the language you learn                |
-| `definitionNative`   | The definition in your language                         |
-| `examples`           | All examples of a single meaning, or one of each        |
-| `exampleTranslation` | The translation of an example, folded; needs `examples` |
-| `synonyms`           | Words with the same meaning                             |
-| `antonyms`           | Words with the opposite meaning                         |
-| `register`           | Where the word is used, e.g. informal or medicine       |
+| Part                 | Shows                                                                          |
+| -------------------- | ------------------------------------------------------------------------------ |
+| `translation`        | The translations; always there                                                 |
+| `definition`         | The definition in the language you learn                                       |
+| `definitionNative`   | The definition in your language; with `definition`, a tap on that one opens it |
+| `examples`           | All examples of a single meaning, or one of each                               |
+| `exampleTranslation` | The translation of an example, folded; needs `examples`                        |
+| `synonyms`           | Words with the same meaning                                                    |
+| `antonyms`           | Words with the opposite meaning                                                |
+| `register`           | Where the word is used, e.g. informal or medicine                              |
 
 ### Presets
 
 They differ in how much of your own language you see:
 
 - `beginner` explains everything in your language.
-- `intermediate`, the default one, explains in both languages.
+- `intermediate`, the default one, explains in the language you learn; a tap opens the explanation in yours.
 - `advanced` explains only in the language you learn.
 - `minimal` has just the translation and examples.
 

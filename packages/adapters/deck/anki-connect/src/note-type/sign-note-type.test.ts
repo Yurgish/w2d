@@ -58,10 +58,10 @@ describe("signNoteType", () => {
 
     expect(looks).toMatchInlineSnapshot(`
       [
-        "1:018c420f",
-        "1:e21ce96c",
-        "1:f335301b",
-        "1:f3d20b9a",
+        "1:0388b14c",
+        "1:6f02ac8f",
+        "1:26c5dc3d",
+        "1:04f20b48",
       ]
     `);
   });
