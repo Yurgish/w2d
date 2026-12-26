@@ -206,8 +206,31 @@ describe("replaceNote", () => {
     const deck = await open(fetch);
     const media = [{ fileName: "w2d_en_ordeal_1.mp3", data: new Uint8Array([0]) }];
 
-    expect(await deck.replaceNote(existing, { ...note, media })).toMatchObject({ ok: false });
+    const fields = { ...note.fields, Audio: "[sound:w2d_en_ordeal_1.mp3]" };
+    expect(await deck.replaceNote(existing, { ...note, fields, media })).toMatchObject({
+      ok: false,
+    });
     expect(actions()).not.toContain("updateNote");
+  });
+
+  it.each([
+    ["adds a picture to a note without one", "", true],
+    ["keeps the picture that the note has", '<img src="mine.jpg">', false],
+  ])("%s", async (_name, Image, isNew) => {
+    const fileName = "w2d_image_1.png";
+    const picture = {
+      ...note,
+      fields: { ...note.fields, Image: `<img src="${fileName}">` },
+      media: [{ fileName, data: new Uint8Array([0]) }],
+    };
+    const { calls, fetch, actions } = setup({ storeMediaFile: fileName, updateNote: null });
+    const deck = await open(fetch);
+    expect(await deck.replaceNote({ ...existing, fields: { Image } }, picture)).toMatchObject({
+      ok: true,
+    });
+
+    expect(actions().includes("storeMediaFile")).toBe(isNew);
+    expect(JSON.stringify(calls.at(-1)?.params).includes(fileName)).toBe(isNew);
   });
 });
 

@@ -14,25 +14,31 @@ import { storeFiles } from "./store-media.ts";
  * to delete the card with its history.
  */
 const KEPT: ReadonlySet<string> = new Set([
-  "Image",
   "ExampleMasked",
   ...[...CARD_KINDS, GAP].flatMap(({ enabledBy }) => enabledBy ?? []),
 ]);
 
-/** Keeps the tags of the user too. */
+/** Keeps the tags of the user too, and a picture that is already there. */
 export async function replaceNote(
   connection: AnkiConnection,
   existing: ExistingNote,
   { fields, tags, media }: NoteDraft,
 ): Promise<Result<undefined, DeckError>> {
-  const stored = await storeFiles(connection, media);
+  const keepsImage = Boolean(existing.fields.Image) || fields.Image === "";
+  const written = Object.entries(fields).filter(
+    ([name]) => !KEPT.has(name) && !(name === "Image" && keepsImage),
+  );
+  const used = media.filter(({ fileName }) =>
+    written.some(([, content]) => content.includes(fileName)),
+  );
+  const stored = await storeFiles(connection, used);
   if (!stored.ok) {
     return stored;
   }
 
   const note = {
     id: existing.id,
-    fields: Object.fromEntries(Object.entries(fields).filter(([name]) => !KEPT.has(name))),
+    fields: Object.fromEntries(written),
     tags: [...new Set([...existing.tags.filter((tag) => !isOwnTag(tag)), ...tags])],
   };
   const updated = await callAnki(connection, "updateNote", { note }, z.unknown());
