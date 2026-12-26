@@ -1,7 +1,7 @@
 import { globSync, readFileSync } from "node:fs";
 import { basename, dirname } from "node:path";
 
-const scopes = globSync("{apps/*,packages/core,packages/adapters/*/*}/package.json", {
+const scopes = globSync("{apps/*,packages/*,packages/adapters/*/*}/package.json", {
   cwd: import.meta.dirname,
 }).map((path) =>
   path.startsWith("apps")
