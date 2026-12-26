@@ -9,7 +9,6 @@ export function engineFolder(folder: string): string {
   return join(folder, "light-ocr", ENGINE_VERSION);
 }
 
-/** The main package is installed last, so with it everything is there. */
 export function isEngineInstalled(folder: string): boolean {
   return existsSync(join(engineFolder(folder), "node_modules", MAIN_PACKAGE, "package.json"));
 }

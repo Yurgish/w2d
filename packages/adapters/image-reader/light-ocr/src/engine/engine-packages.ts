@@ -46,7 +46,7 @@ const SHARED_PACKAGES: readonly NpmPackage[] = [
   },
 ];
 
-/** The main package is the last one. `undefined` if there is no build for this system. */
+/** `undefined` if there is no build for this system. */
 export function enginePackages(system: string): readonly NpmPackage[] | undefined {
   const sha512 = NATIVE_HASHES[system];
   return sha512 === undefined

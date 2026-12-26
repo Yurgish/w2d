@@ -2,20 +2,21 @@ import { join } from "node:path";
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { readArchive } from "#archive/read-archive.ts";
-import type { DownloadError } from "#fetch/download.types.ts";
+import type { ArchiveFile, DownloadError } from "#fetch/download.types.ts";
 import { downloadVerified } from "#fetch/download-verified.ts";
 import { installFiles } from "./install-files.ts";
 import type { NpmPackage } from "./npm-package.types.ts";
 
 /**
  * Puts the packages into `node_modules` of `folder`, where they find each other as if npm installed them.
- * They go one by one in the given order, so the last one is there only if all of them are.
+ * All of them or none: if one fails, or the program is stopped, `folder` stays as it was.
  */
 export async function installNpmPackages(
   folder: string,
   packages: readonly NpmPackage[],
   fetchFn: typeof fetch,
 ): Promise<Result<undefined, DownloadError>> {
+  const installed: ArchiveFile[] = [];
   for (const { name, version, sha512 } of packages) {
     const data = await downloadVerified(
       packageUrl(name, version),
@@ -29,8 +30,9 @@ export async function installNpmPackages(
     if (!files.ok) {
       return files;
     }
-    await installFiles(join(folder, "node_modules", name), files.value);
+    installed.push(...files.value.map(({ path, data }) => ({ path: `${name}/${path}`, data })));
   }
+  await installFiles(join(folder, "node_modules"), installed);
   return ok(undefined);
 }
 

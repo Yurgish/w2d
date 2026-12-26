@@ -32,11 +32,11 @@ it("puts packages next to each other, as npm does", async () => {
   expect(await readFile(join(modules, "wrapper", "index.js"), "utf8")).toBe("x");
 });
 
-it("does not install the next package after a failed one", async () => {
-  const broken = { ...native, sha512: "another" };
+it("installs nothing when the last package fails", async () => {
+  const broken = { ...wrapper, sha512: "another" };
   const fetch = async () => new Response(archive);
 
-  expect(await installNpmPackages(root, [broken, wrapper], fetch)).toMatchObject({
+  expect(await installNpmPackages(root, [native, broken], fetch)).toMatchObject({
     error: { code: "corrupted" },
   });
   expect(await readdir(root)).toEqual([]);
