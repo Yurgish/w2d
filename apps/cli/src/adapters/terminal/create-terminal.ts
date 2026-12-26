@@ -85,6 +85,14 @@ export function createTerminal(
           validate: (value) => validate?.(value || suggested),
         }),
       ),
+    edit: (message, initialValue) =>
+      prompt<string>(message, () =>
+        text({
+          message,
+          initialValue,
+          validate: (value) => (value?.trim() ? undefined : "It cannot be empty"),
+        }),
+      ),
     secret: (message, validate) =>
       prompt<string>(message, () =>
         password({ message, validate: (value) => validate?.(value ?? "") }),

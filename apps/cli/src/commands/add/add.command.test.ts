@@ -28,6 +28,7 @@ function setup(...answers: (string | boolean)[]) {
   const formatList = vi.fn<PreparedAdd["formatList"]>(async () =>
     ok({ words: [{ text: "apple" }, { text: "pear" }], invented: [] }),
   );
+  const readImage = vi.fn<CommandDeps["readImage"]>(async () => ok("She set off\nat dawn."));
   const prepareAdd = vi.fn<CommandDeps["prepareAdd"]>(async () =>
     ok({
       add,
@@ -43,7 +44,14 @@ function setup(...answers: (string | boolean)[]) {
   const readClipboard = vi.fn<CommandDeps["readClipboard"]>(async () => ok("ordeal"));
   const show = vi.fn<CommandDeps["show"]>();
   const stub = stubTerminal(...answers);
-  const deps = { prepareAdd, readClipboard, readText, show, terminal: stub.terminal };
+  const deps = {
+    prepareAdd,
+    readClipboard,
+    readImage,
+    readText,
+    show,
+    terminal: stub.terminal,
+  };
   const run = (...args: string[]) =>
     addCommand(deps)
       .exitOverride()
@@ -59,6 +67,7 @@ function setup(...answers: (string | boolean)[]) {
     hasOldCards,
     prepareAdd,
     readClipboard,
+    readImage,
     readText,
     show,
     run,
@@ -209,6 +218,25 @@ it("sends nothing when the user does not agree or nothing is copied", async () =
   expect(show).toHaveBeenLastCalledWith(expect.objectContaining({ failed: true }));
 });
 
+it("adds from a picture what the user has checked", async () => {
+  const { run, add, readImage } = setup("", "");
+  await run("--image", "photo.png");
+  await run("dawn", "--image", "photo.png");
+  expect(readImage).toHaveBeenCalledWith("photo.png");
+  expect(add.mock.calls).toEqual([
+    [{ text: "She set off at dawn." }],
+    [{ text: "dawn", context: "She set off at dawn." }],
+  ]);
+});
+
+it("shows why a picture was not read", async () => {
+  const { run, add, readImage, show } = setup();
+  readImage.mockResolvedValue(err({ code: "image_format_unknown" }));
+  await run("--image", "notes.txt");
+  expect(add).not.toHaveBeenCalled();
+  expect(show).toHaveBeenCalledWith(expect.objectContaining({ failed: true }));
+});
+
 it("does not start with a list that cannot be read", async () => {
   const { run, readText, prepareAdd, show } = setup();
   readText.mockResolvedValue(ok("\n"));
@@ -233,6 +261,8 @@ it.each([
   ["--file", "words.txt", "--context", "A river bank"],
   ["--file", "words.txt", "--parallel", "0"],
   ["--clipboard", "--left", ""],
+  ["--image", "a.png", "--clipboard"],
+  ["--image", "a.png", "--left"],
   ["--clipboard", "--file", "words.txt"],
   ["--clipboard", "--context", "A river bank"],
 ])("refuses the flags %s %s %s", async (...args) => {

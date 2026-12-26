@@ -48,7 +48,7 @@ export function describeCliError(error: CliError): string {
       return `The generated voice does not work: ${error.detail}`;
 
     case "no_word":
-      return "Nothing to add: give a word, a list with --file, or use --clipboard or --left";
+      return "Nothing to add: give a word, a list with --file, or use --clipboard, --image, or --left";
     case "word_and_list":
       return "Give either a word, or a list with --file or --left";
     case "clipboard_empty":
@@ -57,6 +57,16 @@ export function describeCliError(error: CliError): string {
       return "Cannot read the clipboard: install wl-clipboard (Wayland) or xclip (X11)";
     case "clipboard_unreadable":
       return `Cannot read the clipboard: ${error.detail}`;
+    case "image_file_unreadable":
+      return `Cannot read ${error.path}: ${error.detail}`;
+    case "image_language_unsupported":
+      return `w2d cannot read pictures in ${languageName(error.language) ?? error.language} yet`;
+    case "image_reader_failed":
+      return `Cannot read the picture: ${error.detail}`;
+    case "image_format_unknown":
+      return "This is not a picture that w2d can read: use PNG, JPEG, WebP, or GIF";
+    case "image_without_text":
+      return "There is no text in the picture, so nothing was sent to the AI";
     case "list_empty":
       return "The list has no words";
     case "list_unreadable":

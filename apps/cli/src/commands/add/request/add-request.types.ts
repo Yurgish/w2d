@@ -1,6 +1,6 @@
 import type { LookupInput } from "@w2d/core";
 
-/** What the user asks to add, read before the settings. */
+/** What the user asks to add. */
 export type AddRequest =
   | { readonly kind: "word"; readonly input: LookupInput }
   | { readonly kind: "list"; readonly list: ListText }
@@ -17,5 +17,6 @@ export interface RequestFlags {
   readonly clipboard?: boolean | undefined;
   readonly context?: readonly string[] | undefined;
   readonly file?: string | undefined;
+  readonly image?: string | undefined;
   readonly left?: boolean | undefined;
 }

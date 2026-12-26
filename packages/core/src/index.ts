@@ -6,9 +6,11 @@ export type { DeckEntry, ExistingNote, SavedNote } from "#domain/deck/deck-entry
 export { hasOtherPronunciation } from "#domain/deck/has-other-pronunciation.ts";
 export { isNewMeaning } from "#domain/deck/is-new-meaning.ts";
 export { splitTranslations } from "#domain/deck/split-translations.ts";
+export { cleanSpaces } from "#domain/input/clean-text.ts";
 export { LookupInput } from "#domain/input/lookup-input.schema.ts";
 export { normalizeInput } from "#domain/input/normalize-input.ts";
 export type { InputError } from "#domain/input/normalize-input.types.ts";
+export { splitIntoSentences } from "#domain/input/split-into-sentences.ts";
 export { lemmaLanguage } from "#domain/profile/lemma-language.ts";
 export { Profile } from "#domain/profile/profile.schema.ts";
 export type { Reading, SenseToPronounce } from "#domain/pronunciation/reading.types.ts";
@@ -31,6 +33,7 @@ export { primaryLanguage } from "#domain/shared/primary-language.ts";
 export { err, ok, type Result } from "#domain/shared/result.ts";
 export type { AudioEncoder, AudioEncoderError } from "#ports/audio-encoder.port.ts";
 export type { AddNoteOptions, Deck, DeckError } from "#ports/deck.port.ts";
+export type { ImageReader, ImageReaderError } from "#ports/image-reader.port.ts";
 export type { LlmError, LlmProvider, StructuredRequest } from "#ports/llm-provider.port.ts";
 export type {
   AnalyzePrompt,

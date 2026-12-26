@@ -3,6 +3,7 @@ import {
   cardBackupsFolder,
   cardStylesPath,
   configPath,
+  imageReaderFolder,
   installIdPath,
   leftWordsPath,
   logPath,
@@ -27,5 +28,6 @@ export function readEnvironment({
     cardStylesPath: cardStylesPath(env, platform),
     installIdPath: installIdPath(env, platform),
     piperFolder: piperFolder(env, platform),
+    imageReaderFolder: imageReaderFolder(env, platform),
   };
 }

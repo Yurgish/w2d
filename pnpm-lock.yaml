@@ -60,6 +60,9 @@ importers:
       '@w2d/deck-anki-connect':
         specifier: workspace:*
         version: link:../../packages/adapters/deck/anki-connect
+      '@w2d/image-reader-tesseract':
+        specifier: workspace:*
+        version: link:../../packages/adapters/image-reader/tesseract
       '@w2d/llm-openai-compatible':
         specifier: workspace:*
         version: link:../../packages/adapters/llm/openai-compatible
@@ -135,6 +138,22 @@ importers:
         specifier: ^4.6.7
         version: 4.6.7
     devDependencies:
+      vitest:
+        specifier: ^5.1.2
+        version: 5.1.2(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))
+
+  packages/adapters/image-reader/tesseract:
+    dependencies:
+      '@w2d/core':
+        specifier: workspace:*
+        version: link:../../../core
+      tesseract.js-core:
+        specifier: 7.0.0
+        version: 7.0.0
+    devDependencies:
+      '@types/node':
+        specifier: ^24.19.5
+        version: 24.19.5
       vitest:
         specifier: ^5.1.2
         version: 5.1.2(@types/node@24.19.5)(vite@8.4.2(@types/node@24.19.5)(jiti@2.7.0)(yaml@2.9.1))
@@ -1778,6 +1797,9 @@ packages:
     resolution: {integrity: sha512-yDPMNjp4WyfYBkHnjIRLfca1i6KMyGCtsVgoKe/z1+6vukgaENdgGBZt+ZmKPc4gavvEZ5OgHfHdrazhgNyG7w==}
     engines: {node: '>=12'}
 
+  tesseract.js-core@7.0.0:
+    resolution: {integrity: sha512-WnNH518NzmbSq9zgTPeoF8c+xmilS8rFIl1YKbk/ptuuc7p6cLNELNuPAzcmsYw450ca6bLa8j3t0VAtq435Vw==}
+
   tinybench@6.2.5:
     resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
     engines: {node: '>=20.0.0'}
@@ -3156,6 +3178,8 @@ snapshots:
   strip-ansi@7.2.0:
     dependencies:
       ansi-regex: 6.6.0
+
+  tesseract.js-core@7.0.0: {}
 
   tinybench@6.2.5: {}
 

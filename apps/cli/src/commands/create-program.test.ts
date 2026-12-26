@@ -17,6 +17,7 @@ const program = () =>
     openFile: vi.fn(),
     prepareAdd: vi.fn(),
     readClipboard: vi.fn(),
+    readImage: vi.fn(),
     readText: vi.fn(),
     setup: vi.fn(),
     show: vi.fn(),

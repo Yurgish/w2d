@@ -32,18 +32,27 @@ export function noteBackupsFolder(env: NodeJS.ProcessEnv, platform: NodeJS.Platf
   return join(dirname(configPath(env, platform)), "migrate-backups");
 }
 
-/** Big downloaded files: they stay on this computer and do not roam with the settings. */
 export function piperFolder(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
-  if (platform === "win32") {
-    return join(env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "w2d", "piper");
-  }
-  if (platform === "darwin") {
-    return join(homedir(), "Library", "Application Support", "w2d", "piper");
-  }
-  return join(env.XDG_DATA_HOME || join(homedir(), ".local", "share"), "w2d", "piper");
+  return join(downloadsFolder(env, platform), "piper");
+}
+
+/** What the reader of pictures needs. */
+export function imageReaderFolder(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
+  return join(downloadsFolder(env, platform), "image-reader");
 }
 
 /** Lets Wikimedia tell one installation from another. */
 export function installIdPath(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
   return join(dirname(configPath(env, platform)), "install-id");
+}
+
+/** Big files: they stay on this computer and do not roam with the settings. */
+function downloadsFolder(env: NodeJS.ProcessEnv, platform: NodeJS.Platform): string {
+  if (platform === "win32") {
+    return join(env.LOCALAPPDATA || join(homedir(), "AppData", "Local"), "w2d");
+  }
+  if (platform === "darwin") {
+    return join(homedir(), "Library", "Application Support", "w2d");
+  }
+  return join(env.XDG_DATA_HOME || join(homedir(), ".local", "share"), "w2d");
 }

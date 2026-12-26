@@ -12,6 +12,7 @@ w2d add give up
 w2d add bank --context We sat on the river bank
 w2d add --file words.txt
 w2d add --clipboard
+w2d add --image photo.png
 w2d add ordeal --provider ollama --model gemma3
 w2d add ordeal --deck "Phrasal verbs"
 ```
@@ -21,6 +22,7 @@ w2d add ordeal --deck "Phrasal verbs"
 | `-c, --context <sentence...>` | The sentence the word was taken from: the AI picks its meaning |
 | `-f, --file <path>`           | Add a list of words; `-` reads what another program gives      |
 | `--clipboard`                 | Add what you copied, or take it as the sentence of the word    |
+| `--image <path>`              | Add from a picture with text, or find the sentence of the word |
 | `--left`                      | Add the words that are left from earlier lists                 |
 | `--parallel <number>`         | How many words of a list to work on at once                    |
 | `-p, --provider <name>`       | The AI for this time: `gemini` or `ollama`                     |
@@ -92,6 +94,23 @@ The program shows what was copied and goes on by itself, except when:
 - **the word you gave is not in the copied text:** it may be there in another form, like `went` for `go`, so you decide.
 
 It works on Windows and macOS. On Linux it needs `wl-clipboard` (Wayland), or `xclip` or `xsel` (X11).
+
+### From a picture
+
+A screenshot or a photo of a printed text, in PNG, JPEG, WebP, or GIF:
+
+```bash
+w2d add --image photo.png          # choose a sentence, then what to learn from it
+w2d add trial --image photo.png    # "trial", with its sentence from the picture
+```
+
+1. The program shows the text it found. If it has several sentences, you choose one. Short lines can be a [list](#a-list-of-words): then you are asked.
+2. The sentence is in the input, so you can fix it. Small letters and letters on a picture, like subtitles, are sometimes read wrong.
+3. After Enter it goes on like any other word or sentence.
+
+**The picture stays on your computer.** Only the text you confirmed goes to the AI. The first picture downloads the reader and the data of your language, usually 4 to 7 MB together, checked against fixed checksums. They are in the folder `image-reader` next to the [voices](#w2d-config-piper-voice): delete it if you do not need it.
+
+It reads the language you learn, if it is one of [more than 20](https://github.com/Yurgish/w2d/blob/main/packages/adapters/image-reader/tesseract/src/data/trained-languages.ts), e.g. English, German, or Ukrainian. It cannot read handwriting.
 
 ### A sentence
 

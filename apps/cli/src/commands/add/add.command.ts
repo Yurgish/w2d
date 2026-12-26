@@ -16,7 +16,10 @@ import { wordsFromFile } from "./format/words-from-file.ts";
 import type { RequestFlags } from "./request/add-request.types.ts";
 import { readRequest } from "./request/read-request.ts";
 
-type Deps = Pick<CommandDeps, "prepareAdd" | "readClipboard" | "readText" | "show" | "terminal">;
+type Deps = Pick<
+  CommandDeps,
+  "prepareAdd" | "readClipboard" | "readImage" | "readText" | "show" | "terminal"
+>;
 
 interface Flags extends AddOverrides, RequestFlags {
   readonly parallel?: number;
@@ -46,6 +49,12 @@ export function addCommand(deps: Deps): Command {
       ).conflicts(["file", "left", "context"]),
     )
     .addOption(
+      new Option(
+        "--image <path>",
+        "add from a picture with text; after a word, find its sentence there",
+      ).conflicts(["file", "left", "context", "clipboard"]),
+    )
+    .addOption(
       new Option("--parallel <number>", "how many words of a list to work on at once").argParser(
         parsePositive,
       ),
@@ -65,11 +74,11 @@ export function addCommand(deps: Deps): Command {
 
 async function runAdd(
   text: string,
-  { clipboard, context, file, left, parallel, ...overrides }: Flags,
+  { clipboard, context, file, image, left, parallel, ...overrides }: Flags,
   deps: Deps,
 ): Promise<Result<CommandOutput, CliError>> {
   // Before the settings: the first run asks many questions.
-  const request = await readRequest(text, { clipboard, context, file, left }, deps);
+  const request = await readRequest(text, { clipboard, context, file, image, left }, deps);
   if (!request.ok) {
     return request;
   }

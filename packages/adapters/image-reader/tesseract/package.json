@@ -1,0 +1,37 @@
+{
+  "name": "@w2d/image-reader-tesseract",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "imports": {
+    "#*.ts": {
+      "types": "./src/*.ts",
+      "@w2d/source": "./src/*.ts",
+      "default": "./dist/*.js"
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "@w2d/source": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint:types": "oxlint -c ../../../../oxlint.config.ts .",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@w2d/core": "workspace:*",
+    "tesseract.js-core": "7.0.0"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.5",
+    "vitest": "^5.1.2"
+  }
+}

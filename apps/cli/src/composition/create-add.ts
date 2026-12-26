@@ -4,9 +4,7 @@ import { ok, paceLlm } from "@w2d/core";
 import { createOpenAiCompatible } from "@w2d/llm-openai-compatible";
 import { createKeyringStore } from "@w2d/platform-node";
 import { openLog } from "#adapters/attempt-log/open-log.ts";
-import type { Config } from "#adapters/config-file/config.schema.ts";
 import { deckName } from "#adapters/config-file/deck-name.ts";
-import { loadConfig } from "#adapters/config-file/load-config.ts";
 import { readInstallId } from "#adapters/install-id/read-install-id.ts";
 import { openLeftWords } from "#adapters/left-words/open-left-words.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
@@ -14,13 +12,12 @@ import type { AddOverrides, PreparedAdd } from "#commands/add/add-word.types.ts"
 import { addList } from "#commands/add/list/add-list.ts";
 import { recordAttempt } from "#commands/add/record-attempt.ts";
 import { describeCliError } from "#present/errors/describe-cli-error.ts";
-import { FIRST_RUN } from "#present/first-run.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import { loadDeckSettings } from "./anki/load-deck-settings.ts";
 import { openCards } from "./cards/open-cards.ts";
+import { loadOrCreateConfig } from "./config/load-or-create-config.ts";
 import { createAddWordDeps } from "./create-add-word-deps.ts";
 import { createFormatList } from "./create-format-list.ts";
-import { createSetup } from "./create-setup.ts";
 import { createSources } from "./create-sources.ts";
 import type { Environment } from "./environment/environment.types.ts";
 import { chooseProvider } from "./provider/choose-provider.ts";
@@ -31,7 +28,7 @@ export async function createAdd(
   environment: Environment,
   terminal: Terminal,
 ): Promise<Result<PreparedAdd, CliError>> {
-  const config = await readConfig(environment, terminal);
+  const config = await loadOrCreateConfig(environment, terminal);
   if (!config.ok) {
     return config;
   }
@@ -114,19 +111,4 @@ export async function createAdd(
 /** A list shows one counter instead of the progress of each word. */
 function withoutProgress(terminal: Terminal): Terminal {
   return { ...terminal, withProgress: (_message, task) => task() };
-}
-
-async function readConfig(
-  environment: Environment,
-  terminal: Terminal,
-): Promise<Result<Config, CliError>> {
-  const loaded = await loadConfig(environment.configPath);
-  if (!loaded.ok) {
-    return loaded;
-  }
-  if (loaded.value) {
-    return ok(loaded.value);
-  }
-  terminal.info(FIRST_RUN);
-  return createSetup(environment, terminal)(undefined);
 }

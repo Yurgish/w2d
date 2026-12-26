@@ -19,6 +19,7 @@ An arrow means "imports". No arrow goes out of the core.
 | `packages/adapters/pronunciation/wikimedia` | Port `WordSource`: audio and transcriptions from Wiktionary and Commons                                                          |
 | `packages/adapters/pronunciation/piper`     | Port `WordSource`: a synthetic voice; downloads its engine and voices when the user turns it on                                  |
 | `packages/adapters/audio/lame`              | Port `AudioEncoder`: WAV to MP3, so files of any source are small                                                                |
+| `packages/adapters/image-reader/tesseract`  | Port `ImageReader`: text from a picture on this computer; the client gives it the big data files                                 |
 | `packages/adapters/platform/node`           | Port `SecretStore`: the keychain of the system                                                                                   |
 | `apps/cli`                                  | The terminal client, [its structure](apps/cli/ARCHITECTURE.md)                                                                   |
 | `apps/evals`                                | Checks of a real AI and of Wikimedia on test words                                                                               |

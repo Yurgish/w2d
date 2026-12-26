@@ -13,6 +13,7 @@ import { configurePiper } from "#composition/config/configure-piper.ts";
 import { createAdd } from "#composition/create-add.ts";
 import { createSetup } from "#composition/create-setup.ts";
 import { readEnvironment } from "#composition/environment/read-environment.ts";
+import { readImage } from "#composition/image/read-image.ts";
 import { migrate } from "#composition/migrate/migrate.ts";
 import { describeFailure } from "#present/errors/describe-failure.ts";
 import { errorMessage } from "#shared/error-message.ts";
@@ -32,6 +33,7 @@ try {
     openFile: (path) => openPage(path, environment.platform),
     prepareAdd: (overrides) => createAdd(overrides, environment, terminal),
     readClipboard: () => readClipboard(environment.platform),
+    readImage: (path) => readImage(path, environment, terminal),
     readText: (path) => readListText(path, process.stdin),
     setup: createSetup(environment, terminal),
     show: showOutput,

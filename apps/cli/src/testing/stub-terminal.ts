@@ -35,6 +35,10 @@ export function stubTerminal(...answers: (string | boolean | string[])[]) {
       const answer = reply(message);
       return answer.ok && answer.value === "" && suggested ? ok(suggested) : answer;
     }),
+    edit: vi.fn(async (message, text) => {
+      const answer = reply(message);
+      return answer.ok && answer.value === "" ? ok(text) : answer;
+    }),
     secret: vi.fn(async (message) => reply(message)),
     progress: () => ({ show: (message) => void shown.push(message), hide() {} }),
     withProgress: (_message, task) => task(),

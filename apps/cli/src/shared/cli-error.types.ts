@@ -25,6 +25,10 @@ export type CliError =
   | { readonly code: "no_word" | "word_and_list" | "list_empty" }
   | { readonly code: "clipboard_empty" | "clipboard_no_program" }
   | { readonly code: "clipboard_unreadable"; readonly detail: string }
+  | { readonly code: "image_file_unreadable"; readonly path: string; readonly detail: string }
+  | { readonly code: "image_language_unsupported"; readonly language: string }
+  | { readonly code: "image_reader_failed"; readonly detail: string }
+  | { readonly code: "image_format_unknown" | "image_without_text" }
   | { readonly code: "list_exists"; readonly path: string }
   | {
       readonly code:

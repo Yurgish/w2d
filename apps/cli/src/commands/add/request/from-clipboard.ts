@@ -2,17 +2,16 @@ import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
 import { findDoubt } from "#adapters/clipboard/find-doubt.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
-import { looksLikeList } from "#adapters/word-list/looks-like-list.ts";
+import { filledLines } from "#adapters/word-list/filled-lines.ts";
 import { FROM_INPUT } from "#adapters/word-list/read-list-text.ts";
 import { describeDoubt, formatCopied } from "#present/format-clipboard.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import type { AddRequest } from "./add-request.types.ts";
+import { askIfList } from "./ask-if-list.ts";
+import { hasWord } from "./has-word.ts";
 import { readList } from "./read-list.ts";
 
 type User = Pick<Terminal, "confirm" | "info" | "select" | "warn">;
-
-const LIST = "list";
-const ONE_TEXT = "text";
 
 /** The copied text is what to learn: a word, a sentence, or a list. */
 export async function requestFromClipboard(
@@ -20,24 +19,17 @@ export async function requestFromClipboard(
   user: User,
 ): Promise<Result<AddRequest, CliError>> {
   user.info(formatCopied(copied));
-  const lines = copied.split(/\r?\n/u).filter((line) => line.trim() !== "");
+  const lines = filledLines(copied);
   if (lines.length === 1) {
     const agreed = await askIfDoubtful(privacyDoubts(copied), user);
     return agreed.ok ? oneText(copied) : agreed;
   }
 
-  const choice = await user.select(
-    "What is it?",
-    [
-      { value: LIST, label: `A list: ${lines.length} words or phrases, one on each line` },
-      { value: ONE_TEXT, label: "One text that takes several lines" },
-    ],
-    looksLikeList(lines) ? LIST : ONE_TEXT,
-  );
-  if (!choice.ok) {
-    return choice;
+  const isList = await askIfList(lines, user);
+  if (!isList.ok) {
+    return isList;
   }
-  return choice.value === LIST ? readList(FROM_INPUT, copied) : oneText(copied);
+  return isList.value ? readList(FROM_INPUT, copied) : oneText(copied);
 }
 
 /** The copied text is the sentence that `word` was taken from. */
@@ -73,12 +65,4 @@ async function askIfDoubtful(
   }
   user.warn(doubts.join("\n"));
   return user.confirm("Send it to the AI?", false);
-}
-
-function hasWord(text: string, word: string): boolean {
-  return simplify(text).includes(simplify(word));
-}
-
-function simplify(text: string): string {
-  return text.normalize("NFC").replaceAll(/\s+/gu, " ").toLowerCase();
 }

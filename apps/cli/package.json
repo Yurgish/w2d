@@ -50,6 +50,7 @@
     "@w2d/audio-lame": "workspace:*",
     "@w2d/core": "workspace:*",
     "@w2d/deck-anki-connect": "workspace:*",
+    "@w2d/image-reader-tesseract": "workspace:*",
     "@w2d/llm-openai-compatible": "workspace:*",
     "@w2d/platform-node": "workspace:*",
     "@w2d/prompts": "workspace:*",

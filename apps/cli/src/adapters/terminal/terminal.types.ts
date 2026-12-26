@@ -53,6 +53,8 @@ export interface Terminal {
     validate?: (value: string) => string | undefined,
     suggested?: string,
   ): Promise<Result<string, TerminalError>>;
+  /** The text is already in the input and can be changed; it cannot be left empty. */
+  edit(message: string, text: string): Promise<Result<string, TerminalError>>;
   /** Hidden input, for API keys. */
   secret(
     message: string,

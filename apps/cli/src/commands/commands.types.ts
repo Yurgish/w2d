@@ -28,6 +28,8 @@ export interface CommandDeps {
   /** Reads the settings, and asks for them on the first run. */
   readonly prepareAdd: (overrides: AddOverrides) => Promise<Result<PreparedAdd, CliError>>;
   readonly readClipboard: () => Promise<Result<string, CliError>>;
+  /** The text of the picture, in the language the user learns. */
+  readonly readImage: (path: string) => Promise<Result<string, CliError>>;
   /** `-` reads the input of the program. */
   readonly readText: (path: string) => Promise<Result<string, CliError>>;
   /** Asks the questions; `current` gives the suggested answers. */

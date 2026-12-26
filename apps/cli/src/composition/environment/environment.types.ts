@@ -11,4 +11,5 @@ export interface Environment extends AnkiSystem {
   readonly cardStylesPath: string;
   readonly installIdPath: string;
   readonly piperFolder: string;
+  readonly imageReaderFolder: string;
 }

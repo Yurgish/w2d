@@ -66,6 +66,7 @@ This is a monorepo. Today it holds one app, but more are coming (i hope).
 
 - [x] Add a word or a phrase with AI, also with the sentence you found it in
 - [x] Add what you copied: `w2d add --clipboard`
+- [x] Read a word and its sentence from a picture: `w2d add --image photo.png`
 - [x] Your native language and the one you learn
 - [x] Audio and transcription from Wiktionary
 - [x] Reversed cards

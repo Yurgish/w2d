@@ -53,7 +53,13 @@
   },
   "overrides": [
     {
-      "includes": ["packages/core/**", "packages/adapters/deck/**", "packages/adapters/audio/**"],
+      "includes": [
+        "packages/core/**",
+        "packages/adapters/deck/**",
+        "packages/adapters/audio/**",
+        "packages/adapters/image-reader/**",
+        "!packages/adapters/image-reader/**/*.test.ts"
+      ],
       "linter": {
         "rules": {
           "correctness": {
