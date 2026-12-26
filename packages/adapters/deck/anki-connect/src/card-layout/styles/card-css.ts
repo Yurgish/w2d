@@ -52,6 +52,8 @@ export const CARD_CSS = `
 [class^="block-"] + .block-senses { margin-top: 1.25em; }
 .block-senses ~ .block-reading, .block-senses ~ .block-partOfSpeech { margin-top: 1.25em; }
 .block-image { margin-top: 1.25em; }
+/* A tall screenshot must not push the meanings off the screen. */
+.block-image img { max-height: 40vh; }
 .block-context { font-style: italic; }
 .credits { margin-top: 0.4em; font-size: 0.65em; }
 .credits summary { cursor: pointer; }

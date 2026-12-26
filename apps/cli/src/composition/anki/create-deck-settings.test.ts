@@ -14,13 +14,13 @@ describe("createDeckSettings", () => {
 
   it("uses the settings of the language that the user learns", () => {
     const cards = {
-      byLanguage: { de: { labels: "native", forward: { front: ["word", "image"] } } },
+      byLanguage: { de: { labels: "native", forward: { front: ["word", "forms"] } } },
     };
 
     expect(settings(cards).labels).toBe("native");
-    expect(settings(cards).noteType.templates[0]?.front).toContain("{{Image}}");
+    expect(settings(cards).noteType.templates[0]?.front).toContain("{{Forms}}");
     expect(settings(cards, "en").labels).toBe("learning");
-    expect(settings(cards, "en").noteType.templates[0]?.front).not.toContain("{{Image}}");
+    expect(settings(cards, "en").noteType.templates[0]?.front).not.toContain("{{Forms}}");
   });
 
   it("works with the settings of an older version", () => {

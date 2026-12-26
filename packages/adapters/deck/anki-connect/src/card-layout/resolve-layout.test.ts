@@ -14,12 +14,12 @@ function problems(settings: unknown): string[] {
 
 const intermediate = {
   forward: {
-    front: ["word", "partOfSpeech", "reading", "audio", "example"],
-    back: ["forms", "senses", "context", "image"],
+    front: ["word", "partOfSpeech", "reading", "audio", "image", "example"],
+    back: ["forms", "senses"],
   },
   reverse: {
     front: ["translation", "partOfSpeech"],
-    back: ["word", "reading", "audio", "forms", "senses", "context", "image"],
+    back: ["word", "reading", "audio", "forms", "image", "senses"],
   },
   senses: [
     "translation",
@@ -51,10 +51,16 @@ describe("resolveLayout", () => {
     expect(problems(preset)).toEqual([]);
   });
 
+  it.each(Object.entries(PRESETS))("shows a picture only next to the word in %s", (_, preset) => {
+    expect(preset.forward.front).toContain("image");
+    expect(preset.reverse.front).not.toContain("image");
+    expect(preset.reverse.back).toContain("image");
+  });
+
   it("replaces only the lists that are set, and keeps their order", () => {
-    expect(layout({ forward: { back: ["forms", "senses"] }, senses: ["translation"] })).toEqual({
+    expect(layout({ forward: { back: ["senses", "forms"] }, senses: ["translation"] })).toEqual({
       ...intermediate,
-      forward: { ...intermediate.forward, back: ["forms", "senses"] },
+      forward: { ...intermediate.forward, back: ["senses", "forms"] },
       senses: ["translation"],
     });
   });
@@ -67,10 +73,12 @@ describe("resolveLayout", () => {
     };
 
     expect(layout(settings, "de-AT")).toMatchObject({
-      forward: { front: ["word"], back: ["senses", "image"] },
+      forward: { front: ["word"], back: ["senses"] },
       senses: ["translation"],
     });
-    expect(layout(settings, "en")).toMatchObject({ forward: { front: ["word", "audio"] } });
+    expect(layout(settings, "en")).toMatchObject({
+      forward: { front: ["word", "audio", "image"] },
+    });
   });
 
   it("drops the common lists for a language with its own preset", () => {

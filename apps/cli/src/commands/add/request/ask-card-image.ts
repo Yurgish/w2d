@@ -29,7 +29,7 @@ export async function askCardImage(
   }
   // Not `confirm`: there "no" would cancel the word too.
   const choice = await terminal.select("Put the picture on the card?", [
-    { value: YES, label: "Yes, it is shown with the answer" },
+    { value: YES, label: "Yes, it is shown under the word" },
     { value: "no", label: "No, only the sentence" },
   ]);
   if (!choice.ok) {

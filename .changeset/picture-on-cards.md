@@ -4,7 +4,7 @@
 
 **All ready looks of the cards can show a picture**
 
-The answer now has a place for the picture of a note, also for one you added in Anki yourself. Cards without a picture look as before. To update the cards you already have:
+The picture of a note is now under the word, also one you added in Anki yourself. The card that asks for the word shows it only with the answer. Cards without a picture look as before. To update the cards you already have:
 
 ```bash
 w2d config cards --apply

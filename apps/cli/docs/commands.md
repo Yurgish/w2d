@@ -112,7 +112,7 @@ w2d add trial --image photo.png    # "trial", with its sentence from the picture
 3. You choose whether to put the picture on the card. A scene from a game or a film helps to remember a word, a page of a book does not. In a script, `--picture` or `--no-picture` answers for you.
 4. Then it goes on like any other word or sentence.
 
-The picture is shown with the answer, never with the question, because the word is often written on it. If you learn several words of one sentence, their cards share one file. A replaced note keeps the picture it already has. A list gets no picture, and one bigger than 5 MB stays only on your computer. Cards made before version 0.5, and your own lists of blocks, need [the block `image`](settings.md#blocks): `w2d config cards --apply` adds it if you use a preset.
+The picture is under the word. The card that asks for the word shows it only with the answer, because the word is often written on it. If you learn several words of one sentence, their cards share one file. A replaced note keeps the picture it already has. A list gets no picture, and one bigger than 5 MB stays only on your computer. Cards made before version 0.5, and your own lists of blocks, need [the block `image`](settings.md#blocks): `w2d config cards --apply` adds it if you use a preset.
 
 **The AI does not get the picture.** Only the text you confirmed goes there. A picture on a card is in Anki like any other file, so AnkiWeb gets it too when you sync. The first picture downloads the reader and the data of your language, usually 4 to 7 MB together, checked against fixed checksums. They are in the folder `image-reader` next to the [voices](#w2d-config-piper-voice): delete it if you do not need it.
 

@@ -136,12 +136,14 @@ They differ in how much of your own language you see:
 
 | List            | `beginner`                                                       | `intermediate`                                                                           | `advanced`                                                             | `minimal`                       |
 | --------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------- |
-| `forward.front` | `word` `audio`                                                   | `word` `partOfSpeech` `reading` `audio` `example`                                        | `word` `example`                                                       | `word` `audio`                  |
-| `forward.back`  | `forms` `senses` `context` `image`                               | `forms` `senses` `context` `image`                                                       | `reading` `audio` `forms` `senses` `context` `image`                   | `senses` `image`                |
+| `forward.front` | `word` `audio` `image`                                           | `word` `partOfSpeech` `reading` `audio` `image` `example`                                | `word` `image` `example`                                               | `word` `audio` `image`          |
+| `forward.back`  | `forms` `senses`                                                 | `forms` `senses`                                                                         | `reading` `audio` `forms` `senses`                                     | `senses`                        |
 | `reverse.front` | `translation`                                                    | `translation` `partOfSpeech`                                                             | `translation`                                                          | `translation`                   |
-| `reverse.back`  | `word` `audio` `forms` `senses` `context` `image`                | `word` `reading` `audio` `forms` `senses` `context` `image`                              | `word` `reading` `audio` `forms` `senses` `context` `image`            | `word` `audio` `senses` `image` |
+| `reverse.back`  | `word` `audio` `forms` `image` `senses`                          | `word` `reading` `audio` `forms` `image` `senses`                                        | `word` `reading` `audio` `forms` `image` `senses`                      | `word` `audio` `image` `senses` |
 | `senses`        | `translation` `definitionNative` `examples` `exampleTranslation` | `translation` `definition` `definitionNative` `examples` `exampleTranslation` `synonyms` | `translation` `definition` `examples` `synonyms` `antonyms` `register` | `translation` `examples`        |
 | `labels`        | `native`                                                         | `learning`                                                                               | `learning`                                                             | `learning`                      |
+
+No preset has `context`, because the AI uses that sentence as the first example. The sentence is still in the note, so you can add the block yourself.
 
 ### Labels
 

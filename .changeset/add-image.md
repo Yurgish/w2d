@@ -12,4 +12,4 @@ w2d add trial --image photo.png    # the word "trial", with its sentence from th
 w2d add --clipboard                # the same for a screenshot you copied
 ```
 
-You can put the picture on the card too: it is shown with the answer. The AI gets only the text you confirmed, never the picture. The first picture downloads about 6 MB. It reads printed text in more than 20 languages, but not handwriting. [More about it](https://github.com/Yurgish/w2d/blob/words2deck@0.5.0/apps/cli/docs/commands.md#from-a-picture)
+You can put the picture on the card too: it is shown under the word. The AI gets only the text you confirmed, never the picture. The first picture downloads about 6 MB. It reads printed text in more than 20 languages, but not handwriting. [More about it](https://github.com/Yurgish/w2d/blob/words2deck@0.5.0/apps/cli/docs/commands.md#from-a-picture)
