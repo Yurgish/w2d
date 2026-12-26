@@ -107,16 +107,18 @@ w2d add --image photo.png          # choose a sentence, then what to learn from 
 w2d add trial --image photo.png    # "trial", with its sentence from the picture
 ```
 
-1. The program shows the text it found. What it cannot read clearly is left out, e.g. letters that it "sees" in the background. If it has several sentences, you choose one. Short lines can be a [list](#a-list-of-words): then you are asked.
+1. The program shows the text it found. What it cannot read clearly is left out, e.g. letters that it "sees" in the background. An empty line stands between paragraphs, columns, and speech bubbles. If it has several sentences, you choose one. Short lines can be a [list](#a-list-of-words): then you are asked.
 2. The sentence is in the input, so you can fix it. Small letters and letters on a picture, like subtitles, are sometimes read wrong.
 3. You choose whether to put the picture on the card. A scene from a game or a film helps to remember a word, a page of a book does not. In a script, `--picture` or `--no-picture` answers for you.
 4. Then it goes on like any other word or sentence.
 
 The picture is under the word. The card that asks for the word shows it only with the answer, because the word is often written on it. If you learn several words of one sentence, their cards share one file. A replaced note keeps the picture it already has. A list gets no picture, and one bigger than 5 MB stays only on your computer. Cards made before version 0.5, and your own lists of blocks, need [the block `image`](settings.md#blocks): `w2d config cards --apply` adds it if you use a preset.
 
-**The AI does not get the picture.** Only the text you confirmed goes there. A picture on a card is in Anki like any other file, so AnkiWeb gets it too when you sync. The first picture downloads the reader and the data of your language, usually 4 to 7 MB together, checked against fixed checksums. They are in the folder `image-reader` next to the [voices](#w2d-config-piper-voice): delete it if you do not need it.
+**The AI does not get the picture.** Only the text you confirmed goes there. A picture on a card is in Anki like any other file, so AnkiWeb gets it too when you sync. The first picture downloads the reader, about 85 MB (135 MB on the disk), checked against fixed checksums. It is in the folder `image-reader` next to the [voices](#w2d-config-piper-voice): delete it if you do not need it.
 
-It reads the language you learn, if it is one of [more than 20](https://github.com/Yurgish/w2d/blob/main/packages/adapters/image-reader/tesseract/src/data/trained-languages.ts), e.g. English, German, or Ukrainian. It cannot read handwriting.
+Ukrainian, Korean, and Greek, pictures in WebP or GIF, and systems other than Windows, macOS, and Linux use a smaller reader, Tesseract: 4 to 7 MB. It makes more mistakes on photos, games, and films, so save such a picture as PNG or JPEG if you can.
+
+It reads the language you learn, if it is one of [more than 20](https://github.com/Yurgish/w2d/blob/main/packages/adapters/image-reader/tesseract/src/data/trained-languages.ts), e.g. English, German, or Ukrainian. It reads clear handwriting only partly, and it cannot read a blurred picture or one that is upside down.
 
 ### A sentence
 

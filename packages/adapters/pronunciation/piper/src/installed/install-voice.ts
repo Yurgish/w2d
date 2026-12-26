@@ -1,9 +1,7 @@
 import type { Result } from "@w2d/core";
 import { ok } from "@w2d/core";
-import type { DownloadError } from "#download/download.types.ts";
-import { downloadVerified } from "#download/download-verified.ts";
-import { installFiles } from "#download/install-files.ts";
-import { readArchive } from "#download/read-archive.ts";
+import type { DownloadError } from "@w2d/download";
+import { downloadVerified, installFiles, readArchive } from "@w2d/download";
 import { voiceFolder } from "#engine/piper-folders.ts";
 import type { Voice } from "#voices/voice.types.ts";
 

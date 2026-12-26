@@ -1,7 +1,7 @@
 import { randomBytes } from "node:crypto";
 import { mkdir, rename, rm, writeFile } from "node:fs/promises";
 import { dirname, join } from "node:path";
-import type { ArchiveFile } from "./download.types.ts";
+import type { ArchiveFile } from "#fetch/download.types.ts";
 
 /**
  * Writes the files next to `folder` and then puts them in its place,

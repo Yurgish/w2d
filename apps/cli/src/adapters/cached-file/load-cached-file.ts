@@ -3,6 +3,7 @@ import { mkdir, readFile, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
+import { downloadVerified } from "@w2d/download";
 import { errorMessage } from "#shared/error-message.ts";
 import type { CachedFile } from "./cached-file.types.ts";
 
@@ -17,19 +18,16 @@ export async function loadCachedFile(
   if (saved && hashOf(saved) === sha256) {
     return ok(saved);
   }
+  const checksum = { algorithm: "sha256", digest: sha256, encoding: "base64" } as const;
+  const data = await downloadVerified(url, checksum, fetchFn);
+  if (!data.ok) {
+    return data;
+  }
   try {
-    const response = await fetchFn(url);
-    if (!response.ok) {
-      return err({ message: `${url}: HTTP ${response.status}` });
-    }
-    const data = new Uint8Array(await response.arrayBuffer());
-    if (hashOf(data) !== sha256) {
-      return err({ message: `${url}: the checksum does not match` });
-    }
-    await save(folder, path, data);
-    return ok(data);
+    await save(folder, path, data.value);
+    return data;
   } catch (error) {
-    return err({ message: `${url}: ${errorMessage(error)}` });
+    return err({ message: `${path}: ${errorMessage(error)}` });
   }
 }
 

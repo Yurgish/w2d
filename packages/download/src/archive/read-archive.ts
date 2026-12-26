@@ -6,7 +6,7 @@ import { err, ok } from "@w2d/core";
 import type { ParsedTarFileItem } from "nanotar";
 import { parseTar } from "nanotar";
 import Bunzip from "seek-bzip";
-import type { ArchiveFile, DownloadError } from "./download.types.ts";
+import type { ArchiveFile, DownloadError } from "#fetch/download.types.ts";
 
 export type Compression = "gzip" | "bzip2";
 

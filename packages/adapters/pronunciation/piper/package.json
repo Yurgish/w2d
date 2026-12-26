@@ -28,8 +28,7 @@
   },
   "dependencies": {
     "@w2d/core": "workspace:*",
-    "nanotar": "0.3.0",
-    "seek-bzip": "2.0.0",
+    "@w2d/download": "workspace:*",
     "zod": "^4.6.7"
   },
   "devDependencies": {

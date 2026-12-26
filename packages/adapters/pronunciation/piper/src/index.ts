@@ -1,6 +1,6 @@
+export type { DownloadError } from "@w2d/download";
 export { listVoices } from "#catalog/list-voices.ts";
 export { SAMPLES_PAGE } from "#catalog/voice-samples.ts";
-export type { DownloadError } from "#download/download.types.ts";
 export { isEngineSupported } from "#engine/engine-packages.ts";
 export { installEngine } from "#engine/install-engine.ts";
 export { isEngineInstalled } from "#engine/load-engine.ts";

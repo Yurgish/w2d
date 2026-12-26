@@ -1,6 +1,6 @@
 import type { Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
-import type { DownloadError } from "#download/download.types.ts";
+import type { DownloadError } from "@w2d/download";
 import { parseVoiceKey } from "#voices/parse-voice-key.ts";
 import type { Voice } from "#voices/voice.types.ts";
 import { Release } from "./release.schema.ts";

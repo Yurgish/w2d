@@ -57,8 +57,8 @@
         "packages/core/**",
         "packages/adapters/deck/**",
         "packages/adapters/audio/**",
-        "packages/adapters/image-reader/**",
-        "!packages/adapters/image-reader/**/*.test.ts"
+        "packages/adapters/image-reader/tesseract/**",
+        "!packages/adapters/image-reader/tesseract/**/*.test.ts"
       ],
       "linter": {
         "rules": {
@@ -70,7 +70,12 @@
       }
     },
     {
-      "includes": ["packages/core/src/**", "packages/adapters/*/*/src/**", "apps/*/src/**"],
+      "includes": [
+        "packages/core/src/**",
+        "packages/download/src/**",
+        "packages/adapters/*/*/src/**",
+        "apps/*/src/**"
+      ],
       "linter": {
         "rules": {
           "style": {
