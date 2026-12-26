@@ -20,7 +20,7 @@ const report: ListReport = {
   fileError: undefined,
 };
 
-function setup(...answers: string[]) {
+function setup(...answers: (string | boolean)[]) {
   const add = vi.fn<PreparedAdd["add"]>(async () => ok([]));
   const addList = vi.fn<PreparedAdd["addList"]>(async () => report);
   const hasOldCards = vi.fn<PreparedAdd["hasOldCards"]>(async () => false);
@@ -40,9 +40,10 @@ function setup(...answers: string[]) {
     }),
   );
   const readText = vi.fn<CommandDeps["readText"]>(async () => ok("ordeal\n"));
+  const readClipboard = vi.fn<CommandDeps["readClipboard"]>(async () => ok("ordeal"));
   const show = vi.fn<CommandDeps["show"]>();
   const stub = stubTerminal(...answers);
-  const deps = { prepareAdd, readText, show, terminal: stub.terminal };
+  const deps = { prepareAdd, readClipboard, readText, show, terminal: stub.terminal };
   const run = (...args: string[]) =>
     addCommand(deps)
       .exitOverride()
@@ -57,6 +58,7 @@ function setup(...answers: string[]) {
     findLeftWords,
     hasOldCards,
     prepareAdd,
+    readClipboard,
     readText,
     show,
     run,
@@ -170,6 +172,43 @@ it("adds the words that are left", async () => {
   expect(addList).toHaveBeenCalledWith([{ text: "bow" }], undefined);
 });
 
+it("adds what was copied", async () => {
+  const { run, add, notes, questions } = setup();
+  await run("--clipboard");
+  expect(add).toHaveBeenCalledWith({ text: "ordeal" });
+  expect(notes).toEqual(["From the clipboard:\nordeal"]);
+  expect(questions).toEqual([]);
+});
+
+it("adds a copied list", async () => {
+  const { run, add, addList, readClipboard } = setup("list");
+  readClipboard.mockResolvedValue(ok("trial\r\nbank | We sat on the bank\r\n"));
+  await run("--clipboard");
+  expect(add).not.toHaveBeenCalled();
+  expect(addList).toHaveBeenCalledWith(
+    [{ text: "trial" }, { text: "bank", context: "We sat on the bank" }],
+    undefined,
+  );
+});
+
+it("takes the copied text as the sentence of the word", async () => {
+  const { run, add, readClipboard } = setup();
+  readClipboard.mockResolvedValue(ok("The Trial was long."));
+  await run("trial", "--clipboard");
+  expect(add).toHaveBeenCalledWith({ text: "trial", context: "The Trial was long." });
+});
+
+it("sends nothing when the user does not agree or nothing is copied", async () => {
+  const { run, readClipboard, prepareAdd, show } = setup(false);
+  readClipboard.mockResolvedValueOnce(ok("hunter2!hunter2"));
+  await run("--clipboard");
+  readClipboard.mockResolvedValueOnce(err({ code: "clipboard_empty" }));
+  await run("--clipboard");
+  expect(prepareAdd).not.toHaveBeenCalled();
+  expect(show).toHaveBeenCalledTimes(2);
+  expect(show).toHaveBeenLastCalledWith(expect.objectContaining({ failed: true }));
+});
+
 it("does not start with a list that cannot be read", async () => {
   const { run, readText, prepareAdd, show } = setup();
   readText.mockResolvedValue(ok("\n"));
@@ -193,6 +232,9 @@ it.each([
   ["--file", "words.txt", "--left"],
   ["--file", "words.txt", "--context", "A river bank"],
   ["--file", "words.txt", "--parallel", "0"],
+  ["--clipboard", "--left", ""],
+  ["--clipboard", "--file", "words.txt"],
+  ["--clipboard", "--context", "A river bank"],
 ])("refuses the flags %s %s %s", async (...args) => {
   await expect(setup().run(...args)).rejects.toThrow();
 });

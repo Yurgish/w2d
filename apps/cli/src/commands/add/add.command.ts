@@ -1,8 +1,7 @@
 import type { Result } from "@w2d/core";
-import { err, ok } from "@w2d/core";
+import { ok } from "@w2d/core";
 import { ProviderId } from "@w2d/llm-openai-compatible";
 import { Command, InvalidArgumentError, Option } from "commander";
-import { parseWordList } from "#adapters/word-list/parse-word-list.ts";
 import type { CommandDeps } from "#commands/commands.types.ts";
 import { formatListReport } from "#present/add-list/format-list-report.ts";
 import { formatAddResult } from "#present/add-result/format-add-result.ts";
@@ -12,15 +11,14 @@ import { describeCliError } from "#present/errors/describe-cli-error.ts";
 import { describeFailure } from "#present/errors/describe-failure.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 import type { AddOverrides, PreparedAdd } from "./add-word.types.ts";
-import type { ListFile, Reviewed } from "./format/review-formatted.types.ts";
+import type { Reviewed } from "./format/review-formatted.types.ts";
 import { wordsFromFile } from "./format/words-from-file.ts";
+import type { RequestFlags } from "./request/add-request.types.ts";
+import { readRequest } from "./request/read-request.ts";
 
-type Deps = Pick<CommandDeps, "prepareAdd" | "readText" | "show" | "terminal">;
+type Deps = Pick<CommandDeps, "prepareAdd" | "readClipboard" | "readText" | "show" | "terminal">;
 
-interface Flags extends AddOverrides {
-  readonly context?: readonly string[];
-  readonly file?: string;
-  readonly left?: boolean;
+interface Flags extends AddOverrides, RequestFlags {
   readonly parallel?: number;
 }
 
@@ -42,6 +40,12 @@ export function addCommand(deps: Deps): Command {
       new Option("--left", "add the words that are left from earlier lists").conflicts("context"),
     )
     .addOption(
+      new Option(
+        "--clipboard",
+        "add what you copied; after a word, take it as the sentence of this word",
+      ).conflicts(["file", "left", "context"]),
+    )
+    .addOption(
       new Option("--parallel <number>", "how many words of a list to work on at once").argParser(
         parsePositive,
       ),
@@ -61,39 +65,36 @@ export function addCommand(deps: Deps): Command {
 
 async function runAdd(
   text: string,
-  { context, file, left = false, parallel, ...overrides }: Flags,
-  { prepareAdd, readText, terminal }: Deps,
+  { clipboard, context, file, left, parallel, ...overrides }: Flags,
+  deps: Deps,
 ): Promise<Result<CommandOutput, CliError>> {
-  const isList = left || file !== undefined;
-  if (isList === (text !== "")) {
-    return err({ code: isList ? "word_and_list" : "no_word" });
-  }
   // Before the settings: the first run asks many questions.
-  const listFile = file === undefined ? ok(undefined) : await readListFile(file, readText);
-  if (!listFile.ok) {
-    return listFile;
+  const request = await readRequest(text, { clipboard, context, file, left }, deps);
+  if (!request.ok) {
+    return request;
   }
-  const prepared = await prepareAdd(overrides);
+  const prepared = await deps.prepareAdd(overrides);
   if (!prepared.ok) {
     return prepared;
   }
 
-  const { add, isLogged } = prepared.value;
-  if (!isList) {
-    const result = await add({ text, ...(context && { context: context.join(" ") }) });
+  const { add, addList, formatList, isLogged, suggestsVoice } = prepared.value;
+  if (request.value.kind === "word") {
+    const result = await add(request.value.input);
     return ok(await withCardsHint(formatAddResult(result, isLogged), prepared.value));
   }
-  const chosen = listFile.value
-    ? await wordsFromFile(listFile.value, { formatList: prepared.value.formatList, terminal })
-    : await leftWordsToAdd(prepared.value);
+  const chosen =
+    request.value.kind === "list"
+      ? await wordsFromFile(request.value.list, { formatList, terminal: deps.terminal })
+      : await leftWordsToAdd(prepared.value);
   if (!chosen.ok) {
     return chosen;
   }
   if (chosen.value.kind === "done") {
     return ok(chosen.value.output);
   }
-  const report = await prepared.value.addList(chosen.value.words, parallel);
-  const output = formatListReport(report, isLogged, prepared.value.suggestsVoice);
+  const report = await addList(chosen.value.words, parallel);
+  const output = formatListReport(report, isLogged, suggestsVoice);
   return ok(await withCardsHint(output, prepared.value));
 }
 
@@ -106,18 +107,6 @@ async function withCardsHint(
     return output;
   }
   return { ...output, messages: [...output.messages, OLD_CARDS_HINT] };
-}
-
-async function readListFile(
-  path: string,
-  readText: Deps["readText"],
-): Promise<Result<ListFile, CliError>> {
-  const text = await readText(path);
-  if (!text.ok) {
-    return text;
-  }
-  const lines = parseWordList(text.value);
-  return lines.ok ? ok({ path, text: text.value, lines: lines.value }) : lines;
 }
 
 async function leftWordsToAdd(prepared: PreparedAdd): Promise<Result<Reviewed, CliError>> {
