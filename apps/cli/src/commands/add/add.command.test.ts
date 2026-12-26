@@ -28,7 +28,10 @@ function setup(...answers: (string | boolean)[]) {
   const formatList = vi.fn<PreparedAdd["formatList"]>(async () =>
     ok({ words: [{ text: "apple" }, { text: "pear" }], invented: [] }),
   );
-  const readImage = vi.fn<CommandDeps["readImage"]>(async () => ok("She set off\nat dawn."));
+  const readImageFile = vi.fn<CommandDeps["readImageFile"]>(async () => ok(new Uint8Array([1])));
+  const readImageText = vi.fn<CommandDeps["readImageText"]>(async () =>
+    ok("She set off\nat dawn."),
+  );
   const prepareAdd = vi.fn<CommandDeps["prepareAdd"]>(async () =>
     ok({
       add,
@@ -41,13 +44,16 @@ function setup(...answers: (string | boolean)[]) {
     }),
   );
   const readText = vi.fn<CommandDeps["readText"]>(async () => ok("ordeal\n"));
-  const readClipboard = vi.fn<CommandDeps["readClipboard"]>(async () => ok("ordeal"));
+  const readClipboard = vi.fn<CommandDeps["readClipboard"]>(async () =>
+    ok({ kind: "text", text: "ordeal" }),
+  );
   const show = vi.fn<CommandDeps["show"]>();
   const stub = stubTerminal(...answers);
   const deps = {
     prepareAdd,
     readClipboard,
-    readImage,
+    readImageFile,
+    readImageText,
     readText,
     show,
     terminal: stub.terminal,
@@ -67,7 +73,8 @@ function setup(...answers: (string | boolean)[]) {
     hasOldCards,
     prepareAdd,
     readClipboard,
-    readImage,
+    readImageFile,
+    readImageText,
     readText,
     show,
     run,
@@ -191,7 +198,9 @@ it("adds what was copied", async () => {
 
 it("adds a copied list", async () => {
   const { run, add, addList, readClipboard } = setup("list");
-  readClipboard.mockResolvedValue(ok("trial\r\nbank | We sat on the bank\r\n"));
+  readClipboard.mockResolvedValue(
+    ok({ kind: "text", text: "trial\r\nbank | We sat on the bank\r\n" }),
+  );
   await run("--clipboard");
   expect(add).not.toHaveBeenCalled();
   expect(addList).toHaveBeenCalledWith(
@@ -202,14 +211,14 @@ it("adds a copied list", async () => {
 
 it("takes the copied text as the sentence of the word", async () => {
   const { run, add, readClipboard } = setup();
-  readClipboard.mockResolvedValue(ok("The Trial was long."));
+  readClipboard.mockResolvedValue(ok({ kind: "text", text: "The Trial was long." }));
   await run("trial", "--clipboard");
   expect(add).toHaveBeenCalledWith({ text: "trial", context: "The Trial was long." });
 });
 
 it("sends nothing when the user does not agree or nothing is copied", async () => {
   const { run, readClipboard, prepareAdd, show } = setup(false);
-  readClipboard.mockResolvedValueOnce(ok("hunter2!hunter2"));
+  readClipboard.mockResolvedValueOnce(ok({ kind: "text", text: "hunter2!hunter2" }));
   await run("--clipboard");
   readClipboard.mockResolvedValueOnce(err({ code: "clipboard_empty" }));
   await run("--clipboard");
@@ -219,19 +228,28 @@ it("sends nothing when the user does not agree or nothing is copied", async () =
 });
 
 it("adds from a picture what the user has checked", async () => {
-  const { run, add, readImage } = setup("", "");
+  const { run, add, readImageFile } = setup("", "");
   await run("--image", "photo.png");
   await run("dawn", "--image", "photo.png");
-  expect(readImage).toHaveBeenCalledWith("photo.png");
+  expect(readImageFile).toHaveBeenCalledWith("photo.png");
   expect(add.mock.calls).toEqual([
     [{ text: "She set off at dawn." }],
     [{ text: "dawn", context: "She set off at dawn." }],
   ]);
 });
 
+it("reads a copied picture like a file", async () => {
+  const { run, add, readClipboard, readImageText } = setup("");
+  const image = new Uint8Array([0x89]);
+  readClipboard.mockResolvedValue(ok({ kind: "image", image }));
+  await run("dawn", "--clipboard");
+  expect(readImageText).toHaveBeenCalledWith(image);
+  expect(add).toHaveBeenCalledWith({ text: "dawn", context: "She set off at dawn." });
+});
+
 it("shows why a picture was not read", async () => {
-  const { run, add, readImage, show } = setup();
-  readImage.mockResolvedValue(err({ code: "image_format_unknown" }));
+  const { run, add, readImageText, show } = setup();
+  readImageText.mockResolvedValue(err({ code: "image_format_unknown" }));
   await run("--image", "notes.txt");
   expect(add).not.toHaveBeenCalled();
   expect(show).toHaveBeenCalledWith(expect.objectContaining({ failed: true }));

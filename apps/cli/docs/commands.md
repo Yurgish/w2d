@@ -21,7 +21,7 @@ w2d add ordeal --deck "Phrasal verbs"
 | ----------------------------- | -------------------------------------------------------------- |
 | `-c, --context <sentence...>` | The sentence the word was taken from: the AI picks its meaning |
 | `-f, --file <path>`           | Add a list of words; `-` reads what another program gives      |
-| `--clipboard`                 | Add what you copied, or take it as the sentence of the word    |
+| `--clipboard`                 | Add the text or picture you copied, or find the sentence there |
 | `--image <path>`              | Add from a picture with text, or find the sentence of the word |
 | `--left`                      | Add the words that are left from earlier lists                 |
 | `--parallel <number>`         | How many words of a list to work on at once                    |
@@ -93,7 +93,9 @@ The program shows what was copied and goes on by itself, except when:
 - **it looks like a password, a key, an address, or a link, or is longer than 300 characters:** you are asked before anything goes to the AI. A password that is a plain word cannot be recognized, so look at what is shown;
 - **the word you gave is not in the copied text:** it may be there in another form, like `went` for `go`, so you decide.
 
-It works on Windows and macOS. On Linux it needs `wl-clipboard` (Wayland), or `xclip` or `xsel` (X11).
+A copied picture, e.g. a screenshot, is read like [a file](#from-a-picture). If both a text and a picture are copied, the text wins.
+
+It works on Windows and macOS. On Linux it needs `wl-clipboard` (Wayland), or `xclip` (X11); `xsel` works too, but only with text.
 
 ### From a picture
 

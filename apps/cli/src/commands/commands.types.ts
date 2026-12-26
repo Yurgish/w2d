@@ -1,4 +1,5 @@
 import type { Result } from "@w2d/core";
+import type { Copied } from "#adapters/clipboard/clipboard.types.ts";
 import type { Config } from "#adapters/config-file/config.schema.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import type { CommandOutput } from "#present/command-output.types.ts";
@@ -27,9 +28,10 @@ export interface CommandDeps {
   readonly openFile: (path: string) => void;
   /** Reads the settings, and asks for them on the first run. */
   readonly prepareAdd: (overrides: AddOverrides) => Promise<Result<PreparedAdd, CliError>>;
-  readonly readClipboard: () => Promise<Result<string, CliError>>;
+  readonly readClipboard: () => Promise<Result<Copied, CliError>>;
+  readonly readImageFile: (path: string) => Promise<Result<Uint8Array, CliError>>;
   /** The text of the picture, in the language the user learns. */
-  readonly readImage: (path: string) => Promise<Result<string, CliError>>;
+  readonly readImageText: (image: Uint8Array) => Promise<Result<string, CliError>>;
   /** `-` reads the input of the program. */
   readonly readText: (path: string) => Promise<Result<string, CliError>>;
   /** Asks the questions; `current` gives the suggested answers. */

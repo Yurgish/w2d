@@ -2,22 +2,17 @@ import type { ImageReaderError, Result } from "@w2d/core";
 import { err, ok } from "@w2d/core";
 import { createTesseractReader } from "@w2d/image-reader-tesseract";
 import { loadCachedFile } from "#adapters/cached-file/load-cached-file.ts";
-import { readImageFile } from "#adapters/image-file/read-image-file.ts";
 import type { Terminal } from "#adapters/terminal/terminal.types.ts";
 import { loadOrCreateConfig } from "#composition/config/load-or-create-config.ts";
 import type { Environment } from "#composition/environment/environment.types.ts";
 import type { CliError } from "#shared/cli-error.types.ts";
 
 /** The text of a picture in the language the user learns. The first one downloads what the reader needs. */
-export async function readImage(
-  path: string,
+export async function readImageText(
+  image: Uint8Array,
   environment: Environment,
   terminal: Terminal,
 ): Promise<Result<string, CliError>> {
-  const image = await readImageFile(path);
-  if (!image.ok) {
-    return image;
-  }
   const config = await loadOrCreateConfig(environment, terminal);
   if (!config.ok) {
     return config;
@@ -28,7 +23,7 @@ export async function readImage(
   );
   const text = await terminal.withProgress(
     "Reading the picture (the first time it downloads about 6 MB)",
-    () => reader.readText(image.value, language),
+    () => reader.readText(image, language),
   );
   if (!text.ok) {
     return err(toCliError(text.error, language));

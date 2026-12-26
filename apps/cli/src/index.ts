@@ -1,5 +1,6 @@
 #!/usr/bin/env node
 import { readClipboard } from "#adapters/clipboard/read-clipboard.ts";
+import { readImageFile } from "#adapters/image-file/read-image-file.ts";
 import { createTerminal } from "#adapters/terminal/create-terminal.ts";
 import { openPage } from "#adapters/terminal/open-page.ts";
 import { showOutput } from "#adapters/terminal/show-output.ts";
@@ -13,7 +14,7 @@ import { configurePiper } from "#composition/config/configure-piper.ts";
 import { createAdd } from "#composition/create-add.ts";
 import { createSetup } from "#composition/create-setup.ts";
 import { readEnvironment } from "#composition/environment/read-environment.ts";
-import { readImage } from "#composition/image/read-image.ts";
+import { readImageText } from "#composition/image/read-image-text.ts";
 import { migrate } from "#composition/migrate/migrate.ts";
 import { describeFailure } from "#present/errors/describe-failure.ts";
 import { errorMessage } from "#shared/error-message.ts";
@@ -33,7 +34,8 @@ try {
     openFile: (path) => openPage(path, environment.platform),
     prepareAdd: (overrides) => createAdd(overrides, environment, terminal),
     readClipboard: () => readClipboard(environment.platform),
-    readImage: (path) => readImage(path, environment, terminal),
+    readImageFile,
+    readImageText: (image) => readImageText(image, environment, terminal),
     readText: (path) => readListText(path, process.stdin),
     setup: createSetup(environment, terminal),
     show: showOutput,

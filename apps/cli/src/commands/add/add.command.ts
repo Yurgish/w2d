@@ -18,7 +18,13 @@ import { readRequest } from "./request/read-request.ts";
 
 type Deps = Pick<
   CommandDeps,
-  "prepareAdd" | "readClipboard" | "readImage" | "readText" | "show" | "terminal"
+  | "prepareAdd"
+  | "readClipboard"
+  | "readImageFile"
+  | "readImageText"
+  | "readText"
+  | "show"
+  | "terminal"
 >;
 
 interface Flags extends AddOverrides, RequestFlags {
@@ -45,7 +51,7 @@ export function addCommand(deps: Deps): Command {
     .addOption(
       new Option(
         "--clipboard",
-        "add what you copied; after a word, take it as the sentence of this word",
+        "add the text or picture you copied; after a word, find its sentence there",
       ).conflicts(["file", "left", "context"]),
     )
     .addOption(

@@ -9,6 +9,7 @@ Found a good sentence in a photo of a book, a game, or a video? You no longer ha
 ```bash
 w2d add --image photo.png          # choose a sentence, then what to learn from it
 w2d add trial --image photo.png    # the word "trial", with its sentence from the picture
+w2d add --clipboard                # the same for a screenshot you copied
 ```
 
 The picture stays on your computer: only the text you confirmed goes to the AI. The first picture downloads about 6 MB. It reads printed text in more than 20 languages, but not handwriting. [More about it](https://github.com/Yurgish/w2d/blob/words2deck@0.5.0/apps/cli/docs/commands.md#from-a-picture)

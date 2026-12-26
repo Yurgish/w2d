@@ -52,7 +52,7 @@ export function describeCliError(error: CliError): string {
     case "word_and_list":
       return "Give either a word, or a list with --file or --left";
     case "clipboard_empty":
-      return "There is no text in the clipboard: copy a word or a sentence first";
+      return "There is no text or picture in the clipboard: copy it first";
     case "clipboard_no_program":
       return "Cannot read the clipboard: install wl-clipboard (Wayland) or xclip (X11)";
     case "clipboard_unreadable":
