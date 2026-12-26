@@ -6,11 +6,13 @@ import createTesseract from "tesseract.js-core/tesseract-core-simd-lstm.js";
 import type { LoadDataFile } from "#data/data-file.types.ts";
 import { ENGINE_FILE } from "#data/engine-file.ts";
 import { languageFile } from "#data/language-file.ts";
+import { keepClearText } from "./keep-clear-text.ts";
 import { readOrientation } from "./read-orientation.ts";
 
 /** Any name: the engine finds the data of the language by it. */
 const DATA_NAME = "text";
 const NEURAL_NETWORK_ONLY = 1;
+const FIRST_PAGE = 0;
 
 /** Reads printed text on this computer: the picture is not sent anywhere. */
 export function createTesseractReader(loadFile: LoadDataFile): ImageReader {
@@ -53,7 +55,7 @@ async function recognize(
     return err({ code: "not_an_image", message: "not a PNG, JPEG, WebP, or GIF picture" });
   }
   api.Recognize(null);
-  return ok(api.GetUTF8Text().trim());
+  return ok(keepClearText(api.GetTSVText(FIRST_PAGE)));
 }
 
 async function unzip(data: Uint8Array): Promise<Uint8Array> {

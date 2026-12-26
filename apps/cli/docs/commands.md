@@ -107,7 +107,7 @@ w2d add --image photo.png          # choose a sentence, then what to learn from 
 w2d add trial --image photo.png    # "trial", with its sentence from the picture
 ```
 
-1. The program shows the text it found. If it has several sentences, you choose one. Short lines can be a [list](#a-list-of-words): then you are asked.
+1. The program shows the text it found. What it cannot read clearly is left out, e.g. letters that it "sees" in the background. If it has several sentences, you choose one. Short lines can be a [list](#a-list-of-words): then you are asked.
 2. The sentence is in the input, so you can fix it. Small letters and letters on a picture, like subtitles, are sometimes read wrong.
 3. You choose whether to put the picture on the card. A scene from a game or a film helps to remember a word, a page of a book does not. In a script, `--picture` or `--no-picture` answers for you.
 4. Then it goes on like any other word or sentence.

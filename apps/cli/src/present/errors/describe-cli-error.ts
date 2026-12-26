@@ -66,7 +66,7 @@ export function describeCliError(error: CliError): string {
     case "image_format_unknown":
       return "This is not a picture that w2d can read: use PNG, JPEG, WebP, or GIF";
     case "image_without_text":
-      return "There is no text in the picture, so nothing was sent to the AI";
+      return "No clear text was found in the picture, so nothing was sent to the AI";
     case "list_empty":
       return "The list has no words";
     case "list_unreadable":

@@ -8,7 +8,8 @@ declare module "tesseract.js-core/tesseract-core-simd-lstm.js" {
       /** Reads the picture from `/input`. Returns 0 if it is a picture. */
       SetImageFile(exifOrientation: number, angle: number): number;
       Recognize(monitor: null): number;
-      GetUTF8Text(): string;
+      /** A table of all words with their places and how sure the engine is. */
+      GetTSVText(page: number): string;
     };
   }
 
