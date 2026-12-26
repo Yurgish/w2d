@@ -3,8 +3,11 @@ import type { CardLayout } from "./card-layout.types.ts";
 
 /** Explains in the language that the user already knows. */
 const beginner: CardLayout = {
-  forward: { front: ["word", "audio"], back: ["forms", "senses", "context"] },
-  reverse: { front: ["translation"], back: ["word", "audio", "forms", "senses", "context"] },
+  forward: { front: ["word", "audio"], back: ["forms", "senses", "context", "image"] },
+  reverse: {
+    front: ["translation"],
+    back: ["word", "audio", "forms", "senses", "context", "image"],
+  },
   senses: ["translation", "definitionNative", "examples", "exampleTranslation"],
 };
 
@@ -12,11 +15,11 @@ const beginner: CardLayout = {
 const intermediate: CardLayout = {
   forward: {
     front: ["word", "partOfSpeech", "reading", "audio", "example"],
-    back: ["forms", "senses", "context"],
+    back: ["forms", "senses", "context", "image"],
   },
   reverse: {
     front: ["translation", "partOfSpeech"],
-    back: ["word", "reading", "audio", "forms", "senses", "context"],
+    back: ["word", "reading", "audio", "forms", "senses", "context", "image"],
   },
   senses: [
     "translation",
@@ -30,17 +33,20 @@ const intermediate: CardLayout = {
 
 /** Explains only in the learned language. */
 const advanced: CardLayout = {
-  forward: { front: ["word", "example"], back: ["reading", "audio", "forms", "senses", "context"] },
+  forward: {
+    front: ["word", "example"],
+    back: ["reading", "audio", "forms", "senses", "context", "image"],
+  },
   reverse: {
     front: ["translation"],
-    back: ["word", "reading", "audio", "forms", "senses", "context"],
+    back: ["word", "reading", "audio", "forms", "senses", "context", "image"],
   },
   senses: ["translation", "definition", "examples", "synonyms", "antonyms", "register"],
 };
 
 const minimal: CardLayout = {
-  forward: { front: ["word", "audio"], back: ["senses"] },
-  reverse: { front: ["translation"], back: ["word", "audio", "senses"] },
+  forward: { front: ["word", "audio"], back: ["senses", "image"] },
+  reverse: { front: ["translation"], back: ["word", "audio", "senses", "image"] },
   senses: ["translation", "examples"],
 };
 

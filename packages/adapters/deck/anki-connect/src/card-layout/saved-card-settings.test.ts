@@ -46,10 +46,10 @@ describe("SavedCardSettings", () => {
   it("adds the notes to both answers", () => {
     expect(layout({ notes: true })).toEqual({
       ...old,
-      forward: { ...forward, back: ["forms", "senses", "context", "notes"] },
+      forward: { ...forward, back: ["forms", "senses", "context", "image", "notes"] },
       reverse: {
         ...reverse,
-        back: ["word", "reading", "audio", "forms", "senses", "context", "notes"],
+        back: ["word", "reading", "audio", "forms", "senses", "context", "image", "notes"],
       },
     });
   });
@@ -89,7 +89,7 @@ describe("SavedCardSettings", () => {
     };
 
     expect(layout(mixed)).toMatchObject({
-      forward: { front: ["word"], back: ["senses", "context"] },
+      forward: { front: ["word"], back: ["senses", "context", "image"] },
       senses: ["translation", "synonyms"],
     });
   });

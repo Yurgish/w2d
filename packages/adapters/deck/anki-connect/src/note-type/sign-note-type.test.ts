@@ -25,7 +25,7 @@ describe("signNoteType", () => {
     const signed = signNoteType(noteType);
 
     expect(signed).toEqual({ ...noteType, css: expect.stringContaining(noteType.css.trimEnd()) });
-    expect(signature(signed)).toEqual({ version: "1", hash: expect.stringMatching(/./u) });
+    expect(signature(signed)).toEqual({ version: "2", hash: expect.stringMatching(/./u) });
   });
 
   it("does not depend on how a system ends lines", () => {
@@ -58,10 +58,10 @@ describe("signNoteType", () => {
 
     expect(looks).toMatchInlineSnapshot(`
       [
-        "1:0388b14c",
-        "1:6f02ac8f",
-        "1:26c5dc3d",
-        "1:04f20b48",
+        "2:7aa45aca",
+        "2:d9398bb5",
+        "2:c33da50f",
+        "2:d4bec72a",
       ]
     `);
   });

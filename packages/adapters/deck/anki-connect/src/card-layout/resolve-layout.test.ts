@@ -15,11 +15,11 @@ function problems(settings: unknown): string[] {
 const intermediate = {
   forward: {
     front: ["word", "partOfSpeech", "reading", "audio", "example"],
-    back: ["forms", "senses", "context"],
+    back: ["forms", "senses", "context", "image"],
   },
   reverse: {
     front: ["translation", "partOfSpeech"],
-    back: ["word", "reading", "audio", "forms", "senses", "context"],
+    back: ["word", "reading", "audio", "forms", "senses", "context", "image"],
   },
   senses: [
     "translation",
@@ -67,7 +67,7 @@ describe("resolveLayout", () => {
     };
 
     expect(layout(settings, "de-AT")).toMatchObject({
-      forward: { front: ["word"], back: ["senses"] },
+      forward: { front: ["word"], back: ["senses", "image"] },
       senses: ["translation"],
     });
     expect(layout(settings, "en")).toMatchObject({ forward: { front: ["word", "audio"] } });

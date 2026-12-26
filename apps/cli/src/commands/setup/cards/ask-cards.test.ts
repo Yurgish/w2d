@@ -23,7 +23,7 @@ const answers = [
   "native",
 ];
 const custom = {
-  forward: { front: ["word", "audio"], back: ["senses", "notes", "image"] },
+  forward: { front: ["word", "audio"], back: ["senses", "image", "notes"] },
   reverse: { front: ["translation"], back: ["word", "audio", "senses"] },
   senses: ["translation", "definitionNative", "synonyms"],
   labels: "native",

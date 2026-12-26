@@ -108,7 +108,7 @@ Each language you learn has its own note type in Anki, e.g. `words2deck German`.
 | `forms`        | The gender and the forms                 | yes             | yes            | –               | yes            |
 | `context`      | The sentence where you met the word      | yes             | yes            | –               | yes            |
 | `notes`        | A literal translation, "a form of…"      | –               | yes            | –               | yes            |
-| `image`        | A picture that you added in Anki         | yes             | yes            | yes             | yes            |
+| `image`        | The picture you added, if there is one   | yes             | yes            | yes             | yes            |
 
 ### Parts of a meaning
 
@@ -134,14 +134,14 @@ They differ in how much of your own language you see:
 - `advanced` explains only in the language you learn.
 - `minimal` has just the translation and examples.
 
-| List            | `beginner`                                                       | `intermediate`                                                                           | `advanced`                                                             | `minimal`                |
-| --------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------ |
-| `forward.front` | `word` `audio`                                                   | `word` `partOfSpeech` `reading` `audio` `example`                                        | `word` `example`                                                       | `word` `audio`           |
-| `forward.back`  | `forms` `senses` `context`                                       | `forms` `senses` `context`                                                               | `reading` `audio` `forms` `senses` `context`                           | `senses`                 |
-| `reverse.front` | `translation`                                                    | `translation` `partOfSpeech`                                                             | `translation`                                                          | `translation`            |
-| `reverse.back`  | `word` `audio` `forms` `senses` `context`                        | `word` `reading` `audio` `forms` `senses` `context`                                      | `word` `reading` `audio` `forms` `senses` `context`                    | `word` `audio` `senses`  |
-| `senses`        | `translation` `definitionNative` `examples` `exampleTranslation` | `translation` `definition` `definitionNative` `examples` `exampleTranslation` `synonyms` | `translation` `definition` `examples` `synonyms` `antonyms` `register` | `translation` `examples` |
-| `labels`        | `native`                                                         | `learning`                                                                               | `learning`                                                             | `learning`               |
+| List            | `beginner`                                                       | `intermediate`                                                                           | `advanced`                                                             | `minimal`                       |
+| --------------- | ---------------------------------------------------------------- | ---------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------- |
+| `forward.front` | `word` `audio`                                                   | `word` `partOfSpeech` `reading` `audio` `example`                                        | `word` `example`                                                       | `word` `audio`                  |
+| `forward.back`  | `forms` `senses` `context` `image`                               | `forms` `senses` `context` `image`                                                       | `reading` `audio` `forms` `senses` `context` `image`                   | `senses` `image`                |
+| `reverse.front` | `translation`                                                    | `translation` `partOfSpeech`                                                             | `translation`                                                          | `translation`                   |
+| `reverse.back`  | `word` `audio` `forms` `senses` `context` `image`                | `word` `reading` `audio` `forms` `senses` `context` `image`                              | `word` `reading` `audio` `forms` `senses` `context` `image`            | `word` `audio` `senses` `image` |
+| `senses`        | `translation` `definitionNative` `examples` `exampleTranslation` | `translation` `definition` `definitionNative` `examples` `exampleTranslation` `synonyms` | `translation` `definition` `examples` `synonyms` `antonyms` `register` | `translation` `examples`        |
+| `labels`        | `native`                                                         | `learning`                                                                               | `learning`                                                             | `learning`                      |
 
 ### Labels
 
