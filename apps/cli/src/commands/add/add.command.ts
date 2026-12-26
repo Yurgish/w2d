@@ -60,6 +60,8 @@ export function addCommand(deps: Deps): Command {
         "add from a picture with text; after a word, find its sentence there",
       ).conflicts(["file", "left", "context", "clipboard"]),
     )
+    .option("--picture", "put the picture on the card too, without asking")
+    .option("--no-picture", "take only the text of the picture, without asking")
     .addOption(
       new Option("--parallel <number>", "how many words of a list to work on at once").argParser(
         parsePositive,
@@ -80,11 +82,11 @@ export function addCommand(deps: Deps): Command {
 
 async function runAdd(
   text: string,
-  { clipboard, context, file, image, left, parallel, ...overrides }: Flags,
+  { clipboard, context, file, image, left, picture, parallel, ...overrides }: Flags,
   deps: Deps,
 ): Promise<Result<CommandOutput, CliError>> {
   // Before the settings: the first run asks many questions.
-  const request = await readRequest(text, { clipboard, context, file, image, left }, deps);
+  const request = await readRequest(text, { clipboard, context, file, image, left, picture }, deps);
   if (!request.ok) {
     return request;
   }
@@ -95,7 +97,7 @@ async function runAdd(
 
   const { add, addList, formatList, isLogged, suggestsVoice } = prepared.value;
   if (request.value.kind === "word") {
-    const result = await add(request.value.input);
+    const result = await add(request.value.input, request.value.image);
     return ok(await withCardsHint(formatAddResult(result, isLogged), prepared.value));
   }
   const chosen =

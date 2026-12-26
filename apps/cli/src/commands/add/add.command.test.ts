@@ -20,6 +20,8 @@ const report: ListReport = {
   fileError: undefined,
 };
 
+const png = new Uint8Array([0x89, 0x50, 0x4e, 0x47]);
+
 function setup(...answers: (string | boolean)[]) {
   const add = vi.fn<PreparedAdd["add"]>(async () => ok([]));
   const addList = vi.fn<PreparedAdd["addList"]>(async () => report);
@@ -28,7 +30,7 @@ function setup(...answers: (string | boolean)[]) {
   const formatList = vi.fn<PreparedAdd["formatList"]>(async () =>
     ok({ words: [{ text: "apple" }, { text: "pear" }], invented: [] }),
   );
-  const readImageFile = vi.fn<CommandDeps["readImageFile"]>(async () => ok(new Uint8Array([1])));
+  const readImageFile = vi.fn<CommandDeps["readImageFile"]>(async () => ok(png));
   const readImageText = vi.fn<CommandDeps["readImageText"]>(async () =>
     ok("She set off\nat dawn."),
   );
@@ -85,7 +87,7 @@ it("passes the flags of the command", async () => {
   const { run, add, prepareAdd } = setup();
   await run("give", "up", "-c", "I give up", "-p", "ollama", "-m", "gemma3");
   expect(prepareAdd).toHaveBeenCalledWith({ provider: "ollama", model: "gemma3" });
-  expect(add).toHaveBeenCalledWith({ text: "give up", context: "I give up" });
+  expect(add).toHaveBeenCalledWith({ text: "give up", context: "I give up" }, undefined);
 });
 
 it("takes the deck from the flag before the environment", async () => {
@@ -100,13 +102,13 @@ it("takes a context without quotes up to the next flag", async () => {
   const { run, add, prepareAdd } = setup();
   await run("give", "up", "-c", "I", "never", "give", "up", "-p", "ollama");
   expect(prepareAdd).toHaveBeenCalledWith({ provider: "ollama" });
-  expect(add).toHaveBeenCalledWith({ text: "give up", context: "I never give up" });
+  expect(add).toHaveBeenCalledWith({ text: "give up", context: "I never give up" }, undefined);
 });
 
 it("takes the word after a context that ends with --", async () => {
   const { run, add } = setup();
   await run("-c", "I never give up", "--", "give", "up");
-  expect(add).toHaveBeenCalledWith({ text: "give up", context: "I never give up" });
+  expect(add).toHaveBeenCalledWith({ text: "give up", context: "I never give up" }, undefined);
 });
 
 it("shows why the word was not added", async () => {
@@ -191,7 +193,7 @@ it("adds the words that are left", async () => {
 it("adds what was copied", async () => {
   const { run, add, notes, questions } = setup();
   await run("--clipboard");
-  expect(add).toHaveBeenCalledWith({ text: "ordeal" });
+  expect(add).toHaveBeenCalledWith({ text: "ordeal" }, undefined);
   expect(notes).toEqual(["From the clipboard:\nordeal"]);
   expect(questions).toEqual([]);
 });
@@ -213,7 +215,7 @@ it("takes the copied text as the sentence of the word", async () => {
   const { run, add, readClipboard } = setup();
   readClipboard.mockResolvedValue(ok({ kind: "text", text: "The Trial was long." }));
   await run("trial", "--clipboard");
-  expect(add).toHaveBeenCalledWith({ text: "trial", context: "The Trial was long." });
+  expect(add).toHaveBeenCalledWith({ text: "trial", context: "The Trial was long." }, undefined);
 });
 
 it("sends nothing when the user does not agree or nothing is copied", async () => {
@@ -228,23 +230,33 @@ it("sends nothing when the user does not agree or nothing is copied", async () =
 });
 
 it("adds from a picture what the user has checked", async () => {
-  const { run, add, readImageFile } = setup("", "");
+  const { run, add, readImageFile } = setup("", "yes", "", "no");
   await run("--image", "photo.png");
   await run("dawn", "--image", "photo.png");
   expect(readImageFile).toHaveBeenCalledWith("photo.png");
   expect(add.mock.calls).toEqual([
-    [{ text: "She set off at dawn." }],
-    [{ text: "dawn", context: "She set off at dawn." }],
+    [{ text: "She set off at dawn." }, { data: png, extension: "png" }],
+    [{ text: "dawn", context: "She set off at dawn." }, undefined],
   ]);
 });
 
 it("reads a copied picture like a file", async () => {
   const { run, add, readClipboard, readImageText } = setup("");
-  const image = new Uint8Array([0x89]);
-  readClipboard.mockResolvedValue(ok({ kind: "image", image }));
-  await run("dawn", "--clipboard");
-  expect(readImageText).toHaveBeenCalledWith(image);
-  expect(add).toHaveBeenCalledWith({ text: "dawn", context: "She set off at dawn." });
+  readClipboard.mockResolvedValue(ok({ kind: "image", image: png }));
+  await run("dawn", "--clipboard", "--no-picture");
+  expect(readImageText).toHaveBeenCalledWith(png);
+  expect(add).toHaveBeenCalledWith({ text: "dawn", context: "She set off at dawn." }, undefined);
+});
+
+it("does not ask about the picture when the command says it, or for a list", async () => {
+  const { run, add, addList, readImageText, questions } = setup("", "list");
+  await run("--image", "photo.png", "--picture");
+  expect(add.mock.calls[0]?.[1]).toEqual({ data: png, extension: "png" });
+
+  readImageText.mockResolvedValue(ok("trial\nset off"));
+  await run("--image", "photo.png");
+  expect(addList).toHaveBeenCalledTimes(1);
+  expect(questions).toEqual([expect.stringContaining("Fix it"), "What is it?"]);
 });
 
 it("shows why a picture was not read", async () => {

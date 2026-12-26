@@ -2,6 +2,7 @@ import type {
   AddWordDeps as CoreDeps,
   DeckError,
   FormattedList,
+  ImageFile,
   LlmError,
   LookupInput,
   Result,
@@ -31,7 +32,8 @@ export interface AddOverrides {
 }
 
 export interface PreparedAdd {
-  readonly add: (input: LookupInput) => Promise<AddWordResult>;
+  /** `image` goes on the card. */
+  readonly add: (input: LookupInput, image?: ImageFile) => Promise<AddWordResult>;
   /** `parallel` wins over the settings. */
   readonly addList: (words: readonly LookupInput[], parallel?: number) => Promise<ListReport>;
   /** Divides a list in any format into words, without asking anything. */

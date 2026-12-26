@@ -78,7 +78,7 @@ export async function createAdd(
   );
   const leftWords = openLeftWords(environment.leftWordsPath);
   return ok({
-    add: (input) => recordAttempt(input, deps, settings, attemptLog),
+    add: (input, image) => recordAttempt(input, { ...deps, image }, settings, attemptLog),
     addList: (words, parallel = limits.parallel) =>
       addList(words, {
         parallel,
