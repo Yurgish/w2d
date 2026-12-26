@@ -90,6 +90,20 @@ describe("addWord", () => {
     expect(added).toEqual([{ analysis, input: { text: "ordeal" }, pronunciation: undefined }]);
   });
 
+  it("puts the same picture on every note", async () => {
+    const image = { data: new Uint8Array([1]), extension: "png" };
+    const sentence = {
+      ...recieve,
+      correctedSpelling: null,
+      clarification: { options: ["turn down", "set off"] },
+    };
+    const { deps, added } = setup({ answers: [sentence, ordeal, ordeal] });
+
+    await addWord({ text: "She turned it down and set off" }, { ...deps, image });
+
+    expect(added.map((entry) => entry.image)).toEqual([image, image]);
+  });
+
   it("does not ask the AI when the deck cannot be opened", async () => {
     const error: DeckError = { code: "unavailable", message: "Anki is closed" };
     const { deps, unanswered } = setup({ deck: err(error) });

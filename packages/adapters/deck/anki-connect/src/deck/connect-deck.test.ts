@@ -12,6 +12,7 @@ const note: NoteDraft = {
   word: "ordeal",
   fields: { ...(emptyFields as Record<CardField, string>), Word: "ordeal" },
   tags: ["w2d"],
+  media: [],
 };
 
 interface Call {
@@ -203,7 +204,7 @@ describe("replaceNote", () => {
   it("changes nothing when the audio cannot be stored", async () => {
     const { fetch, actions } = setup({ storeMediaFile: new Error("disk is full") });
     const deck = await open(fetch);
-    const media = { fileName: "w2d_en_ordeal_1.mp3", data: new Uint8Array([0]) };
+    const media = [{ fileName: "w2d_en_ordeal_1.mp3", data: new Uint8Array([0]) }];
 
     expect(await deck.replaceNote(existing, { ...note, media })).toMatchObject({ ok: false });
     expect(actions()).not.toContain("updateNote");
@@ -231,7 +232,7 @@ describe("addNote", () => {
   });
 
   it("refuses a word of the old note type before it stores the audio", async () => {
-    const media = { fileName: "w2d_en_ordeal_1.mp3", data: new Uint8Array([0]) };
+    const media = [{ fileName: "w2d_en_ordeal_1.mp3", data: new Uint8Array([0]) }];
     const { calls, fetch, actions } = setup({
       findNotes: [7],
       notesInfo: [info("ordeal", "мука")],
@@ -248,7 +249,7 @@ describe("addNote", () => {
   describe("with audio", () => {
     const spoken = {
       ...note,
-      media: { fileName: "w2d_en_ordeal_1.mp3", data: new Uint8Array([0, 255]) },
+      media: [{ fileName: "w2d_en_ordeal_1.mp3", data: new Uint8Array([0, 255]) }],
     };
 
     it("stores the file before the note", async () => {
@@ -258,7 +259,7 @@ describe("addNote", () => {
 
       expect(actions().slice(-3)).toEqual(["canAddNotes", "storeMediaFile", "addNote"]);
       expect(calls.at(-2)?.params).toEqual({ filename: "w2d_en_ordeal_1.mp3", data: "AP8=" });
-      expect(calls.at(-1)?.params).toEqual({ note: expect.not.objectContaining({ media: {} }) });
+      expect(calls.at(-1)?.params).toEqual({ note: expect.not.objectContaining({ media: [] }) });
     });
 
     it("does not store the file of a duplicate", async () => {

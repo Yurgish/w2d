@@ -58,11 +58,9 @@ export async function connectDeck(
           duplicateScopeOptions: { deckName: deck, checkChildren: false, checkAllModels: false },
         },
       };
-      if (media) {
-        const stored = await storeMedia(connection, note, media);
-        if (!stored.ok) {
-          return stored;
-        }
+      const stored = await storeMedia(connection, note, media);
+      if (!stored.ok) {
+        return stored;
       }
       return callAnki(connection, "addNote", { note }, z.number());
     },

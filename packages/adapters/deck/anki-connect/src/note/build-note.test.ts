@@ -58,6 +58,7 @@ describe("buildNote for Vocab v1", () => {
         W2dMeta: '{"v":2,"src":"en","dst":"uk"}',
       },
       tags: ["w2d", "lang::en", "pos::noun"],
+      media: [],
     });
   });
 
@@ -171,10 +172,10 @@ describe("buildNote for Vocab v1", () => {
       build(changes, undefined, undefined, pronunciation);
 
     it("adds the transcription, the audio, its credits, and the reasons", () => {
-      const { fields, media } = pronounce(
-        {},
-        { transcription: ok(transcription), audio: ok(audio) },
-      );
+      const {
+        fields,
+        media: [media],
+      } = pronounce({}, { transcription: ok(transcription), audio: ok(audio) });
 
       expect(media?.fileName).toMatch(/^w2d_en_ordeal_[\da-f]{8}\.mp3$/u);
       expect(media?.data).toBe(audio.value.data);
@@ -218,7 +219,10 @@ describe("buildNote for Vocab v1", () => {
     });
 
     it("keeps the reading from the AI before the transcription", () => {
-      const { fields, media } = pronounce(
+      const {
+        fields,
+        media: [media],
+      } = pronounce(
         { reading: "ねこ" },
         { transcription: ok({ ...transcription, value: "[ne̞ko̞]" }), audio: err("not_found") },
       );
@@ -229,7 +233,9 @@ describe("buildNote for Vocab v1", () => {
     });
 
     it("gives a phrase a file name that Anki does not change", () => {
-      const { media } = pronounce(
+      const {
+        media: [media],
+      } = pronounce(
         { lemma: "let the cat / dog out of the bag" },
         { transcription: err("not_found"), audio: ok(audio) },
       );
@@ -255,10 +261,32 @@ describe("buildNote for Vocab v1", () => {
         substitutions: [],
       }),
     };
-    const { fields, media } = build({ lemma: "March" }, undefined, undefined, pronunciation);
+    const {
+      fields,
+      media: [media],
+    } = build({ lemma: "March" }, undefined, undefined, pronunciation);
 
     expect(media?.fileName).toMatch(/^w2d_en_march_[\da-f]{8}\.mp3$/u);
     expect(fields.Audio).toBe(`[sound:${media?.fileName}]`);
+  });
+
+  it("puts the picture into a file that does not depend on the word", () => {
+    const image = { data: new Uint8Array([1, 2]), extension: "png" };
+    const notes = ["ordeal", "trial"].map((lemma) => {
+      const analysis = Analysis.parse({ ...ordeal, lemma });
+      const entry = { analysis, input: { text: lemma }, pronunciation: undefined, image };
+      return buildNote(entry, "by-language", { profile });
+    });
+
+    for (const note of notes) {
+      expect(note).toMatchObject({
+        value: {
+          fields: { Image: expect.stringMatching(/^<img src="w2d_image_[\da-f]{8}\.png">$/u) },
+          media: [{ data: image.data }],
+        },
+      });
+    }
+    expect(notes[0]?.ok && notes[0].value.media).toEqual(notes[1]?.ok && notes[1].value.media);
   });
 
   it("returns an error when the input needs clarification", () => {

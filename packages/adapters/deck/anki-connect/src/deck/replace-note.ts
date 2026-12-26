@@ -7,7 +7,7 @@ import type { AnkiConnection } from "#connection/call-anki.types.ts";
 import type { NoteDraft } from "#note/build-note.types.ts";
 import { isOwnTag } from "#note/build-tags.ts";
 import { GAP } from "#note-type/gap-template.ts";
-import { storeFile } from "./store-media.ts";
+import { storeFiles } from "./store-media.ts";
 
 /**
  * What the new note knows nothing about. Without a field that enables a card, Anki would offer
@@ -25,11 +25,9 @@ export async function replaceNote(
   existing: ExistingNote,
   { fields, tags, media }: NoteDraft,
 ): Promise<Result<undefined, DeckError>> {
-  if (media) {
-    const stored = await storeFile(connection, media);
-    if (!stored.ok) {
-      return stored;
-    }
+  const stored = await storeFiles(connection, media);
+  if (!stored.ok) {
+    return stored;
   }
 
   const note = {

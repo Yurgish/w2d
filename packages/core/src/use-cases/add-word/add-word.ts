@@ -14,7 +14,7 @@ export async function addWord(
   typed: LookupInput,
   deps: AddWordDeps,
 ): Promise<Result<readonly AddedNote[], AddWordError>> {
-  const { pronunciation, user, openDeck, progress = run } = deps;
+  const { pronunciation, user, image, openDeck, progress = run } = deps;
   // Before the AI: no tokens are spent when the deck cannot be opened.
   const deck = await openDeck();
   if (!deck.ok) {
@@ -33,7 +33,7 @@ export async function addWord(
       (await progress({ kind: "looking_up", lemma: analysis.lemma }, () =>
         loadReading(reading, pronunciation),
       ));
-    const entry = { analysis, input, pronunciation: sound };
+    const entry = { analysis, input, pronunciation: sound, image };
     const saved = await saveNote(deck.value, entry, reading, user);
     notes.push(
       saved.ok

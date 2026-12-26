@@ -6,6 +6,7 @@ export type { DeckEntry, ExistingNote, SavedNote } from "#domain/deck/deck-entry
 export { hasOtherPronunciation } from "#domain/deck/has-other-pronunciation.ts";
 export { isNewMeaning } from "#domain/deck/is-new-meaning.ts";
 export { splitTranslations } from "#domain/deck/split-translations.ts";
+export type { ImageFile } from "#domain/image/image-file.types.ts";
 export { cleanSpaces } from "#domain/input/clean-text.ts";
 export { LookupInput } from "#domain/input/lookup-input.schema.ts";
 export { normalizeInput } from "#domain/input/normalize-input.ts";

@@ -1,4 +1,5 @@
 import type { Analysis } from "#domain/analysis/analysis.schema.ts";
+import type { ImageFile } from "#domain/image/image-file.types.ts";
 import type { Profile } from "#domain/profile/profile.schema.ts";
 import type { WordPronunciation } from "#domain/pronunciation/word-pronunciation.types.ts";
 import type { Result } from "#domain/shared/result.ts";
@@ -21,6 +22,8 @@ export interface AddWordDeps {
   readonly pronunciation: FindReadingsDeps;
   readonly user: UserChoice;
   readonly openDeck: () => Promise<Result<Deck, DeckError>>;
+  /** Goes on every note of the word or sentence. */
+  readonly image?: ImageFile | undefined;
   /** Runs `task`; by default without showing anything. */
   readonly progress?: <T>(step: Step, task: () => Promise<T>) => Promise<T>;
 }

@@ -4,6 +4,7 @@ import { escapeHtml } from "#format/escape-html.ts";
 import { formatWord } from "#format/format-word.ts";
 import { uniqueNonEmpty } from "#format/unique-non-empty.ts";
 import { chosenLanguage } from "#labels/labels-for.ts";
+import { buildImage } from "./build-image.ts";
 import type { BuildNoteError, NoteDraft, NoteFormat, NoteSettings } from "./build-note.types.ts";
 import { buildTags } from "./build-tags.ts";
 import { NoteOptions } from "./note-options.schema.ts";
@@ -12,7 +13,7 @@ import { fillText } from "./text/fill-text.ts";
 
 /** Stores everything the AI returned: the card templates decide what is shown. */
 export function buildNote(
-  { analysis, input, pronunciation }: DeckEntry,
+  { analysis, input, pronunciation, image }: DeckEntry,
   format: NoteFormat,
   { profile, note: options = {}, labels = "learning" }: NoteSettings,
 ): Result<NoteDraft, BuildNoteError> {
@@ -32,6 +33,7 @@ export function buildNote(
     labels: chosenLanguage(labels, { learning: lemmaLang, native: nativeLang }),
   });
   const sound = buildPronunciation(pronunciation, analysis.lemma, language);
+  const picture = image && buildImage(image);
   const meta = {
     v: text.version,
     src: lemmaLang,
@@ -50,11 +52,11 @@ export function buildNote(
       Context: escapeHtml(input.context ?? (input.highlight ? input.text : "")),
       Audio: sound.audio,
       AudioSource: sound.audioSource,
-      Image: "",
+      Image: picture?.html ?? "",
       AddReverse: addReverse && !isSentence ? "y" : "",
       W2dMeta: escapeHtml(JSON.stringify(meta)),
     },
     tags: buildTags(analysis, language),
-    ...(sound.media && { media: sound.media }),
+    media: [sound.media, picture?.media].filter((file) => file !== undefined),
   });
 }

@@ -1,4 +1,5 @@
 import type { Analysis } from "#domain/analysis/analysis.schema.ts";
+import type { ImageFile } from "#domain/image/image-file.types.ts";
 import type { LookupInput } from "#domain/input/lookup-input.schema.ts";
 import type { WordPronunciation } from "#domain/pronunciation/word-pronunciation.types.ts";
 
@@ -10,6 +11,8 @@ export interface DeckEntry {
   readonly input: LookupInput;
   /** `undefined` if nobody looked for it. */
   readonly pronunciation: WordPronunciation | undefined;
+  /** Where the user met the word, e.g. a screenshot. */
+  readonly image?: ImageFile | undefined;
 }
 
 /** A note of the deck with the same word. */

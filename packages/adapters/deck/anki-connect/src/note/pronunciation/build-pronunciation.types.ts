@@ -1,4 +1,4 @@
-import type { NoteMedia } from "./note-media.types.ts";
+import type { NoteMedia } from "#note/note-media.types.ts";
 
 export interface PronunciationPart {
   /** Plain text. */
