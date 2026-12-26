@@ -27,6 +27,7 @@ export interface CommandDeps {
   readonly openFile: (path: string) => void;
   /** Reads the settings, and asks for them on the first run. */
   readonly prepareAdd: (overrides: AddOverrides) => Promise<Result<PreparedAdd, CliError>>;
+  readonly readClipboard: () => Promise<Result<string, CliError>>;
   /** `-` reads the input of the program. */
   readonly readText: (path: string) => Promise<Result<string, CliError>>;
   /** Asks the questions; `current` gives the suggested answers. */

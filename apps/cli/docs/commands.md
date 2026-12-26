@@ -11,6 +11,7 @@ w2d add ordeal
 w2d add give up
 w2d add bank --context We sat on the river bank
 w2d add --file words.txt
+w2d add --clipboard
 w2d add ordeal --provider ollama --model gemma3
 w2d add ordeal --deck "Phrasal verbs"
 ```
@@ -19,6 +20,7 @@ w2d add ordeal --deck "Phrasal verbs"
 | ----------------------------- | -------------------------------------------------------------- |
 | `-c, --context <sentence...>` | The sentence the word was taken from: the AI picks its meaning |
 | `-f, --file <path>`           | Add a list of words; `-` reads what another program gives      |
+| `--clipboard`                 | Add what you copied, or take it as the sentence of the word    |
 | `--left`                      | Add the words that are left from earlier lists                 |
 | `--parallel <number>`         | How many words of a list to work on at once                    |
 | `-p, --provider <name>`       | The AI for this time: `gemini` or `ollama`                     |
@@ -73,6 +75,23 @@ A new list does not wait for them. The program only reminds you that they are st
 If the list comes from another program (`--file -`), there is nobody to answer the questions. Answer them later with `--left`.
 
 If some lines do not look like one word, phrase, or sentence (`apple, pear, plum`, `1. apple`, many words in a row with no end of a sentence, no letters at all, code, or a link), the program asks whether the AI should divide them. You see what it found and choose: add the words, save them next to your list to fix them first, or nothing. The same as [`w2d format`](#w2d-format-file).
+
+### From the clipboard
+
+Copy a text in any program, then:
+
+```bash
+w2d add --clipboard          # a word, a phrase, a sentence, or a list
+w2d add trial --clipboard    # "trial", with the copied sentence as its context
+```
+
+The program shows what was copied and goes on by itself, except when:
+
+- **the text has several lines:** you choose whether it is [a list](#a-list-of-words) or one text, e.g. a sentence from a PDF;
+- **it looks like a password, a key, an address, or a link, or is longer than 300 characters:** you are asked before anything goes to the AI. A password that is a plain word cannot be recognized, so look at what is shown;
+- **the word you gave is not in the copied text:** it may be there in another form, like `went` for `go`, so you decide.
+
+It works on Windows and macOS. On Linux it needs `wl-clipboard` (Wayland), or `xclip` or `xsel` (X11).
 
 ### A sentence
 

@@ -48,9 +48,15 @@ export function describeCliError(error: CliError): string {
       return `The generated voice does not work: ${error.detail}`;
 
     case "no_word":
-      return "Nothing to add: give a word, a list with --file, or use --left";
+      return "Nothing to add: give a word, a list with --file, or use --clipboard or --left";
     case "word_and_list":
       return "Give either a word, or a list with --file or --left";
+    case "clipboard_empty":
+      return "There is no text in the clipboard: copy a word or a sentence first";
+    case "clipboard_no_program":
+      return "Cannot read the clipboard: install wl-clipboard (Wayland) or xclip (X11)";
+    case "clipboard_unreadable":
+      return `Cannot read the clipboard: ${error.detail}`;
     case "list_empty":
       return "The list has no words";
     case "list_unreadable":

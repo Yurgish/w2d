@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { readClipboard } from "#adapters/clipboard/read-clipboard.ts";
 import { createTerminal } from "#adapters/terminal/create-terminal.ts";
 import { openPage } from "#adapters/terminal/open-page.ts";
 import { showOutput } from "#adapters/terminal/show-output.ts";
@@ -30,6 +31,7 @@ try {
     migrate: (request) => migrate(request, environment, terminal),
     openFile: (path) => openPage(path, environment.platform),
     prepareAdd: (overrides) => createAdd(overrides, environment, terminal),
+    readClipboard: () => readClipboard(environment.platform),
     readText: (path) => readListText(path, process.stdin),
     setup: createSetup(environment, terminal),
     show: showOutput,

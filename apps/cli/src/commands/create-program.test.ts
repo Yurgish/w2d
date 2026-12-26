@@ -16,6 +16,7 @@ const program = () =>
     migrate: vi.fn(),
     openFile: vi.fn(),
     prepareAdd: vi.fn(),
+    readClipboard: vi.fn(),
     readText: vi.fn(),
     setup: vi.fn(),
     show: vi.fn(),

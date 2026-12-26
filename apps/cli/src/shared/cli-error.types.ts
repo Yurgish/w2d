@@ -23,6 +23,8 @@ export type CliError =
   | { readonly code: "log_empty" }
   | { readonly code: "word_not_in_log"; readonly word: string }
   | { readonly code: "no_word" | "word_and_list" | "list_empty" }
+  | { readonly code: "clipboard_empty" | "clipboard_no_program" }
+  | { readonly code: "clipboard_unreadable"; readonly detail: string }
   | { readonly code: "list_exists"; readonly path: string }
   | {
       readonly code:
